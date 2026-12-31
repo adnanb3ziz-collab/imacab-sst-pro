@@ -77,7 +77,7 @@ FAÇON D'ÉCRIRE : risque = « Exposition des opérateurs à un risque de ... »
   /* ── Dialogue avec le serveur ── */
   const ERREURS = { IA_ABSENTE: 'Ajoutez d’abord la clé dans Réglages, Assistant.', RESEAU: 'Pas de réseau. La lecture demande Internet.', SESSION: 'Session expirée : reconnectez-vous.', INCONNU: 'Le serveur doit être mis à jour.' };
   const erreur = r => ERREURS[r.e] || (r.code === 429 ? 'Limite gratuite atteinte. Réessayez dans une minute, ou demain.' : r.code === 400 || r.code === 401 ? 'La clé est refusée par Google. Vérifiez-la dans Réglages.' : r.code === 403 ? 'Google refuse cette clé (offre gratuite non disponible sur ce compte ou clé bloquée).' : r.code >= 500 ? 'Google est surchargé. Réessayez dans une minute.' : 'Lecture impossible. Reprenez la photo, bien droite et bien éclairée.');
-  async function demander(x, i) { const r = await Api.appel({ a: 'ia', s: Base.jeton, k: 'lire', x, i }, 120000); if (!r.ok) throw Error(erreur(r)); return r.r || {}; }
+  async function demander(x, i) { const r = await Api.appel({ a: 'ia', s: Base.jeton, k: 'lire', x, i }, 160000); if (!r.ok) throw Error(erreur(r)); return r.r || {}; }
   async function image(f) {
     if (f.type === 'application/pdf') { if (f.size > 4e6) throw Error('PDF trop lourd (4 Mo au plus).'); return new Promise((ok, ko) => { const l = new FileReader(); l.onload = () => ok(l.result); l.onerror = ko; l.readAsDataURL(f); }); }
     const m = await createImageBitmap(f).catch(() => null); if (!m) throw Error('Image illisible sur cet appareil.'); const k = Math.min(1, 2000 / Math.max(m.width, m.height)), c = document.createElement('canvas'); c.width = Math.round(m.width * k); c.height = Math.round(m.height * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(m, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .85);
@@ -193,8 +193,12 @@ Act.cleIA = async () => {
       f.el.addEventListener('click', async e => {
         const x = e.target.closest('[data-x]'); if (!x) return; const i = $('#cle-ia', f.el);
         if (x.dataset.x === 'non') { if (!await choisir('Retirer la clé ? L’assistant ne lira plus les feuilles.', [{ l: 'Oui, retirer', v: 1, c: 'rougeb' }])) return; await Api.appel({ a: 'cleIA', s: Base.jeton, c: '' }); dire('Clé retirée.'); return Feuille.fermer(true); }
-        const c = i.value.trim(); if (c.length < 20) return etat('Collez la clé complète.', 1); x.disabled = true; etat('Je teste la clé…'); const q = await Api.appel({ a: 'cleIA', s: Base.jeton, c }, 90000); x.disabled = false; i.value = '';
-        if (q.ok && q.test) { dire('Clé enregistrée. L’assistant est prêt.'); return Feuille.fermer(true); } etat(Lecture.erreur(q), 1);
+        const c = i.value.trim(); if (c.length < 20) return etat('Collez la clé complète.', 1); x.disabled = true; etat('Je teste la clé…'); const q = await Api.appel({ a: 'cleIA', s: Base.jeton, c }, 45000); x.disabled = false;
+        if (!q.ok) return etat(q.code || q.e === 'SESSION' ? Lecture.erreur(q) : 'Le serveur n’a pas répondu. Vérifiez le réseau et réessayez.', 1);
+        i.value = ''; $('.fe-h small', f.el)?.replaceChildren('Une clé est en place'); etat('Clé enregistrée. J’essaie l’assistant…');
+        const t = await Api.appel({ a: 'cleIA', s: Base.jeton, c: '?' }, 60000);
+        if (t.ok) { dire('Clé enregistrée. L’assistant est prêt.'); return Feuille.fermer(true); }
+        etat('Votre clé est bien enregistrée. ' + (t.code || t.e === 'SESSION' ? Lecture.erreur(t) : 'Google ne répond pas pour le moment : réessayez une lecture dans quelques minutes.'));
       });
     }
   });

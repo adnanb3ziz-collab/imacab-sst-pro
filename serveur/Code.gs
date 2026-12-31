@@ -386,13 +386,21 @@ const CONSIGNES_IA = {
   plan: 'Tu prépares un plan de prévention pour des travaux en usine. À partir du texte (arabe, darija ou français) ou des photos, réponds en français. JSON : {"entreprise":"","representant":"","lieu":"","nature":"","personnel":"un nom par ligne","risks":[{"etape":"","situation":"","risque":"Mort / Fracture","gravite":"5 / 4","maitrise":"* moyen 1\\n* moyen 2"}],"permis":["HAUTEUR|FEU|HARNAIS|CONSIGNATION|CHIMIQUE|NETTOYAGE"]}. N’invente ni nom ni entreprise.'
 };
 // Modèles essayés dans l'ordre : si Google retire ou limite le premier, le suivant prend le relais.
-const MODELES_IA = ['gemini-flash-latest', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
-function appelIA_(cle, parts, json) {
-  const l = [props_().getProperty('MODELE_IA')].concat(MODELES_IA).filter(Boolean); let code = 0;
+const MODELES_IA = [['gemini-3.8-flash', 55], ['gemini-3.5-flash-lite', 40], ['gemini-flash-latest', 40]];
+// Un modèle lent ou en panne ne bloque plus : on passe au suivant. 599 = Google n'a pas répondu à temps.
+function appelIA_(cle, parts, json, court) {
+  let code = 599;
+  const l = court ? [MODELES_IA[1], MODELES_IA[0]] : MODELES_IA;
   for (let i = 0; i < l.length; i++) {
-    const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + l[i] + ':generateContent', { method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': cle }, payload: JSON.stringify({ contents: [{ parts: parts }], generationConfig: json ? { responseMimeType: 'application/json' } : {} }), muteHttpExceptions: true });
-    code = r.getResponseCode(); if (code === 200) return { ok: true, t: r.getContentText() };
-    if (code === 400 || code === 401) break;
+    const t0 = Date.now(); let c = 599, x = '';
+    try {
+      const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + l[i][0] + ':generateContent', { method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': cle }, payload: JSON.stringify({ contents: [{ parts: parts }], generationConfig: json ? { responseMimeType: 'application/json' } : {} }), muteHttpExceptions: true, timeoutSeconds: court ? 20 : l[i][1] });
+      c = r.getResponseCode(); x = r.getContentText();
+    } catch (e) { }
+    console.log('IA ' + l[i][0] + ' ' + c + ' ' + (Date.now() - t0) + ' ms');
+    if (c === 200) return { ok: true, t: x };
+    if (code === 599 || c === 429) code = c;
+    if (c === 400 || c === 401) break;
   }
   return { ok: false, e: 'IA', code: code };
 }
@@ -407,10 +415,14 @@ function ia_(q) {
 // La clé arrive depuis Réglages (Admin seulement), reste ici et ne ressort jamais.
 function cleIA_(c) {
   if (c === undefined) return { ok: true, cle: !!props_().getProperty('CLE_IA') };
+  if (c === '?') { const k = props_().getProperty('CLE_IA'); return k ? appelIA_(k, [{ text: 'Réponds : ok' }], false, true) : { ok: false, e: 'IA_ABSENTE' }; }
   c = String(c).trim(); if (!c) { props_().deleteProperty('CLE_IA'); return { ok: true, cle: false }; }
   if (!/^[\w.\-]{20,300}$/.test(c)) return { ok: false, e: 'IA', code: 400 };
-  const r = appelIA_(c, [{ text: 'Réponds : ok' }], false); if (!r.ok && r.code !== 429 && r.code < 500) return r;
-  props_().setProperty('CLE_IA', c); journal_('admin', 'Clé de l’assistant enregistrée'); return r.ok ? { ok: true, test: true } : r;
+  let code = 599; // La liste des modèles suffit pour vérifier la clé : réponse immédiate, rien n'est décompté.
+  try { code = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': c }, muteHttpExceptions: true, timeoutSeconds: 20 }).getResponseCode(); } catch (e) { }
+  console.log('Clé IA : contrôle ' + code);
+  if (code !== 200 && code !== 429 && code < 500) return { ok: false, e: 'IA', code: code };
+  props_().setProperty('CLE_IA', c); journal_('admin', 'Clé de l’assistant enregistrée'); return { ok: true, cle: true };
 }
 
 /* ───────────── Mise en forme du Sheet (générée depuis le modèle Excel) ───────────── */
