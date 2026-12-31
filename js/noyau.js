@@ -117,9 +117,9 @@ const Photos = (() => {
   const mem = new Map();
   const remplacer = (o, a, b) => { if (Array.isArray(o)) return o.forEach((v, i) => v === a ? o[i] = b : remplacer(v, a, b)); if (o && typeof o === 'object') for (const k in o) if (o[k] === a) o[k] = b; else remplacer(o[k], a, b); };
   return {
-    async ajouter(fichier) {
+    async ajouter(fichier, max = 1400) {
       const img = await createImageBitmap(fichier).catch(() => null); if (!img) throw Error('image');
-      const k = Math.min(1, 1400 / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      const k = Math.min(1, max / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
       const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height); return this.stocker(cv.toDataURL('image/jpeg', .78));
     },
     async stocker(d) { const ref = 'loc:' + crypto.randomUUID(); mem.set(ref, d); if (!Base.demo) await Coffre.set('ph:' + ref, d); return ref; },

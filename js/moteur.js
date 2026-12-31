@@ -1849,6 +1849,37 @@ function avecLieu(t, lieu) {
   if (mots.length ? mots.every(m => n.includes(m)) : n.includes(sansAcc(lieu))) return t;
   return t.replace(/\s*\.\s*$/, '') + ' (' + lieu + ').';
 }
+
+/* ───── Rédaction stricte : infinitif, article juste, majuscule et point ───── */
+const VERBES = [['r[ée]parations?', 'réparer'], ['remplacements?', 'remplacer'], ['ajouts?', 'ajouter'], ['fixations?', 'fixer'], ['fermetures?', 'fermer'], ['changements?', 'changer'], ['installations?', 'installer'], ['soudures?', 'souder'], ['soudages?', 'souder'], ['remise en place', 'remettre en place'], ['mise en place', 'mettre en place'], ['remise en [ée]tat', 'remettre en état'], ['remise en conformit[ée]', 'remettre en conformité'], ['nettoyages?', 'nettoyer'], ['v[ée]rifications?', 'vérifier'], ['pose', 'poser'], ['contr[ôo]les?', 'contrôler'], ['suppressions?', 'supprimer'], ['rangements?', 'ranger'], ['[ée]vacuations?', 'évacuer'], ['d[ée]gagements?', 'dégager'], ['sensibilisations?', 'sensibiliser'], ['raccordements?', 'raccorder'], ['consignations?', 'consigner'], ['isolations?', 'isoler'], ['redressements?', 'redresser'], ['renforcements?', 'renforcer'], ['serrages?', 'serrer'], ['rebouchages?', 'reboucher'], ['d[ée]placements?', 'déplacer'], ['r[ée]glages?', 'régler'], ['peinture', 'peindre'], ['balisages?', 'baliser']];
+const PARTICIPES = [[/^r[ée]par[ée]e?s?(?=[\s:])/i, 'réparer'], [/^remplac[ée]e?s?(?=[\s:])/i, 'remplacer'], [/^ajout[ée]e?s?(?=[\s:])/i, 'ajouter'], [/^install[ée]e?s?(?=[\s:])/i, 'installer'], [/^chang[ée]e?s?(?=[\s:])/i, 'changer'], [/^fix[ée]e?s?(?=[\s:])/i, 'fixer'], [/^ferm[ée]e?s?(?=[\s:])/i, 'fermer'], [/^nettoy[ée]e?s?(?=[\s:])/i, 'nettoyer'], [/^v[ée]rifi[ée]e?s?(?=[\s:])/i, 'vérifier']];
+const ART = [[/^(arr[êe]ts d|interrupteurs )/i, 'les '], [/^(arr[êe]t d|interrupteur\b|enrouleur\b|armoire\b|accumulateur\b|extincteur\b)/i, "l'"], [/^(porte\b|prise\b|barri[èe]re\b|chenille\b|rubaneuse\b|grille\b)/i, 'la '], [/^(carter\b|c[âa]ble\b|palan\b|linguet\b|d[ée]rouleur\b|bo[iî]tier\b|capot\b|bac\b)/i, 'le ']];
+const petit = t => /^[A-ZÀ-Ý]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1), grand = t => t.charAt(0).toUpperCase() + t.slice(1);
+/* « Arrêt d'urgence dérouleur côté droit » → « arrêt d'urgence du dérouleur côté droit » */
+function lierOrgane(t) {
+  return t.replace(/((?:arr[êe]ts?\s+d['’]urgence)|(?:interrupteurs?(?:\s+de)?\s+s[ée]curit[ée]))\s+(d[ée]rouleurs?|enrouleurs?|chenille|rubaneuse|soleil|cabestan|treuil|pupitre|spar[ck]+[- ]?tester)/gi, (m, o, x) => `${o.replace(/^(interrupteurs?)\s+s/i, '$1 de s')} ${/^e/i.test(x) ? (/s$/i.test(x) ? 'des ' : "de l'") : /s$/i.test(x) ? 'des ' : /^(chen|rub)/i.test(x) ? 'de la ' : 'du '}${/^spar/i.test(x) ? 'Spark tester' : x.toLowerCase()}`)
+    .replace(/\bde (d[ée]rouleur \d)/gi, 'du $1').replace(/\bde (d[ée]rouleur|chariot|palan|pupitre)\b(?! et)/gi, 'du $1').replace(/([a-zà-ÿ,(] )(Arr[êe]ts? d['’]urgence|Interrupteurs?)/g, (m, a, b) => a + b.toLowerCase()).replace(/((?:la|les|des) machines?) ([A-ZÀ-Ý]{4,}) (\d)/g, (m, a, b, c) => `${a} ${b.charAt(0) + b.slice(1).toLowerCase()} ${c}`).replace(/((?:en|d[ée])rouleur) ([A-ZÀ-Ý]{4,}) (\d)/g, (m, a, b, c) => `${a} de la machine ${b.charAt(0) + b.slice(1).toLowerCase()} ${c}`).replace(/interrupteur s[ée]curit[ée]/gi, m => m.charAt(0) + 'nterrupteur de sécurité');
+}
+const fini = t => { t = t.replace(/\s+/g, ' ').replace(/\s+([.,])/g, '$1').trim().replace(/[\s;:,]+$/, ''); return t ? grand(t).replace(/\.*$/, '') + '.' : ''; };
+function complement(t) { // « de l'arrêt » → « l'arrêt », « : Arrêt » → « l'arrêt »
+  t = t.trim(); let m; if ((m = t.match(/^:\s*(.*)$/))) { const x = m[1], a = ART.find(y => y[0].test(x)); return a ? a[1] + petit(x) : ': ' + petit(x); }
+  return t.replace(/^du\s+/i, 'le ').replace(/^des\s+/i, 'les ').replace(/^de la\s+/i, 'la ').replace(/^de l['’]\s*/i, "l'").replace(/^d['’](une?)\s+/i, '$1 ').replace(/^d['’]/i, "l'").replace(/^de\s+/i, '');
+}
+function strictAction(t) {
+  t = lierOrgane(String(t || '').replace(/\s+/g, ' ').replace(/^[-•–]\s*/, '').trim()); if (!t) return '';
+  for (const [re, v] of PARTICIPES) if (re.test(t)) return strictAction(v + t.replace(re, ''));
+  const alt = VERBES.map(v => v[0]).join('|'), m = t.match(new RegExp(`^(${alt})(?:\\s*(\\/|et|,|ou)\\s*(${alt}))?(?=\\s*:|\\s+d(?:e|u|es)\\s|\\s+d['’])\\s*(.*)$`, 'i'));
+  const inf = x => (VERBES.find(v => new RegExp(`^(?:${v[0]})$`, 'i').test(x)) || [0, x])[1];
+  if (m) { const c = complement(m[4]); return fini(inf(m[1]) + (m[3] ? (m[2] === '/' || m[2] === 'ou' ? ' ou ' : ' et ') + inf(m[3]) : '') + (c.startsWith(':') ? ' ' : ' ') + c); }
+  const v = t.match(/^([a-zà-ÿ]+(?:er|ir|re)(?: et [a-zà-ÿ]+(?:er|ir|re))?|Supprimer le shunt et tester|Remettre en état le palan)\s*:\s*(.*)$/i); if (v) { const c = complement(': ' + v[2]); return fini(v[1] + ' ' + c); }
+  return fini(t.replace(/^([a-zà-ÿ]+er) \/ ([a-zà-ÿ]+er)\b/i, '$1 ou $2'));
+}
+function strictCause(t) {
+  t = lierOrgane(String(t || '').replace(/\s+/g, ' ').replace(/^[-•–]\s*/, '').trim()); if (!t) return '';
+  const d = t.match(/^d[ée]faillance\s*\/\s*d[ée]gradation\s*(.*)$/i); if (d) { const c = complement(d[1]); return fini('Défaillance ou dégradation ' + (c.startsWith(':') ? c : c.startsWith('le ') ? 'du ' + c.slice(3) : c.startsWith('les ') ? 'des ' + c.slice(4) : 'de ' + c)); }
+  return fini(t.replace(/^dysfonctionnement d['’]arr[êe]t/i, "Dysfonctionnement de l'arrêt").replace(/armoire [ée]lectrique ouvert\b/i, 'armoire électrique ouverte').replace(/^acc[èe]s facile vers\b/i, 'Accès non protégé aux').replace(/((?:é|ée|és|ées|el|elle)) \/ (?=[a-zà-ÿ]+(?:é|ée|és|ées|el|elle)(?![a-zà-ÿ]))/g, '$1 ou '));
+}
+const strictTxt = (t, k) => lignesTxt(t).map(k === 'cause' ? strictCause : strictAction).filter((x, i, l) => x && l.indexOf(x) === i).join('\n');
 const ORGANES_MACHINE = [[/d[ée]rouleur/i, 'le dérouleur', 'les dérouleurs'], [/enrouleur/i, "l'enrouleur", 'les enrouleurs'], [/chenille/i, 'la chenille', 'les chenilles'], [/rubaneuse/i, 'la rubaneuse', 'les rubaneuses'], [/soleil/i, 'le soleil', 'les soleils'], [/spar[ck]+/i, 'le Spark tester', 'les Spark testers'], [/treuil/i, 'le treuil', 'les treuils'], [/cabestan/i, 'le cabestan', 'les cabestans'], [/accumulateur/i, "l'accumulateur", 'les accumulateurs'], [/bobinoir/i, 'le bobinoir', 'les bobinoirs'], [/palan|crochet|linguet/i, 'le palan', 'les palans'], [/armoire/i, "l'armoire électrique", 'les armoires électriques'], [/pupitre|commande/i, 'le poste de commande', 'les postes de commande']];
 function organesCites(l) {
   const r = new Map();
@@ -1870,7 +1901,7 @@ const DANGERS = [
   ['epi', /\bEPI\b|gants|casque|lunettes/i, 'de blessure faute de protection individuelle adaptée']];
 /* Le risque se lit toujours du côté de l'opérateur : « Exposition de l'opérateur à un risque… ». */
 function risqueDe(e) {
-  let t = String((e || {}).risque || (e || {}).desc || '').replace(/\s+/g, ' ').trim().replace(/\.$/, ''); if (/^exposition/i.test(t)) return t + '.';
+  let t = String((e || {}).risque || (e || {}).desc || '').replace(/\s+/g, ' ').trim().replace(/\.$/, ''); if (/risque d['’]accident grave \((?:arr[êe]t|interrupteur)[^)]*\)$/i.test(t)) return phraseRisque([e], (e || {}).machine); if (/^exposition/i.test(t)) return t.replace(/^exposition des op[ée]rateurs?/i, "Exposition de l'opérateur").replace(/([a-zà-ÿ]) \/ (?=[a-zà-ÿ])/g, '$1 ou ').replace(/ \+ /g, ' et ').replace(/\b(rubaneuse|soleil) ([A-ZÀ-Ý]{4,}) (\d)/g, (m, a, b, c) => `${a} de la machine ${b.charAt(0) + b.slice(1).toLowerCase()} ${c}`).replace(/de la machine$/, (e || {}).machine && !/^(zone|atelier)/i.test(e.machine) ? 'de la machine ' + e.machine : 'de la machine') + '.';
   const bas = x => x.charAt(0).toLowerCase() + x.slice(1), net = x => x.replace(/d'happement/gi, 'de happement').replace(/\s+des op[ée]rateurs?\b/gi, '').replace(/ et risque d/gi, ' et à un risque d');
   if (/^risques?\b/i.test(t)) return `Exposition de l'opérateur à un ${net(bas(t))}.`;
   if (/^(impossibilit|retard|absence de coupure|difficult)/i.test(t)) return `Exposition de l'opérateur à un risque d'accident grave (${net(bas(t))}).`;
@@ -1892,7 +1923,7 @@ function texteOrgane(org, machine, crit, etat) {
   const pal = crit === 'Palan / Levage', int = /interrupteur/i.test(org), et = { absent: 'absent', endommage: 'endommagé', shunte: 'shunté', malfixe: 'mal fixé', bricolage: 'réparé de façon non conforme', usure: 'usé' }[etat] || 'hors service', bas = org.charAt(0).toLowerCase() + org.slice(1);
   if (pal) return { risque: `Exposition de l'opérateur à un risque de chute de charge suspendue lors de l'utilisation du palan de la machine ${machine}.`, cause: `Palan non conforme : ${bas}.`, action: `Remettre en état le palan : ${bas}.` };
   const o = organesCites([{ emplacement: org }]), ou = `${o.length ? enListe(o) + ' de ' : ''}la machine ${machine}`;
-  return { risque: int ? `Exposition de l'opérateur à un risque d'entraînement et d'écrasement par les parties mobiles lors des interventions sur ${ou}.` : `Exposition de l'opérateur à un risque d'accident grave, avec impossibilité d'arrêter rapidement la machine en cas d'urgence, lors des interventions sur ${ou}.`, cause: `${org} ${et}.`, action: `${et === 'absent' ? 'Installer' : et === 'shunté' ? 'Supprimer le shunt et tester' : 'Réparer et tester'} : ${bas}.` };
+  return { risque: int ? `Exposition de l'opérateur à un risque d'entraînement et d'écrasement par les parties mobiles lors des interventions sur ${ou}.` : `Exposition de l'opérateur à un risque d'accident grave, avec impossibilité d'arrêter rapidement la machine en cas d'urgence, lors des interventions sur ${ou}.`, cause: strictCause(`${org} ${et}`), action: strictAction(`${et === 'absent' ? 'Installer' : et === 'shunté' ? 'Supprimer le shunt et tester' : 'Réparer et tester'} : ${bas}`) };
 }
 /* Word : répète le paragraphe qui contient un repère, une fois par ligne (le supprime s'il n'y en a pas). */
 function repeterPar(xml, rep, lignes, pre) {
@@ -1907,7 +1938,7 @@ function rangeeDe(xml, rep) { const i = xml.indexOf(rep), d = Math.max(xml.lastI
 function logoFixe(xml) { return xml.replace(/<mc:AlternateContent>(?:(?!<\/mc:AlternateContent>)[\s\S])*?(<w:drawing><wp:inline[\s\S]*?<\/w:drawing>)[\s\S]*?<\/mc:AlternateContent>/, '$1'); }
 
 function buildFo02DocxBlob(f) {
-    const causesLines = lignesTxt(f.causes), acts = (f.actions || []).filter(a => a && (a.action || a.resp));
+    const causesLines = lignesTxt(strictTxt(f.causes, 'cause')), acts = (f.actions || []).filter(a => a && (a.action || a.resp)).map(a => ({ ...a, action: strictTxt(a.action) }));
 
     const repl = {
       '{{CHK_INC}}': f.type === 'Incident' ? '☒' : '☐',
@@ -1917,7 +1948,7 @@ function buildFo02DocxBlob(f) {
       '{{DATE}}': fmtFrDate(f.date),
       '{{EMETTEUR}}': f.emetteur || S.animateur,
       '{{ZONE}}': f.zone || '',
-      '{{DESC}}': f.desc || ''
+      '{{DESC}}': f.type === 'NC SST' ? risqueDe({ risque: f.desc, machine: f.zone, cause: f.causes }) : f.desc || ''
     };
     for (let i = 0; i < 6; i++) {
       const p = (f.participants || [])[i];
@@ -2122,7 +2153,7 @@ function buildFlashSstDocxBlob(ec) {
     const lieuTxt = cleanFlashLieu(ec);
     const numTxt = ec.bon || (ec.id ? String(ec.id).replace(/^ec_/, '').slice(-8) : '—');
 
-    const mes = lignesTxt(actTxt), docXml0 = repeterPar(bundle.docXml, '{{MESURES}}', mes, mes.length > 1 ? '- ' : '');
+    const mes = lignesTxt(strictTxt(actTxt)), docXml0 = repeterPar(bundle.docXml, '{{MESURES}}', mes, mes.length > 1 ? '- ' : '');
     let docXml = docXml0;
     const repl = {
       '{{DATE}}': escXml(fmtFrDate(ec.date)),
@@ -2353,7 +2384,7 @@ function buildPreuveAvantApresDocxBlob(enq, numLabel) {
     const ec = findLinkedEcartForEnquete(enq);
     const isSolde = (ec && ec.statut === 'Réalisé') || (enq.actions || []).some(a =>Boolean(a.dateReal));
     const dateReal = (ec && ec.dateReal) || ((enq.actions || []).find(a =>a.dateReal)?.dateReal) || '';
-    const causesL = lignesTxt(enq.causes), acts = (enq.actions || []).filter(a => a && a.action); if (!acts.length && ec) acts.push({ action: ec.action, resp: ec.resp, bon: ec.bon, datePrevue: ec.datePrevue, dateReal });
+    const causesL = lignesTxt(strictTxt(enq.causes, 'cause')), acts = (enq.actions || []).filter(a => a && a.action); if (!acts.length && ec) acts.push({ action: ec.action, resp: ec.resp, bon: ec.bon, datePrevue: ec.datePrevue, dateReal });
     const bons = [...new Set(acts.map(a => a.bon).filter(Boolean).concat(acts.some(a => a.bon) ? [] : enq.bon || []))], meme = k => new Set(acts.map(a => a[k] || '')).size < 2;
     const canalInfo = formatPreuveCanalInfo(enq, ec);
 
@@ -2435,7 +2466,7 @@ function buildPreuveAvantApresDocxBlob(enq, numLabel) {
             ${kvLine(causesL.length > 1 ? 'Causes :' : 'Cause :', causesL.length ? '' : '—')}${causesL.map(l => puce(l)).join('')}
           </w:tc>
           <w:tc><w:tcPr><w:tcW w:w="5250" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>
-            ${kvLine(acts.length > 1 ? 'Actions :' : 'Action :', acts.length ? '' : '—')}${acts.map(a => lignesTxt(a.action).map(l => puce(l)).join('') + (uni ? '' : sous(suivi(a)))).join('')}
+            ${kvLine(acts.length > 1 ? 'Actions :' : 'Action :', acts.length ? '' : '—')}${acts.map(a => lignesTxt(strictTxt(a.action)).map(l => puce(l)).join('') + (uni ? '' : sous(suivi(a)))).join('')}
             ${uni && acts.length ? sous(suivi(acts[0]), 1) : ''}
           </w:tc>
         </w:tr>
@@ -3984,5 +4015,5 @@ const DP_ITEMS = [
     { key: 'habilitations', short: 'Habilitations', label: 'Autorisations de conduite & Habilitations électriques (BT)' },
     { key: 'conformite', short: 'Conformité engins', label: 'Certificats de conformité / contrôle des engins & matériel' }
   ];
-return{risqueDe,lignesTxt,avecLieu,decrireGroupe,texteOrgane,bind(d){db=d},today(t){TODAY=t},settings(s){S=Object.assign(S,s)},bilan(o,dl){Object.assign(bilanState,o);_dl=dl;buildBilanPptx()},getAgentTechniqueForMachine,formatCanalTech,matchCritCat,isTechCanal,critItemMax,parsePipeRows,ecartMatchesChecklistItem,normPlainTxt,getFo21ActionSource,findLinkedEnqueteForEcart,normMach,getFo21ActionEtat,formatEcartTitle,cleanZoneLabel,findZoneForTournee,ZONES_TOURNEE,getEffectiveTourneeScores,fmtFrDate,buildZip,u16,u32,crc32,buildSheetXml,escXml,colName,normEmp,machinesMatchCross,PALAN_TO_MACHINES,findLinkedEcartsForEnquete,findLinkedEcartForEnquete,getFo21MajActionsForReport,inferGravite,inferActionNature,buildProHseActionFromCrit,IMACAB_SMART_STATES,IMACAB_SMART_CATS,PERMIS_SVG,PERMIS_META,CONSIGNATION_OPTS,CHIMIQUE_OPTS,FEU_OPTS,HAUTEUR_OPTS,ORGANES_ZONES,buildWhatsAppEcartMessage,buildBilanPptx,getBilanMetrics,isGraveBonCriterion,PALANS_EMPLACEMENTS,PALANS_EQUIP,PALANS_CRITERIA,DP_ITEMS,STAGE_PRESETS,FO02_TYPE_PRESETS,getOrganesItemsForMachine,getOrganesItemsForZone,critItemLabel,matchSmartTemplates,SST_TEMPLATES,normSmartStr,resolveSmartVariant,SMART_VARIANT_DESCS,classifyNcTypologie,buildOfficialZoneChecklistHtml,getChecklistPlanifObsForMachine,buildPpPaperHtml,__splitRiskPairs,__normalizePpRiskRows,buildPermisPaperHtml,renderPermisPictosBar,permisHasVal,buildTourneeZoneDocxBlob,b64ToUint8,makeInlinePngXml,buildPreuveAvantApresDocxBlob,makeDocxDrawingXml,dataUrlToUint8,formatPreuveCanalInfo,buildFlashSstDocxBlob,cleanFlashLieu,buildPpDocxBlob,renderBundleDocx,parsePeopleLines,buildPermisDocxBlob,buildOfficialDocxFromBody,buildFo04DocxBlob,buildFo21DocxBlob,buildFo02DocxBlob};
+return{titreOrgane:t=>t?grand(lierOrgane(String(t).trim())):'',strictTxt,risqueDe,lignesTxt,avecLieu,decrireGroupe,texteOrgane,bind(d){db=d},today(t){TODAY=t},settings(s){S=Object.assign(S,s)},bilan(o,dl){Object.assign(bilanState,o);_dl=dl;buildBilanPptx()},getAgentTechniqueForMachine,formatCanalTech,matchCritCat,isTechCanal,critItemMax,parsePipeRows,ecartMatchesChecklistItem,normPlainTxt,getFo21ActionSource,findLinkedEnqueteForEcart,normMach,getFo21ActionEtat,formatEcartTitle,cleanZoneLabel,findZoneForTournee,ZONES_TOURNEE,getEffectiveTourneeScores,fmtFrDate,buildZip,u16,u32,crc32,buildSheetXml,escXml,colName,normEmp,machinesMatchCross,PALAN_TO_MACHINES,findLinkedEcartsForEnquete,findLinkedEcartForEnquete,getFo21MajActionsForReport,inferGravite,inferActionNature,buildProHseActionFromCrit,IMACAB_SMART_STATES,IMACAB_SMART_CATS,PERMIS_SVG,PERMIS_META,CONSIGNATION_OPTS,CHIMIQUE_OPTS,FEU_OPTS,HAUTEUR_OPTS,ORGANES_ZONES,buildWhatsAppEcartMessage,buildBilanPptx,getBilanMetrics,isGraveBonCriterion,PALANS_EMPLACEMENTS,PALANS_EQUIP,PALANS_CRITERIA,DP_ITEMS,STAGE_PRESETS,FO02_TYPE_PRESETS,getOrganesItemsForMachine,getOrganesItemsForZone,critItemLabel,matchSmartTemplates,SST_TEMPLATES,normSmartStr,resolveSmartVariant,SMART_VARIANT_DESCS,classifyNcTypologie,buildOfficialZoneChecklistHtml,getChecklistPlanifObsForMachine,buildPpPaperHtml,__splitRiskPairs,__normalizePpRiskRows,buildPermisPaperHtml,renderPermisPictosBar,permisHasVal,buildTourneeZoneDocxBlob,b64ToUint8,makeInlinePngXml,buildPreuveAvantApresDocxBlob,makeDocxDrawingXml,dataUrlToUint8,formatPreuveCanalInfo,buildFlashSstDocxBlob,cleanFlashLieu,buildPpDocxBlob,renderBundleDocx,parsePeopleLines,buildPermisDocxBlob,buildOfficialDocxFromBody,buildFo04DocxBlob,buildFo21DocxBlob,buildFo02DocxBlob};
 })();
