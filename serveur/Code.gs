@@ -317,7 +317,7 @@ function regler_(db, l) {
   const E = db.cols.ecarts, Q = db.cols.enquetes || {}, jour = Utilities.formatDate(new Date(), 'Africa/Casablanca', 'yyyy-MM-dd'), ops = [];
   l.forEach(o => {
     const x = E[o.id].r, b = /\d{3,}/.test(x.bon || ''), clos = x.statut === 'Réalisé' || (o.p.dateReal && !o.p.statut);
-    const p = clos ? { statut: 'Réalisé', dateReal: x.dateReal || jour, bon: b ? x.bon : 'Traité immédiatement', sansBon: !b } : { statut: b ? 'Planifié' : 'Attente Bon', dateReal: '', bon: b ? x.bon : '', sansBon: false };
+    const p = clos ? { statut: 'Réalisé', dateReal: x.dateReal || jour, bon: b ? x.bon : 'Clôturé sans bon', sansBon: !b } : { statut: b ? 'Planifié' : 'Attente Bon', dateReal: '', bon: b ? x.bon : '', sansBon: false };
     ops.push({ c: 'ecarts', id: o.id, p: p });
     Object.keys(Q).forEach(k => {
       const q = Q[k].r; if (Q[k].d || !(q.id === x.enqueteId || q.ecartId === o.id || (q.ecartIds || []).indexOf(o.id) >= 0)) return;

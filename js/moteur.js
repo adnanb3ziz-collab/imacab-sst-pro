@@ -1294,7 +1294,7 @@ function buildWhatsAppEcartMessage(ec) {
 
     let line4 = '*Statut :* Attente Bon ';
     if (isReal) {
-      line4 = `*Statut :* ${ec.sansBon ? 'Traité immédiatement' : 'Soldé'} le ${fmtFrDate(ec.dateReal || TODAY)}`;
+      line4 = `*Statut :* ${ec.sansBon ? 'Clôturé sans bon' : 'Soldé'} le ${fmtFrDate(ec.dateReal || TODAY)}`;
     } else if (ec.bon && String(ec.bon).trim()) {
       line4 = `*Statut :* Planifié (Bon N° ${String(ec.bon).trim()}) `;
     }
@@ -1961,7 +1961,7 @@ function buildFo02DocxBlob(f) {
     docXml = docXml.slice(0, d0) + la.map(a => {
       let x = ranger.replace(/<w:trHeight w:val="\d+"/, `<w:trHeight w:val="${haut}"`); if (la.length > 1) x = x.replace(vides, '');
       const l = lignesTxt(a.action); x = repeterPar(x, '{{ACT_DESC}}', l.length ? l : [''], l.length ? '- ' : '');
-      x = repeterPar(x, '{{ACT_RESP}}', [a.resp, a.bon ? (/^(sans|trait)/i.test(a.bon) ? 'Traité immédiatement' : 'Bon ' + a.bon) : ''].filter(Boolean).concat(a.resp || a.bon ? [] : ['']));
+      x = repeterPar(x, '{{ACT_RESP}}', [a.resp, a.bon ? (/^(sans|trait|cl[oô]tur)/i.test(a.bon) ? 'Clôturé sans bon' : 'Bon ' + a.bon) : ''].filter(Boolean).concat(a.resp || a.bon ? [] : ['']));
       return x.split('{{ACT_DPREV}}').join(escXml(fmtFrDate(a.datePrevue))).split('{{ACT_DREAL}}').join(escXml(fmtFrDate(a.dateReal)));
     }).join('') + docXml.slice(f0);
     Object.keys(repl).forEach(k => {
@@ -2421,7 +2421,7 @@ function buildPreuveAvantApresDocxBlob(enq, numLabel) {
     const uni = meme('resp') && meme('bon') && meme('datePrevue') && meme('dateReal');
     const puce = l => `<w:p><w:pPr><w:spacing w:after="30"/><w:ind w:left="200" w:hanging="160"/></w:pPr><w:r><w:rPr><w:sz w:val="19"/></w:rPr><w:t xml:space="preserve">- ${escXml(l)}</w:t></w:r></w:p>`;
     const sous = (t, h) => t ? `<w:p><w:pPr><w:spacing w:before="${h ? 60 : 0}" w:after="70"/><w:ind w:left="${h ? 0 : 200}"/></w:pPr><w:r><w:rPr><w:sz w:val="17"/><w:color w:val="334155"/></w:rPr><w:t xml:space="preserve">${escXml(t)}</w:t></w:r></w:p>` : '';
-    const suivi = a => [a.resp && 'Responsable : ' + a.resp, a.bon && (/^(sans|trait)/i.test(a.bon) ? 'Traité immédiatement' : 'Bon ' + a.bon), a.datePrevue && 'Prévue le ' + fmtFrDate(a.datePrevue), 'Réalisée le ' + (a.dateReal ? fmtFrDate(a.dateReal) : '—')].filter(Boolean).join('  |  ');
+    const suivi = a => [a.resp && 'Responsable : ' + a.resp, a.bon && (/^(sans|trait|cl[oô]tur)/i.test(a.bon) ? 'Clôturé sans bon' : 'Bon ' + a.bon), a.datePrevue && 'Prévue le ' + fmtFrDate(a.datePrevue), 'Réalisée le ' + (a.dateReal ? fmtFrDate(a.dateReal) : '—')].filter(Boolean).join('  |  ');
     const bodyProofXml = `
       <w:p><w:pPr><w:spacing w:before="80" w:after="60"/></w:pPr>
         <w:r><w:rPr><w:b/><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">N° Fiche : </w:t></w:r><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">${escXml(numLabel || 'FO02')}   |   </w:t></w:r>

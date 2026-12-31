@@ -14,7 +14,7 @@ RÈGLES ABSOLUES
 3. Écris en français professionnel. Corrige l'orthographe, ne change pas le sens. Traduis l'arabe et la darija, sauf les noms propres (écris-les en lettres latines).
 4. Aucune abréviation dans les textes : AU ou ARU = arrêt d'urgence, HS = hors service, DER = dérouleur, ENR = enrouleur, CH = chenille, INT = interrupteur, G = gauche, D = droit, ELEC = électrique. Seuls les codes MAJ, MIN et les références de formulaires restent tels quels.
 5. Un défaut = une ligne. Si le papier décrit plusieurs défauts (arrêt d'urgence droit, arrêt d'urgence gauche, interrupteur...), fais une ligne d'action par défaut, jamais une ligne commune. Un même numéro de bon peut servir à plusieurs lignes : répète-le sur chacune.
-6. Un numéro de bon se recopie chiffre par chiffre (souvent 7 chiffres commençant par 10). Un chiffre douteux : signale-le dans "illisibles". « Sans bon », « direct » ou « réparé sur place » s'écrit "Traité immédiatement".
+6. Un numéro de bon se recopie chiffre par chiffre (souvent 7 chiffres commençant par 10). Un chiffre douteux : signale-le dans "illisibles". « Sans bon », « direct » ou « réparé sur place » s'écrit "Clôturé sans bon".
 7. Dates au format AAAA-MM-JJ, heures HH:MM. Le papier écrit jour/mois/année. Année absente : prends l'année en cours. Date absente : vide.
 8. Case cochée, croix, rond ou « oui » = choisi. Ne coche rien par habitude : seulement ce qui est marqué sur le papier.
 9. Quand une liste de valeurs permises est donnée, réponds avec une valeur de cette liste, recopiée exactement.
