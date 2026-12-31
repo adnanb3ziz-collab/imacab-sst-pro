@@ -200,3 +200,4 @@ summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;
 .gpage,.gpage>#liste{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.gpage .h2,.gpage .ct.h2{margin-bottom:0}.gpage>*,.gpage>#liste>*{margin-block:0!important}.gpage>#liste>.h2{margin-top:10px!important}.tus:has(>.tu){grid-template-columns:1fr 1fr}.tus:has(>.tu):has(.gph){grid-template-columns:repeat(3,1fr)}.tus .tu{min-width:0;overflow-wrap:anywhere}@media(max-width:420px){.tus:has(.gph) .tu{padding:12px 8px;text-align:center;font-size:.86rem}}
 @media(min-width:900px){.gpage>.b.fin{justify-self:start}.gvs{margin-inline:0;padding-inline:2px}}
 #porte .rougeb{margin-top:6px}
+.gfi .fe-c,.gur .fe-c{overflow-x:hidden}
