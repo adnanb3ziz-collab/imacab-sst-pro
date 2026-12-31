@@ -60,6 +60,8 @@ const Base = (() => {
   const cleOp = (c, id) => c + '|' + id;
   const tri = (a, b) => String(b.date || b.dateDebut || b.accDate || '').localeCompare(String(a.date || a.dateDebut || a.accDate || '')) || String(b.id).localeCompare(String(a.id));
   function rebatir() {
+    // « Bon en cours » et « Planifié » disent la même chose : un seul état, Planifié.
+    Object.values(E.cols.ecarts || {}).forEach(e => { if (e.statut === 'Bon en cours') e.statut = 'Planifié'; });
     COLS.forEach(c => DB[c] = Object.values(E.cols[c] || {}).sort(tri));
     Moteur.bind(DB); Moteur.today(jour());
     const r = E.cols.config.reglages; if (r) Moteur.settings(r); Listes.appliquer(E.cols.config.listes);

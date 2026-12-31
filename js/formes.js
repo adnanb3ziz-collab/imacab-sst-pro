@@ -47,13 +47,15 @@ const F = (() => {
 /* Feuilles empilées, compatibles avec le bouton Retour d'Android */
 const Feuille = (() => {
   const pile = [];
-  function ouvrir({ titre, sous = '', icone, corps, pied = '', classe = '', brouillon, champs, base, pret, fermer, protege }) {
+  function ouvrir({ titre, sous = '', icone, corps, pied = '', classe = '', brouillon, champs, base, pret, fermer, protege, modif }) {
     const el = document.createElement('section'); el.className = 'feuille ' + classe; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', String(titre));
     el.innerHTML = H`<header class="fe-h"><button class="ib" data-a="fermer" aria-label="Retour">${ic('back')}</button><div class="fe-ti"><b>${titre}</b><small>${sous}</small></div>${icone ? i3(icone) : ''}</header><div class="fe-c">${corps}</div>${pied ? H`<footer class="fe-p">${pied}</footer>` : ''}`;
     document.body.append(el); const f = { el, champs, base, brouillon, fermer, sale: false, protege, lire: () => F.lire($('.fe-c', el), base), maj: c => { $('.fe-c', el).innerHTML = String(c); Photos.brancher(el); } };
     pile.push(f); history.pushState({ f: pile.length }, ''); document.body.classList.add('bloque'); requestAnimationFrame(() => el.classList.add('in')); Photos.brancher(el);
     let t; const noter = () => { f.sale = true; if (brouillon) { clearTimeout(t); t = setTimeout(() => { if (pile.includes(f)) Base.brouillon(brouillon, f.lire()); }, 500); } }; f.noter = noter;
-    el.addEventListener('input', noter); el.addEventListener('change', noter); if (pret) pret(f); return f;
+    el.addEventListener('input', noter); el.addEventListener('change', noter); // Fiche déjà enregistrée et modifiée : on demande confirmation avant d'écrire.
+    f.modif = modif; el.addEventListener('click', async e => { const b = e.target.closest('[data-x=ok]'); if (!b || !f.modif || !f.sale || f.oui) return; e.stopImmediatePropagation(); e.preventDefault(); if (!await choisir('Êtes-vous sûr de vouloir modifier cette fiche ?', [{ l: 'Oui, enregistrer les modifications', v: 1, c: 'or', i: 'check' }])) return; f.oui = true; b.click(); f.oui = false; }, true);
+    if (pret) pret(f); return f;
   }
   function retirer() { const f = pile.pop(); if (!f) return; f.el.classList.remove('in'); setTimeout(() => f.el.remove(), 230); if (!pile.length) document.body.classList.remove('bloque'); if (f.fermer) f.fermer(); }
   addEventListener('popstate', () => { if (pile.length) { const f = pile[pile.length - 1]; if (f.protege && f.sale && !f.ok) { history.pushState({ f: pile.length }, ''); choisir('Quitter sans enregistrer ?', [{ l: 'Quitter', v: 1, c: 'rougeb' }]).then(c => { if (c) { f.ok = true; history.back(); } }); return; } retirer(); } });
@@ -61,4 +63,4 @@ const Feuille = (() => {
 })();
 
 const choisir = (titre, opts) => new Promise(ok => { const d = document.createElement('div'); d.className = 'choix'; d.innerHTML = H`<div class="choix-c" role="dialog" aria-label="${titre}"><b>${titre}</b>${opts.map((o, i) => H`<button class="b ${o.c || ''}" data-i="${i}">${o.i ? ic(o.i) : ''}${o.l}</button>`)}<button class="b fin" data-i="-1">Annuler</button></div>`; d.onclick = e => { const b = e.target.closest('[data-i]'); if (b || e.target === d) { d.remove(); ok(b ? (opts[b.dataset.i] || {}).v ?? null : null); } }; document.body.append(d); });
-const demander = (titre, ph, im = 'text') => new Promise(ok => { const d = document.createElement('div'); d.className = 'choix'; d.innerHTML = H`<form class="choix-c" role="dialog" aria-label="${titre}"><b>${titre}</b><input placeholder="${ph}" inputmode="${im}" aria-label="${titre}" autocomplete="off" required><button class="b or">Valider</button><button type="button" class="b fin">Annuler</button></form>`; const fin = v => { d.remove(); ok(v); }; $('form', d).onsubmit = e => { e.preventDefault(); fin($('input', d).value.trim()); }; $('[type=button]', d).onclick = () => fin(''); document.body.append(d); $('input', d).focus(); });
+const demander = (titre, ph, im = 'text') => new Promise(ok => { const d = document.createElement('div'); d.className = 'choix'; d.innerHTML = H`<form class="choix-c" role="dialog" aria-label="${titre}"><b>${titre}</b><input type="${im === 'date' ? 'date' : 'text'}" placeholder="${ph}" inputmode="${im === 'date' ? 'none' : im}" aria-label="${titre}" autocomplete="off" required><button class="b or">Valider</button><button type="button" class="b fin">Annuler</button></form>`; const fin = v => { d.remove(); ok(v); }; $('form', d).onsubmit = e => { e.preventDefault(); fin($('input', d).value.trim()); }; $('[type=button]', d).onclick = () => fin(''); document.body.append(d); $('input', d).focus(); });

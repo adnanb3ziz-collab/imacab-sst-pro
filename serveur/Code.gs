@@ -243,7 +243,7 @@ const TABLEAUX = /*COLONNES*/{
 }/*FIN*/;
 // Colonnes que vous pouvez modifier dans le Sheet : la modification remonte dans l'application.
 const MODIFIABLE = { Ecarts: { 'Gravité': 'gravite', 'Action': 'action', 'N° Bon': 'bon', 'Responsable': 'resp', 'Statut': 'statut', 'Date prévue': 'datePrevue', 'Date réalisation': 'dateReal', 'Remarque terrain': 'remarqueTerrain' } };
-const STATUTS = ['Attente Bon', 'Planifié', 'Bon en cours', 'Réalisé'];
+const STATUTS = ['Attente Bon', 'Planifié', 'Réalisé'];
 
 function cel_(v) { v = v == null ? '' : v; return (typeof v === 'string' && /^[=+@\-\t\r]/.test(v)) ? "'" + v : v; }
 function dt_(s) { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(s || '')); return m ? new Date(+m[1], m[2] - 1, +m[3]) : ''; }
@@ -269,7 +269,7 @@ function lignes_(cols) {
   const rang = i => { let m = /^e(\d{1,2})$/.exec(i); if (m) return +m[1] < 12 ? 12 - m[1] : +m[1]; m = /^e_(\d{13})/.exec(i); if (m) return +m[1]; m = /^e_([0-9a-z]{8})/.exec(i); return m ? parseInt(m[1], 36) : 9e15; };
   L('enquetes').slice().sort((a, b) => rang(a.id) - rang(b.id)).forEach((x, i) => num[x.id] = 'FO02-' + String(i + 1).padStart(3, '0'));
   const T = {
-    Ecarts: ec.map(x => [x.id, dt_(x.date), mois(x), x.zone, x.machine, x.critCat, x.organe, x.emplacement, x.gravite, nature_(x), x.risque || x.desc, x.cause, x.action, x.bon, x.resp, x.canal, x.statut, dt_(x.datePrevue), dt_(x.dateReal), typo_(x), x.evType || 'NC', x.iderG, x.iderF, x.iderM, x.iderRB, x.iderRN, x.iderPrio ? 'P' + x.iderPrio : '', x.exigenceLegale ? 'Oui' : 'Non', x.joursArret || 0, x.shift, x.remarqueTerrain, dt_(x.fo02Date)]),
+    Ecarts: ec.map(x => [x.id, dt_(x.date), mois(x), x.zone, x.machine, x.critCat, x.organe, x.emplacement, x.gravite, nature_(x), x.risque || x.desc, x.cause, x.action, x.bon, x.resp, x.canal, x.statut === 'Bon en cours' ? 'Planifié' : x.statut, dt_(x.datePrevue), dt_(x.dateReal), typo_(x), x.evType || 'NC', x.iderG, x.iderF, x.iderM, x.iderRB, x.iderRN, x.iderPrio ? 'P' + x.iderPrio : '', x.exigenceLegale ? 'Oui' : 'Non', x.joursArret || 0, x.shift, x.remarqueTerrain, dt_(x.fo02Date)]),
     Tournees: L('tournees').map(x => [x.id, dt_(x.date), mois(x), x.poste, x.zone, x.code, x.machine, pct_(x.pct), x.score, x.max, pct_(x.obj), x.etat, x.operateur, x.chef, x.animateur, x.obs]),
     Organes: L('organes').map(x => [x.id, dt_(x.date), mois(x), x.zone, x.code, x.machine, pct_(x.pct), x.ok, x.total, x.bon, x.obs]),
     Palans: L('palans').map(x => [x.id, dt_(x.date), mois(x), x.equip, 'PS-01/FC-70 v05', pct_(x.pct), x.ok, x.total, x.obs]),
@@ -425,12 +425,16 @@ function preparerFeuille_() {
     sh.getRange(1, 1, 97, 16).setValues(g);
   });
   const d = ss.getSheetByName('Tableau de bord'), li = ss.getSheetByName('Listes'), val = (a, r) => d.getRange(a).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInRange(li.getRange(r), true).setAllowInvalid(false).build());
-  val('B5', 'A2:A11'); val('E5', 'B2:B38'); val('H5', 'C2:C4'); val('K5', 'D2:D22'); val('B75', 'B3:B27');
+  val('B5', 'A2:A11'); li.getRange('N1:O5').setValues([['Périodes', 'Années'], ['Tous', ''], ['Année 2026', 2026], ['Année 2027', 2027], ['Année 2028', 2028]]); li.getRange('N6:N41').setFormula('=B3');
+  li.getRange('Q1:Q10').setFormula("='Tableau de bord'!A11"); li.getRange('R1:S10').setFormula("='Tableau de bord'!F11").setNumberFormat('0;-0;'); li.getRange('T1:T10').setFormula("='Tableau de bord'!I11").setNumberFormat('0;-0;');
+  li.getRange('W1:W13').setFormula("='Tableau de bord'!A76"); li.getRange('X1:Y13').setFormula("='Tableau de bord'!B76").setNumberFormat('0;-0;'); SpreadsheetApp.flush();
+  val('E5', 'N2:N41'); val('H5', 'C2:C4'); val('K5', 'D2:D22'); val('B75', 'N2:N41');
   d.setConditionalFormatRules([['FOCUS URGENT', '#C81E3A', '#FDE4E8'], ['À SURVEILLER', '#B84300', '#FFE9D9'], ['SOUS CONTRÔLE', '#0B7A4B', '#DCF5E8']].map(x => SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(x[0]).setFontColor(x[1]).setBackground(x[2]).setRanges([d.getRange('N12:P20')]).build()));
+  const chiffres = (l, p) => l.reduce((o, c, i) => (o[i] = { color: c, dataLabel: 'value', dataLabelPlacement: p || 'outsideEnd' }, o), {});
   const T = Charts.ChartType, gr = (t, rs, a, titre, o) => { let c = d.newChart().setChartType(t).setNumHeaders(1).setPosition(a[0], a[1], 0, 0).setOption('title', titre).setOption('width', 640).setOption('height', 330).setOption('legend', { position: 'bottom' }); rs.forEach(r => c = c.addRange(r)); Object.keys(o || {}).forEach(k => c = c.setOption(k, o[k])); d.insertChart(c.setMergeStrategy(Charts.ChartMergeStrategy.MERGE_COLUMNS).build()); };
-  gr(T.COLUMN, [d.getRange('A11:A20'), d.getRange('F11:I20')], [24, 1], 'Écarts par zone et statut', { isStacked: true, colors: ['#12A566', '#3B74F0', '#8FB0FF', '#E02947'] });
-  gr(T.PIE, [li.getRange('K1:L5')], [24, 9], 'Avancement des écarts', { pieHole: 0.6, colors: ['#E02947', '#8FB0FF', '#3B74F0', '#12A566'] });
-  gr(T.BAR, [d.getRange('A61:A71'), d.getRange('D61:D71')], [42, 1], 'Typologie des NC', { colors: ['#FF6A13'], legend: { position: 'none' } });
-  gr(T.COLUMN, [d.getRange('A76:C88')], [42, 9], 'Détectés et clôturés par mois', { colors: ['#FF6A13', '#12A566'] });
+  gr(T.COLUMN, [li.getRange('Q1:T10')], [24, 1], 'Écarts par zone et statut', { isStacked: true, series: chiffres(['#12A566', '#FF6A13', '#E02947'], 'center') });
+  gr(T.PIE, [li.getRange('K1:L4')], [24, 9], 'Avancement des écarts', { pieHole: 0.6, pieSliceText: 'value', colors: ['#E02947', '#FF6A13', '#12A566'] });
+  gr(T.BAR, [d.getRange('A61:A71'), d.getRange('D61:D71')], [42, 1], 'Typologie des NC', { series: chiffres(['#FF6A13']), legend: { position: 'none' } });
+  gr(T.COLUMN, [li.getRange('W1:Y13')], [42, 9], 'Détectés et clôturés par mois', { series: chiffres(['#FF6A13', '#12A566']) });
   d.setFrozenRows(5); if (['Sheet1', 'Feuille 1', 'Feuille1'].indexOf(vieux.getName()) >= 0) ss.deleteSheet(vieux); ss.setActiveSheet(d);
 }
