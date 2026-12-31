@@ -236,6 +236,159 @@ const ZONES_TOURNEE = [
 
 const ORGANES_ZONES = [
     {
+      id: 'ASSEMBLAGE', name: 'Assemblage', code: 'PS-01/FC-60 v03',
+      machines: ['RL 1600', 'DRUM 1', 'DRUM 2'],
+      perMachine: {'RL 1600': 17, 'DRUM 1': 11, 'DRUM 2': 11},
+      items: [
+        'Interrupteur sécurité porte côté dérouleur',
+        'Arrêt d\'urgence du dérouleur 1',
+        'Interrupteur de sécurité dérouleur 1',
+        'Arrêt d\'urgence du dérouleur 2',
+        'Interrupteur de sécurité dérouleur 2',
+        'Arrêt d\'urgence du dérouleur 3',
+        'Interrupteur de sécurité dérouleur 3',
+        'Arrêt d\'urgence du dérouleur 4',
+        'Interrupteur de sécurité dérouleur 4',
+        'Arrêt d\'urgence du dérouleur 5',
+        'Interrupteur de sécurité dérouleur 5',
+        'Interrupteur sécurité porte zone soleil',
+        'Arrêt d\'urgence du soleil',
+        'Interrupteur de sécurité du soleil',
+        'Interrupteur de sécurité porte zone accumulateur',
+        'Arrêt d\'urgence du tableau de commande',
+        'Arrêt d\'urgence de la rubaneuse',
+        'Interrupteur de sécurité de la rubaneuse',
+        'Arrêt d\'urgence de l\'enrouleur'
+      ]
+    },
+    {
+      id: 'ISOLATION', name: 'Isolation', code: 'PS-01/FC-61 v03',
+      machines: ['Troester 1', 'Monosil 1', 'Monosil 2'],
+      perMachine: {'Troester 1': 18, 'Monosil 1': 15, 'Monosil 2': 23},
+      items: [
+        'Arrêt d\'urgence du dérouleur 1 côté gauche',
+        'Arrêt d\'urgence du dérouleur 1 côté droit',
+        'Arrêt d\'urgence de la commande du dérouleur 1',
+        'Arrêt d\'urgence du dérouleur 2 côté gauche',
+        'Arrêt d\'urgence du dérouleur 2 côté droit',
+        'Arrêt d\'urgence de la commande du dérouleur 2',
+        'Interrupteur de sécurité du sparck-tester du dérouleur',
+        'Arrêt d\'urgence de la chenille 1 côté gauche',
+        'Arrêt d\'urgence de la chenille 1 côté droit',
+        'Interrupteur de sécurité de la chenille 1',
+        'Arrêt d\'urgence de la chenille 2 côté gauche',
+        'Arrêt d\'urgence de la chenille 2 côté droit',
+        'Interrupteur de sécurité de la chenille 2',
+        'Arrêt d\'urgence de la commande machine',
+        'Arrêt d\'urgence de l\'accumulateur 1',
+        'Arrêt d\'urgence de l\'accumulateur 2',
+        'Interrupteur de sécurité du sparck-tester de l\'enrouleur',
+        'Arrêt d\'urgence de l\'enrouleur 1 côté gauche',
+        'Arrêt d\'urgence de l\'enrouleur 1 côté droit',
+        'Arrêt d\'urgence de la commande de l\'enrouleur 1',
+        'Arrêt d\'urgence de l\'enrouleur 2 côté gauche',
+        'Arrêt d\'urgence de l\'enrouleur 2 côté droit',
+        'Arrêt d\'urgence de la commande de l\'enrouleur 2'
+      ]
+    },
+    {
+      id: 'ARMURE', name: 'Armure', code: 'PS-01/FC-62 v06',
+      machines: ['Armeuse 1', 'Armeuse 2', 'Armeuse 3', 'Armeuse 4', 'Armeuse 5', 'RUBANEUSE WTM'],
+      perMachine: {'Armeuse 1': 12, 'Armeuse 2': 10, 'Armeuse 3': 14, 'Armeuse 4': 18, 'Armeuse 5': 8},
+      items: [
+        'Arrêt d\'urgence du dérouleur côté gauche/commande',
+        'Arrêt d\'urgence du dérouleur 1',
+        'Interrupteur de sécurité de la porte dérouleur 1',
+        'Arrêt d\'urgence du dérouleur 2',
+        'Interrupteur de sécurité de la porte dérouleur 2',
+        'Arrêt d\'urgence du dérouleur côté droit',
+        'Interrupteur de sécurité du Sparck-tester',
+        'Arrêt d\'urgence de la rubaneuse 1',
+        'Interrupteur de sécurité de la rubaneuse 1',
+        'Arrêt d\'urgence de la rubaneuse 2',
+        'Interrupteur de sécurité de la rubaneuse 2',
+        'Interrupteur de sécurité de la rubaneuse 2 (carter)',
+        'Arrêt d\'urgence de la commande machine',
+        'Interrupteur de sécurité de la chenille côté gauche',
+        'Interrupteur de sécurité de la chenille côté droit',
+        'Interrupteur de sécurité de la chenille',
+        'Arrêt d\'urgence de la chenille',
+        'Arrêt d\'urgence de la commande de l\'enrouleur',
+        'Arrêt d\'urgence de l\'enrouleur côté gauche',
+        'Arrêt d\'urgence de l\'enrouleur côté droit',
+        'Arrêt d\'urgence de la rubaneuse (H1)',
+        'Interrupteur sécurité de la rubaneuse (H1)',
+        'Arrêt d\'urgence de la rubaneuse (H2)',
+        'Interrupteur sécurité de la rubaneuse (H2)',
+        'Arrêt d\'urgence de la rubaneuse (H3)',
+        'Interrupteur sécurité de la rubaneuse (H3)'
+      ]
+    },
+    {
+      id: 'GAINAGE', name: 'Gainage', code: 'PS-01/FC-63 v03',
+      machines: ['Gaineuse 1', 'Gaineuse 2', 'Gaineuse 3'],
+      perMachine: {'Gaineuse 1': 23, 'Gaineuse 2': 20, 'Gaineuse 3': 26},
+      items: [
+        'Arrêt d\'urgence du dérouleur 1 côté gauche',
+        'Arrêt d\'urgence du dérouleur 1 côté droit',
+        'Arrêt d\'urgence de la commande du dérouleur 1',
+        'Arrêt d\'urgence du dérouleur 2 côté gauche',
+        'Arrêt d\'urgence du dérouleur 2 côté droit',
+        'Arrêt d\'urgence de la commande du dérouleur 2',
+        'Interrupteur de sécurité du sparck-tester du dérouleur',
+        'Arrêt d\'urgence de la chenille 1 côté gauche',
+        'Arrêt d\'urgence de la chenille 1 côté droit',
+        'Interrupteur de sécurité de la chenille 1',
+        'Arrêt d\'urgence du dévidoir de la rubaneuse',
+        'Interrupteur de la matrice du ruban',
+        'Arrêt d\'urgence de la commande machine',
+        'Arrêt d\'urgence de la chenille 2 côté gauche',
+        'Arrêt d\'urgence de la chenille 2 côté droit',
+        'Interrupteur de sécurité de la chenille 2',
+        'Arrêt d\'urgence 1 de l\'accumulateur',
+        'Arrêt d\'urgence 2 de l\'accumulateur',
+        'Arrêt d\'urgence de la chenille 3 côté gauche',
+        'Arrêt d\'urgence de la chenille 3 côté droit',
+        'Interrupteur de sécurité de la chenille 3',
+        'Interrupteur de sécurité du sparck-tester de l\'enrouleur',
+        'Arrêt d\'urgence de l\'enrouleur 1 côté gauche',
+        'Arrêt d\'urgence de l\'enrouleur 1 côté droit',
+        'Arrêt d\'urgence avec câble de l\'enrouleur 1',
+        'Arrêt d\'urgence de la commande de l\'enrouleur 1',
+        'Arrêt d\'urgence de l\'enrouleur 2 côté gauche',
+        'Arrêt d\'urgence de l\'enrouleur 2 côté droit',
+        'Arrêt d\'urgence avec câble de l\'enrouleur 2',
+        'Arrêt d\'urgence de la commande de l\'enrouleur 2'
+      ]
+    },
+    {
+      id: 'NICOLETTI', name: 'Nicoletti / Dévidage', code: 'PS-01/FC-64 v04',
+      machines: ['NICOLETTI 1', 'NICOLETTI 2', 'NICOLETTI 3', 'NICOLETTI 4', 'NEXTROM'],
+      perMachine: {'NEXTROM': 3},
+      items: [
+        'Arrêt d\'urgence commande dérouleur',
+        'Interrupteur de sécurité bras gauche du dérouleur',
+        'Interrupteur de sécurité sparck-tester',
+        'Arrêt d\'urgence tableau de commande',
+        'Arrêt d\'urgence commande enrouleur',
+        'Interrupteur de sécurité bras gauche d\'enrouleur'
+      ]
+    },
+    {
+      id: 'DECHETS', name: 'Traitement des déchets', code: 'PS-01/FC-86 v03',
+      machines: ['Compacteuse', 'Broyeur', 'Dépouilleuse Câble', 'Dégaineuse'],
+      perMachine: {'Compacteuse': 2, 'Broyeur': 2, 'Dépouilleuse Câble': 2, 'Dégaineuse': 3},
+      items: [
+        'Interrupteur de sécurité',
+        'Arrêt d\'urgence émission',
+        'Arrêt d\'urgence réception',
+        'Arrêt d\'urgence de la commande',
+        'Protecteur de sécurité'
+      ]
+    }
+  ];
+const ORGANES_ZONES_HIST = [
+    {
       id: 'ASSEMBLAGE', name: 'Assemblage', code: 'PS-01/FC-60 v02',
       machines: ['RL 1600', 'DRUM 1', 'DRUM 2'],
       items: [
@@ -305,9 +458,12 @@ const ORGANES_ZONES = [
       ]
     }
   ];
+function zoneForRecord(r){ if(!r) return null; const c=r.code, zn=r.zone; return (c&&ORGANES_ZONES.find(z=>z.code===c))||(c&&ORGANES_ZONES_HIST.find(z=>z.code===c))||ORGANES_ZONES.find(z=>z.name===zn)||ORGANES_ZONES_HIST.find(z=>z.name===zn)||null; }
+
+
 
 const PALANS_EQUIP = [
-    '5T — RL 1600', '5T — ARMURE', '5T — DRUM TWISTER',
+    '5T — RL 1600', '5T — ARMURE', '5T — DRUM TWISTER', '0.5T — GAINEUSE 1', '2T — GAINEUSE 3', '2T — TRO 1',
     '0.5T — ARMEUSE 1/2', '0.5T — ARMEUSE 3', '0.5T — ARMEUSE 4',
     '0.5T — ARMEUSE 5', '0.5T — NICOLETTI 1'
   ];
@@ -409,40 +565,19 @@ function getOrganesItemsForZone(zoneName) {
   }
 
 function getOrganesItemsForMachine(zoneName, machineName, typeFilter) {
-    let items = getOrganesItemsForZone(zoneName);
-    const m = (machineName || '').toLowerCase();
-    const z = (zoneName || '').toLowerCase();
-    if (z.includes('armure')) {
-      if (m.includes('wtm')) {
-        items = items.filter(it =>it.includes('(WTM)') || it.includes('(H1)') || it.includes('(H2)') || it.includes('(H3)') || it.includes('porte dérouleur') || it.includes('commande machine') || it.includes('commande enrouleur'));
-      } else if (m.includes('armeuse')) {
-        items = items.filter(it => !it.includes('(WTM)') && !it.includes('(H1)') && !it.includes('(H2)') && !it.includes('(H3)') && !it.includes('porte dérouleur'));
-        if (m.includes('5')) items = items.slice(0, 8);
-        else if (m.includes('2')) items = items.slice(0, 10);
-        else if (m.includes('3')) items = items.slice(0, 11);
-        else if (m.includes('1')) items = items.slice(0, 12);
-      }
-    } else if (z.includes('assemblage')) {
-      if (m.includes('drum')) {
-        items = items.filter(it => !it.startsWith('Interrupteur de sécurité 1') && !it.startsWith('Interrupteur de sécurité 2') && !it.startsWith('Interrupteur de sécurité 3') && !it.startsWith('Interrupteur de sécurité 4') && !it.startsWith('Interrupteur de sécurité 5'));
-      }
-    } else if (z.includes('nicoletti') || z.includes('dévid')) {
-      if (m.includes('nextrom')) {
-        items = ['Arrêt d\'urgence commande dérouleur', 'Arrêt d\'urgence tableau de commande', 'Arrêt d\'urgence commande enrouleur'];
-      }
-    } else if (z.includes('isolation')) {
-      if (m.includes('monosil 1')) items = items.slice(0, 15);
-      else if (m.includes('tro')) items = items.slice(0, 19);
-    } else if (z.includes('gainage')) {
-      if (m.includes('1')) items = items.slice(0, 14);
-      else if (m.includes('2')) items = items.slice(0, 17);
-      else if (m.includes('3')) items = items.slice(0, 23);
+    const zo = ORGANES_ZONES.find(z => z.name === zoneName || z.id === String(zoneName).toUpperCase()) || ORGANES_ZONES.find(z => (z.name||'').toLowerCase().includes(String(zoneName||'').toLowerCase()));
+    let items = zo ? zo.items.slice() : getOrganesItemsForZone(zoneName);
+    const m = (machineName || '').toLowerCase(), z = (zoneName || '').toLowerCase();
+    if (z.includes('armure') && m.includes('wtm')) {
+      items = items.filter(it => /\(H[123]\)|porte dérouleur|commande machine/.test(it));
+    } else if ((z.includes('nicoletti') || z.includes('dévid')) && m.includes('nextrom')) {
+      items = items.filter(it => /commande dérouleur|tableau de commande|commande enrouleur/.test(it));
+    } else if (zo && zo.perMachine) {
+      const key = Object.keys(zo.perMachine).find(k => normMach(k) === normMach(machineName) || m.includes(k.toLowerCase()));
+      if (key) items = items.slice(0, zo.perMachine[key]);
     }
-    if (typeFilter === 'AU') {
-      items = items.filter(it =>it.toLowerCase().includes('arrêt') || it.toLowerCase().startsWith('au '));
-    } else if (typeFilter === 'INTERR') {
-      items = items.filter(it =>it.toLowerCase().includes('interrupteur'));
-    }
+    if (typeFilter === 'AU') items = items.filter(it => it.toLowerCase().includes('arrêt') || it.toLowerCase().startsWith('au '));
+    else if (typeFilter === 'INTERR') items = items.filter(it => it.toLowerCase().includes('interrupteur'));
     return items;
   }
 
@@ -2210,7 +2345,7 @@ function buildBilanPptx() {
           `• Écarts clôturés : ${m.ecClose.length} | Écarts ouverts : ${m.ecOpen.length} (Taux : ${m.tauxClot}%)`,
           `• Écarts MAJ ouverts : ${m.majOpen.length} | MIN ouverts : ${m.minOpen.length}`,
           `• Moyenne Tournées SST : ${m.avgT}% (${m.tour.length} fiche(s))`,
-          `• Organes Sécurité (FC-60..64) : ${m.avgO}% | Palans (FC-70) : ${m.avgP}%`
+          `• Organes Sécurité (FC-60..64) : ${m.avgO}% | Palans (FC-10) : ${m.avgP}%`
         ]
       },
       {
@@ -3983,5 +4118,5 @@ const DP_ITEMS = [
     { key: 'habilitations', short: 'Habilitations', label: 'Autorisations de conduite & Habilitations électriques (BT)' },
     { key: 'conformite', short: 'Conformité engins', label: 'Certificats de conformité / contrôle des engins & matériel' }
   ];
-return{titreOrgane:t=>t?grand(lierOrgane(String(t).trim())):'',strictTxt,risqueDe,lignesTxt,avecLieu,decrireGroupe,texteOrgane,bind(d){db=d},liens(v){liensSurs=!!v},today(t){TODAY=t},settings(s){S=Object.assign(S,s)},bilan(o,dl){Object.assign(bilanState,o);_dl=dl;buildBilanPptx()},getAgentTechniqueForMachine,formatCanalTech,matchCritCat,isTechCanal,critItemMax,parsePipeRows,ecartMatchesChecklistItem,normPlainTxt,getFo21ActionSource,findLinkedEnqueteForEcart,normMach,getFo21ActionEtat,formatEcartTitle,cleanZoneLabel,findZoneForTournee,ZONES_TOURNEE,getEffectiveTourneeScores,fmtFrDate,buildZip,u16,u32,crc32,buildSheetXml,escXml,colName,normEmp,machinesMatchCross,PALAN_TO_MACHINES,findLinkedEcartsForEnquete,findLinkedEcartForEnquete,getFo21MajActionsForReport,inferGravite,inferActionNature,buildProHseActionFromCrit,IMACAB_SMART_STATES,IMACAB_SMART_CATS,PERMIS_SVG,PERMIS_META,CONSIGNATION_OPTS,CHIMIQUE_OPTS,FEU_OPTS,HAUTEUR_OPTS,ORGANES_ZONES,buildWhatsAppEcartMessage,buildBilanPptx,getBilanMetrics,isGraveBonCriterion,PALANS_EMPLACEMENTS,PALANS_EQUIP,PALANS_CRITERIA,DP_ITEMS,STAGE_PRESETS,FO02_TYPE_PRESETS,getOrganesItemsForMachine,getOrganesItemsForZone,critItemLabel,matchSmartTemplates,SST_TEMPLATES,normSmartStr,resolveSmartVariant,SMART_VARIANT_DESCS,classifyNcTypologie,buildOfficialZoneChecklistHtml,getChecklistPlanifObsForMachine,buildPpPaperHtml,__splitRiskPairs,__normalizePpRiskRows,buildPermisPaperHtml,renderPermisPictosBar,permisHasVal,buildTourneeZoneDocxBlob,b64ToUint8,makeInlinePngXml,buildPreuveAvantApresDocxBlob,makeDocxDrawingXml,dataUrlToUint8,formatPreuveCanalInfo,buildFlashSstDocxBlob,cleanFlashLieu,buildPpDocxBlob,renderBundleDocx,parsePeopleLines,buildPermisDocxBlob,buildOfficialDocxFromBody,buildFo04DocxBlob,buildFo21DocxBlob,buildFo02DocxBlob};
+return{titreOrgane:t=>t?grand(lierOrgane(String(t).trim())):'',strictTxt,risqueDe,lignesTxt,avecLieu,decrireGroupe,texteOrgane,bind(d){db=d},liens(v){liensSurs=!!v},today(t){TODAY=t},settings(s){S=Object.assign(S,s)},bilan(o,dl){Object.assign(bilanState,o);_dl=dl;buildBilanPptx()},getAgentTechniqueForMachine,formatCanalTech,matchCritCat,isTechCanal,critItemMax,parsePipeRows,ecartMatchesChecklistItem,normPlainTxt,getFo21ActionSource,findLinkedEnqueteForEcart,normMach,getFo21ActionEtat,formatEcartTitle,cleanZoneLabel,findZoneForTournee,ZONES_TOURNEE,getEffectiveTourneeScores,fmtFrDate,buildZip,u16,u32,crc32,buildSheetXml,escXml,colName,normEmp,machinesMatchCross,PALAN_TO_MACHINES,findLinkedEcartsForEnquete,findLinkedEcartForEnquete,getFo21MajActionsForReport,inferGravite,inferActionNature,buildProHseActionFromCrit,IMACAB_SMART_STATES,IMACAB_SMART_CATS,PERMIS_SVG,PERMIS_META,CONSIGNATION_OPTS,CHIMIQUE_OPTS,FEU_OPTS,HAUTEUR_OPTS,ORGANES_ZONES,ORGANES_ZONES_HIST,zoneForRecord,buildWhatsAppEcartMessage,buildBilanPptx,getBilanMetrics,isGraveBonCriterion,PALANS_EMPLACEMENTS,PALANS_EQUIP,PALANS_CRITERIA,DP_ITEMS,STAGE_PRESETS,FO02_TYPE_PRESETS,getOrganesItemsForMachine,getOrganesItemsForZone,critItemLabel,matchSmartTemplates,SST_TEMPLATES,normSmartStr,resolveSmartVariant,SMART_VARIANT_DESCS,classifyNcTypologie,buildOfficialZoneChecklistHtml,getChecklistPlanifObsForMachine,buildPpPaperHtml,__splitRiskPairs,__normalizePpRiskRows,buildPermisPaperHtml,renderPermisPictosBar,permisHasVal,buildTourneeZoneDocxBlob,b64ToUint8,makeInlinePngXml,buildPreuveAvantApresDocxBlob,makeDocxDrawingXml,dataUrlToUint8,formatPreuveCanalInfo,buildFlashSstDocxBlob,cleanFlashLieu,buildPpDocxBlob,renderBundleDocx,parsePeopleLines,buildPermisDocxBlob,buildOfficialDocxFromBody,buildFo04DocxBlob,buildFo21DocxBlob,buildFo02DocxBlob};
 })();
