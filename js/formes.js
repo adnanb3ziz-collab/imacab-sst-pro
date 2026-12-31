@@ -50,7 +50,7 @@ const Feuille = (() => {
   function ouvrir({ titre, sous = '', icone, corps, pied = '', classe = '', brouillon, champs, base, pret, fermer, protege, modif }) {
     const el = document.createElement('section'); el.className = 'feuille ' + classe; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', String(titre));
     el.innerHTML = H`<header class="fe-h"><button class="ib" data-a="fermer" aria-label="Retour">${ic('back')}</button><div class="fe-ti"><b>${titre}</b><small>${sous}</small></div>${icone ? i3(icone) : ''}</header><div class="fe-c">${corps}</div>${pied ? H`<footer class="fe-p">${pied}</footer>` : ''}`;
-    document.body.append(el); const f = { el, champs, base, brouillon, fermer, sale: false, protege, lire: () => F.lire($('.fe-c', el), base), maj: c => { $('.fe-c', el).innerHTML = String(c); Photos.brancher(el); } };
+    document.body.append(el); joueIcone($('.fe-h .i3', el)); const f = { el, champs, base, brouillon, fermer, sale: false, protege, lire: () => F.lire($('.fe-c', el), base), maj: c => { $('.fe-c', el).innerHTML = String(c); Photos.brancher(el); } };
     pile.push(f); history.pushState({ f: pile.length }, ''); document.body.classList.add('bloque'); requestAnimationFrame(() => el.classList.add('in')); Photos.brancher(el);
     let t; const noter = () => { f.sale = true; if (brouillon) { clearTimeout(t); t = setTimeout(() => { if (pile.includes(f)) Base.brouillon(brouillon, f.lire()); }, 500); } }; f.noter = noter;
     el.addEventListener('input', noter); el.addEventListener('change', noter); // Fiche déjà enregistrée et modifiée : on demande confirmation avant d'écrire.

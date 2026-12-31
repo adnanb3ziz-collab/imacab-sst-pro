@@ -31,7 +31,15 @@ Base.surChange(t => { if (t === 'etat') { if (Base.etat === 'ok' && typeof corri
 /* Retour : même chemin que la touche du téléphone, utile sur PC. Échap ferme d’abord ce qui est ouvert. */
 const chemin = []; const suivre = () => { const h = location.hash || '#/'; if (chemin[chemin.length - 2] === h) chemin.pop(); else if (chemin[chemin.length - 1] !== h) chemin.push(h); };
 function retour() { if (chemin.length > 1) history.back(); else location.hash = '#/'; }
-addEventListener('hashchange', () => { suivre(); Feuille.toutFermer(); rendre(); });
+// L'icône touchée glisse jusqu'au titre de la page ouverte (View Transitions), puis joue. Sinon : affichage direct.
+let depart = null; document.addEventListener('click', e => { const a = e.target.closest('a.mod'); depart = a && $('.i3', a); }, true);
+addEventListener('hashchange', () => {
+  suivre(); Feuille.toutFermer(); const s = depart; depart = null; const arrivee = () => $('#vue .ent .i3');
+  if (!s || !s.isConnected || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { rendre(); return joueIcone(arrivee()); }
+  s.classList.remove('joue'); s.style.viewTransitionName = 'icone'; let n = null;
+  const t = document.startViewTransition(() => { s.style.viewTransitionName = ''; rendre(); n = arrivee(); if (n) n.style.viewTransitionName = 'icone'; });
+  t.finished.catch(() => { }).then(() => { if (n) { n.style.viewTransitionName = ''; joueIcone(n); } }); t.ready.catch(() => { });
+});
 addEventListener('keydown', e => {
   if (e.key !== 'Escape' || document.body.dataset.etat !== 'app') return; const s = $('.scan [data-s=x], .vs [data-s=x], .vs [data-v=x]'), z = $('.zoom'), c = $$('.choix').pop();
   if (s) s.click(); else if (z) z.remove(); else if (c) c.click(); else if (Feuille.n()) Feuille.fermer(); else if ($('#detail')) fermerDet(); else if (!CHEF && !$('#retour').hidden) retour();

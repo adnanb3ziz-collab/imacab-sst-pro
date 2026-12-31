@@ -16,7 +16,7 @@ const esc = s => String(s).replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';
 const fmtH = v => v == null || v === false || v === true ? '' : v instanceof Brut ? v.s : Array.isArray(v) ? v.map(fmtH).join('') : esc(v);
 const H = (s, ...v) => new Brut(s.reduce((a, x, i) => a + x + (i < v.length ? fmtH(v[i]) : ''), ''));
 const ic = (n, c = '') => brut(`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`);
-const i3 = (n, c = '') => brut(`<img class="i3 ${c}" src="assets/i3d/${n}.webp" alt="" width="64" height="64" loading="lazy">`);
+const i3 = (n, c = '') => { const [p, d] = ICONES[n] || ICONES.tournee; return brut(`<svg class="i3 p-${p} ${c}" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="ob">${d}</g></svg>`); };
 const frDate = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : '—'; };
 
 /* ── Coffre local : AES-256-GCM, clé dérivée du code (PBKDF2) ── */
