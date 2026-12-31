@@ -50,7 +50,7 @@ function menuRapide() { const f = document.createElement('div'); f.className = '
 /* ── Connexion ── */
 const ERR = { CODE: 'Code incorrect.', RESEAU: 'Serveur injoignable. Vérifiez le réseau.', NON_CONFIGURE: 'Ce code n’est pas encore défini sur le serveur.', ERREUR: 'Le serveur a rencontré une erreur.', ACCES: 'Accès refusé.' };
 function porte(mode) {
-  document.body.dataset.etat = 'porte'; const m = Coffre.meta(), qm = new URLSearchParams(location.search).get('m'), role = qm && !m ? 'chef' : m ? m.role : 'admin';
+  document.body.dataset.etat = 'porte'; const m = Coffre.meta(), qs = new URLSearchParams(location.search), qm = qs.get('m') || qs.has('chef'), role = qm && !m ? 'chef' : m ? m.role : 'admin';
   $('#porte').innerHTML = H`<div class="p-c">${i3('cadenas', 'grand')}<h1>IMACAB SST <b>PRO</b></h1>${qm ? H`<p class="p-m">${qm}</p>` : H`<p>La sécurité du terrain, dans votre poche.</p>`}
   ${!Api.url() && !m ? H`<p class="info">Le serveur n’est pas encore relié. Collez son adresse, ou visitez l’application avec des données d’exemple.</p><input id="p-u" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="Adresse du serveur"><button class="b fin plein" data-p="url">Relier le serveur</button>` : H`<form id="p-f">${m ? '' : H`<div class="seg"><button type="button" data-ro="admin" class="${role === 'admin' ? 'on' : ''}">Animateur SST</button><button type="button" data-ro="chef" class="${role === 'chef' ? 'on' : ''}">Chef</button></div>`}<input id="p-i" type="password" placeholder="Code d’accès" aria-label="Code d’accès" autocomplete="current-password" required><label class="f bool plein"><input type="checkbox" id="p-g"><i></i><span>Rester ouvert pendant mon poste (8 h)</span></label><button class="b or plein" type="submit">Ouvrir</button></form>${m ? H`<button class="lien" data-p="oubli">Code changé ou oublié</button>` : ''}`}
   <p class="err" role="alert">${mode || ''}</p>${m ? '' : H`<button class="lien" data-p="demo">Visiter avec des données d’exemple</button>`}</div>`;
@@ -73,6 +73,7 @@ async function reconnecter() { if ($('.choix.rec')) return; const c = document.c
 function entrer() {
   document.body.dataset.etat = 'app'; $('#porte').innerHTML = ''; const n = NAV[Base.role];
   $('#nav').innerHTML = H`${n.map(x => x ? H`<a href="${x[2]}" data-v="${x[0]}">${ic(x[0])}<span>${x[1]}</span>${x[0] === 'ecarts' ? H`<i hidden></i>` : ''}</a>` : H`<button class="fab" data-a="rapide" aria-label="Ajouter">${ic('plus')}</button>`)}`; document.body.classList.toggle('chef', Base.role === 'chef');
+  if (new URLSearchParams(location.search).has('chef')) history.replaceState(null, '', location.pathname + location.hash);
   const m = new URLSearchParams(location.search).get('m'); if (m && machines().some(x => memeM(x.m, m))) { history.replaceState(null, '', location.pathname + '#/machines/' + encodeURIComponent(m)); if (Base.jeton) Api.appel({ a: 'vue', s: Base.jeton, m }); }
   etatSync(); rendre();
 }
