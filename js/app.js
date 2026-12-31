@@ -44,8 +44,9 @@ addEventListener('keydown', e => {
   if (e.key !== 'Escape' || document.body.dataset.etat !== 'app') return; const s = $('.scan [data-s=x], .vs [data-s=x], .vs [data-v=x]'), z = $('.zoom'), c = $$('.choix').pop();
   if (s) s.click(); else if (z) z.remove(); else if (c) c.click(); else if (Feuille.n()) Feuille.fermer(); else if ($('#detail')) fermerDet(); else if (!CHEF && !$('#retour').hidden) retour();
 });
+let _derClic = null, _derClicT = 0;
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, d = { ...b.dataset };
+  const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, d = { ...b.dataset }; if (a !== 'pas' && a !== 'plus' && a !== 'segOpt' && a !== 'chipOpt') { const now = Date.now(); if (b === _derClic && now - _derClicT < 500) return; _derClic = b; _derClicT = now; }
   switch (a) {
     case 'go': location.hash = d.h; return; case 'retour': return retour(); case 'fermer': Feuille.fermer(); return; case 'plus': Etat.n += 30; rendre(); return;
     case 'segOpt': $$('button', b.parentNode).forEach(x => x.classList.toggle('on', x === b)); b.dispatchEvent(new Event('input', { bubbles: true })); return;

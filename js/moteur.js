@@ -238,7 +238,7 @@ const ORGANES_ZONES = [
     {
       id: 'ASSEMBLAGE', name: 'Assemblage', code: 'PS-01/FC-60 v03',
       machines: ['RL 1600', 'DRUM 1', 'DRUM 2'],
-      perMachine: {'RL 1600': 17, 'DRUM 1': 11, 'DRUM 2': 11},
+      na: {'RL 1600': [16, 17], 'DRUM 1': [0, 2, 4, 6, 8, 10, 11, 14], 'DRUM 2': [0, 2, 4, 6, 8, 10, 11, 14]},
       items: [
         'Interrupteur sécurité porte côté dérouleur',
         'Arrêt d\'urgence du dérouleur 1',
@@ -264,58 +264,59 @@ const ORGANES_ZONES = [
     {
       id: 'ISOLATION', name: 'Isolation', code: 'PS-01/FC-61 v03',
       machines: ['Troester 1', 'Monosil 1', 'Monosil 2'],
-      perMachine: {'Troester 1': 18, 'Monosil 1': 15, 'Monosil 2': 23},
+      perMachine: {'Troester 1': 18, 'Monosil 1': 15},
       items: [
-        'Arrêt d\'urgence du dérouleur 1 côté gauche',
-        'Arrêt d\'urgence du dérouleur 1 côté droit',
-        'Arrêt d\'urgence de la commande du dérouleur 1',
-        'Arrêt d\'urgence du dérouleur 2 côté gauche',
-        'Arrêt d\'urgence du dérouleur 2 côté droit',
-        'Arrêt d\'urgence de la commande du dérouleur 2',
-        'Interrupteur de sécurité du sparck-tester du dérouleur',
-        'Arrêt d\'urgence de la chenille 1 côté gauche',
-        'Arrêt d\'urgence de la chenille 1 côté droit',
+        'Arrêt d\'urgence du dérouleur 1 « côté gauche »',
+        'Arrêt d\'urgence du dérouleur 1 « côté droit »',
+        'Arrêt d\'urgence de la commande du « dérouleur 1 »',
+        'Arrêt d\'urgence du dérouleur 2 « côté gauche »',
+        'Arrêt d\'urgence du dérouleur 2 « côté droit »',
+        'Arrêt d\'urgence de la commande du « dérouleur 2 »',
+        'Arrêt d\'urgence de la chenille 1 « côté gauche »',
         'Interrupteur de sécurité de la chenille 1',
-        'Arrêt d\'urgence de la chenille 2 côté gauche',
-        'Arrêt d\'urgence de la chenille 2 côté droit',
-        'Interrupteur de sécurité de la chenille 2',
+        'Arrêt d\'urgence de la chenille 1 « côté droit »',
         'Arrêt d\'urgence de la commande machine',
+        'Arrêt d\'urgence de la chenille 2 « côté gauche »',
+        'Arrêt d\'urgence de la chenille 2 « côté droit »',
+        'Interrupteur de sécurité de la chenille 2',
         'Arrêt d\'urgence de l\'accumulateur 1',
         'Arrêt d\'urgence de l\'accumulateur 2',
-        'Interrupteur de sécurité du sparck-tester de l\'enrouleur',
-        'Arrêt d\'urgence de l\'enrouleur 1 côté gauche',
-        'Arrêt d\'urgence de l\'enrouleur 1 côté droit',
+        'Interrupteur de sécurité du Spark-tester',
+        'Arrêt d\'urgence de l\'enrouleur 1 « côté gauche »',
+        'Arrêt d\'urgence de l\'enrouleur 1 « côté droit »',
         'Arrêt d\'urgence de la commande de l\'enrouleur 1',
-        'Arrêt d\'urgence de l\'enrouleur 2 côté gauche',
-        'Arrêt d\'urgence de l\'enrouleur 2 côté droit',
-        'Arrêt d\'urgence de la commande de l\'enrouleur 2'
+        'Arrêt d\'urgence de l\'enrouleur 2 « côté gauche »',
+        'Arrêt d\'urgence l\'enrouleur 2 « côté droit »',
+        'Arrêt d\'urgence de la commande de « l\'enrouleur 2 »',
+        'Arrêt d\'urgence de la petite extrudeuse'
       ]
     },
     {
       id: 'ARMURE', name: 'Armure', code: 'PS-01/FC-62 v06',
       machines: ['Armeuse 1', 'Armeuse 2', 'Armeuse 3', 'Armeuse 4', 'Armeuse 5', 'RUBANEUSE WTM'],
+      na: {'RUBANEUSE WTM': [0, 1, 3, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19]},
       perMachine: {'Armeuse 1': 12, 'Armeuse 2': 10, 'Armeuse 3': 14, 'Armeuse 4': 18, 'Armeuse 5': 8},
       items: [
-        'Arrêt d\'urgence du dérouleur côté gauche/commande',
-        'Arrêt d\'urgence du dérouleur 1',
-        'Interrupteur de sécurité de la porte dérouleur 1',
-        'Arrêt d\'urgence du dérouleur 2',
-        'Interrupteur de sécurité de la porte dérouleur 2',
-        'Arrêt d\'urgence du dérouleur côté droit',
-        'Interrupteur de sécurité du Sparck-tester',
+        'Arrêt d\'urgence du dérouleur « côté gauche/commande »',
+        'Arrêt d\'urgence du « dérouleur 1 »',
+        'Interrupteur de sécurité de la porte « dérouleur 1 »',
+        'Arrêt d\'urgence du « dérouleur 2 »',
+        'Interrupteur de sécurité de la porte « dérouleur 2 »',
+        'Arrêt d\'urgence du dérouleur « côté droit »',
+        'Interrupteur de sécurité du « Sparck-tester »',
         'Arrêt d\'urgence de la rubaneuse 1',
         'Interrupteur de sécurité de la rubaneuse 1',
         'Arrêt d\'urgence de la rubaneuse 2',
         'Interrupteur de sécurité de la rubaneuse 2',
         'Interrupteur de sécurité de la rubaneuse 2 (carter)',
-        'Arrêt d\'urgence de la commande machine',
-        'Interrupteur de sécurité de la chenille côté gauche',
-        'Interrupteur de sécurité de la chenille côté droit',
+        'Arrêt d\'urgence de la « commande machine »',
+        'Interrupteur de sécurité de la chenille « côté gauche »',
+        'Interrupteur de sécurité de la chenille « côté droit »',
         'Interrupteur de sécurité de la chenille',
         'Arrêt d\'urgence de la chenille',
         'Arrêt d\'urgence de la commande de l\'enrouleur',
-        'Arrêt d\'urgence de l\'enrouleur côté gauche',
-        'Arrêt d\'urgence de l\'enrouleur côté droit',
+        'Arrêt d\'urgence de l\'enrouleur « côté gauche »',
+        'Arrêt d\'urgence de l\'enrouleur « côté droit »',
         'Arrêt d\'urgence de la rubaneuse (H1)',
         'Interrupteur sécurité de la rubaneuse (H1)',
         'Arrêt d\'urgence de la rubaneuse (H2)',
@@ -327,36 +328,37 @@ const ORGANES_ZONES = [
     {
       id: 'GAINAGE', name: 'Gainage', code: 'PS-01/FC-63 v03',
       machines: ['Gaineuse 1', 'Gaineuse 2', 'Gaineuse 3'],
-      perMachine: {'Gaineuse 1': 23, 'Gaineuse 2': 20, 'Gaineuse 3': 26},
+      na: {'Gaineuse 1': [0, 1, 3, 4, 18, 19, 20], 'Gaineuse 2': [0, 1, 3, 4, 10, 11, 22, 23, 26, 27]},
+      perMachine: {'Gaineuse 3': 26},
       items: [
-        'Arrêt d\'urgence du dérouleur 1 côté gauche',
-        'Arrêt d\'urgence du dérouleur 1 côté droit',
-        'Arrêt d\'urgence de la commande du dérouleur 1',
-        'Arrêt d\'urgence du dérouleur 2 côté gauche',
-        'Arrêt d\'urgence du dérouleur 2 côté droit',
-        'Arrêt d\'urgence de la commande du dérouleur 2',
+        'Arrêt d\'urgence du dérouleur 1 « côté gauche »',
+        'Arrêt d\'urgence du dérouleur 1 « côté droit »',
+        'Arrêt d\'urgence de la commande du « dérouleur 1 »',
+        'Arrêt d\'urgence du dérouleur 2 « côté gauche »',
+        'Arrêt d\'urgence du dérouleur 2 « côté droit »',
+        'Arrêt d\'urgence de la commande du « dérouleur 2 »',
         'Interrupteur de sécurité du sparck-tester du dérouleur',
-        'Arrêt d\'urgence de la chenille 1 côté gauche',
-        'Arrêt d\'urgence de la chenille 1 côté droit',
+        'Arrêt d\'urgence de la chenille 1 « côté gauche »',
+        'Arrêt d\'urgence de la chenille 1 « côté droit »',
         'Interrupteur de sécurité de la chenille 1',
         'Arrêt d\'urgence du dévidoir de la rubaneuse',
         'Interrupteur de la matrice du ruban',
         'Arrêt d\'urgence de la commande machine',
-        'Arrêt d\'urgence de la chenille 2 côté gauche',
-        'Arrêt d\'urgence de la chenille 2 côté droit',
+        'Arrêt d\'urgence de la chenille 2 « côté gauche »',
+        'Arrêt d\'urgence de la chenille 2 « côté droit »',
         'Interrupteur de sécurité de la chenille 2',
         'Arrêt d\'urgence 1 de l\'accumulateur',
         'Arrêt d\'urgence 2 de l\'accumulateur',
-        'Arrêt d\'urgence de la chenille 3 côté gauche',
-        'Arrêt d\'urgence de la chenille 3 côté droit',
+        'Arrêt d\'urgence de la chenille 3 « côté gauche »',
+        'Arrêt d\'urgence de la chenille 3 « côté droit »',
         'Interrupteur de sécurité de la chenille 3',
         'Interrupteur de sécurité du sparck-tester de l\'enrouleur',
-        'Arrêt d\'urgence de l\'enrouleur 1 côté gauche',
-        'Arrêt d\'urgence de l\'enrouleur 1 côté droit',
+        'Arrêt d\'urgence de l\'enrouleur 1 « côté gauche »',
+        'Arrêt d\'urgence de l\'enrouleur 1 « côté droit »',
         'Arrêt d\'urgence avec câble de l\'enrouleur 1',
         'Arrêt d\'urgence de la commande de l\'enrouleur 1',
-        'Arrêt d\'urgence de l\'enrouleur 2 côté gauche',
-        'Arrêt d\'urgence de l\'enrouleur 2 côté droit',
+        'Arrêt d\'urgence de l\'enrouleur 2 « côté gauche »',
+        'Arrêt d\'urgence de l\'enrouleur 2 « côté droit »',
         'Arrêt d\'urgence avec câble de l\'enrouleur 2',
         'Arrêt d\'urgence de la commande de l\'enrouleur 2'
       ]
@@ -364,20 +366,20 @@ const ORGANES_ZONES = [
     {
       id: 'NICOLETTI', name: 'Nicoletti / Dévidage', code: 'PS-01/FC-64 v04',
       machines: ['NICOLETTI 1', 'NICOLETTI 2', 'NICOLETTI 3', 'NICOLETTI 4', 'NEXTROM'],
-      perMachine: {'NEXTROM': 3},
+      na: {'NEXTROM': [0, 1, 5]},
       items: [
         'Arrêt d\'urgence commande dérouleur',
         'Interrupteur de sécurité bras gauche du dérouleur',
         'Interrupteur de sécurité sparck-tester',
         'Arrêt d\'urgence tableau de commande',
-        'Arrêt d\'urgence commande enrouleur',
+        'Arrêt d\'urgence commende enrouleur',
         'Interrupteur de sécurité bras gauche d\'enrouleur'
       ]
     },
     {
       id: 'DECHETS', name: 'Traitement des déchets', code: 'PS-01/FC-86 v03',
       machines: ['Compacteuse', 'Broyeur', 'Dépouilleuse Câble', 'Dégaineuse'],
-      perMachine: {'Compacteuse': 2, 'Broyeur': 2, 'Dépouilleuse Câble': 2, 'Dégaineuse': 3},
+      na: {'Compacteuse': [1, 2, 4], 'Broyeur': [0, 3, 4], 'Dépouilleuse Câble': [0, 2, 3], 'Dégaineuse': [0, 4]},
       items: [
         'Interrupteur de sécurité',
         'Arrêt d\'urgence émission',
@@ -567,14 +569,11 @@ function getOrganesItemsForZone(zoneName) {
 function getOrganesItemsForMachine(zoneName, machineName, typeFilter) {
     const zo = ORGANES_ZONES.find(z => z.name === zoneName || z.id === String(zoneName).toUpperCase()) || ORGANES_ZONES.find(z => (z.name||'').toLowerCase().includes(String(zoneName||'').toLowerCase()));
     let items = zo ? zo.items.slice() : getOrganesItemsForZone(zoneName);
-    const m = (machineName || '').toLowerCase(), z = (zoneName || '').toLowerCase();
-    if (z.includes('armure') && m.includes('wtm')) {
-      items = items.filter(it => /\(H[123]\)|porte dérouleur|commande machine/.test(it));
-    } else if ((z.includes('nicoletti') || z.includes('dévid')) && m.includes('nextrom')) {
-      items = items.filter(it => /commande dérouleur|tableau de commande|commande enrouleur/.test(it));
-    } else if (zo && zo.perMachine) {
-      const key = Object.keys(zo.perMachine).find(k => normMach(k) === normMach(machineName) || m.includes(k.toLowerCase()));
-      if (key) items = items.slice(0, zo.perMachine[key]);
+    if (zo) {
+      const find = o => o && (Object.keys(o).find(k => normMach(k) === normMach(machineName)) || Object.keys(o).find(k => (machineName||'').toLowerCase().includes(k.toLowerCase())));
+      const kna = find(zo.na);
+      if (kna) { const S = new Set(zo.na[kna]); items = items.filter((_, i) => !S.has(i)); }
+      else { const kp = find(zo.perMachine); if (kp) items = items.slice(0, zo.perMachine[kp]); }
     }
     if (typeFilter === 'AU') items = items.filter(it => it.toLowerCase().includes('arrêt') || it.toLowerCase().startsWith('au '));
     else if (typeFilter === 'INTERR') items = items.filter(it => it.toLowerCase().includes('interrupteur'));
