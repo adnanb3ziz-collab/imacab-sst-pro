@@ -473,7 +473,7 @@ const SECOURS_BOOKLET = [
       fr: {
         title: 'Alerte (Maroc) & Protection des Populations (Sirène)',
         steps: [
-          'Numéros Maroc : 150 / 15 (Protection Civile / Pompiers & Secours médicaux) • 177 / 17 (Gendarmerie Royale) • 190 / 19 (Police Urbaine) • CAPM 0537 68 64 64 (Antipoison).',
+          'Numéros Maroc : 15 ou 150 (Protection Civile / Pompiers) • 141 (SAMU) • 177 / 17 (Gendarmerie Royale) • 190 / 19 (Police Urbaine) • CAPM 0801 000 180 (Antipoison).',
           'Message d’alerte clair : Numéro de téléphone utilisé, Lieu précis (usine/zone/machine), Nature de l’accident, Nombre et état des victimes, Gestes déjà effectués. Ne raccrocher qu’après autorisation.',
           'Sirène alerte population (p.8) : 3 cycles de 1 min 41 sec séparés par 5 sec de silence. Fin d’alerte : son continu de 30 sec.',
           'Conduite sirène : Se confiner dans un local clos, fermer portes/fenêtres, couper ventilation/climatisation, ne pas fumer, rejoindre le point de rassemblement sur ordre d’évacuation.'
@@ -483,7 +483,7 @@ const SECOURS_BOOKLET = [
       ar: {
         title: 'التبليغ (المغرب) وصفارة الإنذار والاحتماء',
         steps: [
-          'أرقام الطوارئ بالمغرب : 150 / 15 (الوقاية المدنية / الإسعاف) • 177 / 17 (الدرك الملكي) • 190 / 19 (الشرطة) • 0537 68 64 64 (مركز محاربة التسمم).',
+          'أرقام الطوارئ بالمغرب : 15 أو 150 (الوقاية المدنية) • 141 (SAMU) • 177 / 17 (الدرك الملكي) • 190 / 19 (الشرطة) • 0801 000 180 (مركز محاربة التسمم).',
           'مضمون رسالة التبليغ : رقم هاتفك، المكان الدقيق، نوع الحادث، عدد وحالة المصابين، والإسعافات المقدمة. لا تغلق الخط قبل أن يطلب منك المستجيب ذلك.',
           'صفارة الإنذار العام (ص.8) : 3 دورات مدة كل واحدة 1 د 41 ث تفصلها 5 ثوانٍ. نهاية الخطر : صوت متواصل 30 ثانية.',
           'عند سماع الصفارة : الاحتماء داخل قاعة مغلقة، إغلاق الأبواب والنوافذ، إيقاف التهوية والمكيف، عدم التدخين، والتوجه لنقطة التجمع عند أمر الإخلاء.'
@@ -525,22 +525,22 @@ const SECOURS_BOOKLET = [
       fr: {
         title: 'Arrêt Cardiaque — RCP (30 Compressions : 2 Insufflations)',
         steps: [
-          'Faire alerter les secours (15 / 150) et demander immédiatement le Défibrillateur (DAE).',
+          'Faire alerter les secours (15 ou 141) et demander immédiatement le Défibrillateur (DAE).',
           'Allonger sur un plan dur. Placer le talon d’une main au centre du thorax (milieu du sternum), l’autre main par-dessus, bras tendus à la verticale.',
           'Adulte : 30 compressions thoraciques (enfoncer 5 à 6 cm, cadence 100 à 120/min, laisser le thorax remonter complètement) + 2 insufflations (≤ 5 secondes au total).',
           'Enfant (1–8 ans) : Commencer par 5 insufflations initiales, puis 30:2 avec le talon d’UNE seule main.',
-          'Nourrisson (< 1 an) : 5 insufflations initiales, puis 30:2 avec 2 DOIGTS au milieu du thorax ; insuffler en englobant bouche + nez.'
+          'Nourrisson (< 1 an) : 5 insufflations initiales, puis 30:2 avec les DEUX POUCES au milieu du thorax, les mains entourant le buste ; insuffler en englobant bouche + nez.'
         ],
         warn: 'Ne jamais interrompre le massage cardiaque sauf pendant l’analyse/choc du DAE ou si la victime reprend une respiration normale.'
       },
       ar: {
         title: 'توقف القلب — الإنعاش القلبي الرئوي (30 ضغطة : نفختين)',
         steps: [
-          'اطلب التبليغ الفوري (15 / 150) وإحضار جهاز الصدمات الكهربائية (DAE).',
+          'اطلب التبليغ الفوري (15 ou 141) وإحضار جهاز الصدمات الكهربائية (DAE).',
           'مدّد المصاب على سطح صلب، ضع كعب يدك في منتصف الصدر واليد الأخرى فوقها مع شد الذراعين عمودياً.',
           'البالغ : 30 ضغطة صدرية بعمق 5–6 سم (بإيقاع 100–120 ضغطة/دقيقة مع ترك الصدر يرتفع) + نفختين (≤ 5 ثوانٍ).',
           'الطفل (1–8 سنوات) : ابدأ بـ 5 نفخات أولية، ثم واصل 30:2 بكعب يد واحدة فقط.',
-          'الرضيع (< سنة) : 5 نفخات أولية، ثم 30:2 بإصبعين فقط في منتصف الصدر مع تغطية الفم والأنف معاً عند النفخ.'
+          'الرضيع (< سنة) : 5 نفخات أولية، ثم 30:2 بالإبهامين في منتصف الصدر مع إحاطة الصدر باليدين مع تغطية الفم والأنف معاً عند النفخ.'
         ],
         warn: 'لا توقف التدليك القلبي أبداً إلا أثناء التحليل/الصدمة من جهاز DAE أو إذا استعاد المصاب تنفسه الطبيعي.'
       }
@@ -652,9 +652,9 @@ const SECOURS_BOOKLET = [
       fr: {
         title: 'Les Brûlures (Thermique, Chimique, Électrique, Inhalation)',
         steps: [
-          'Brûlure simple (rougeur ou cloque < ½ paume de la main) : Refroidir par ruissellement d’eau tempérée (15 à 25°C) jusqu’à disparition de la douleur ; NE PAS percer les cloques ; pansement stérile.',
+          'Brûlure simple (rougeur ou cloque < ½ paume de la main) : Refroidir par ruissellement d’eau tempérée (15 à 25°C) pendant 20 minutes ; NE PAS percer les cloques ; pansement stérile.',
           'Brûlure grave (cloque > ½ paume, aspect blanchâtre/noirâtre, visage/cou/mains/articulations/orifices, enfant, origine électrique/radiologique) : Refroidir, allonger (assise si gêne respiratoire), drap propre sans recouvrir la brûlure, alerter le 15.',
-          'Brûlure chimique (p.24) : Rincer abondamment à l’eau courante en retirant les vêtements imbibés ; pour l’œil : rincer sans faire couler sur l’autre œil ; en cas d’ingestion : NE PAS faire vomir ni boire, appeler 15 et CAPM (0537 68 64 64).',
+          'Brûlure chimique (p.24) : Rincer abondamment à l’eau courante en retirant les vêtements imbibés ; pour l’œil : rincer sans faire couler sur l’autre œil ; en cas d’ingestion : NE PAS faire vomir ni boire, appeler 15 et CAPM (0801 000 180).',
           'Brûlure électrique : Ne pas toucher avant coupure du courant. Inhalation de fumées : installer en position assise.'
         ],
         warn: 'Ne jamais appliquer de beurre, huile, dentifrice ou glace sur une brûlure, et ne jamais percer les cloques.'
@@ -662,9 +662,9 @@ const SECOURS_BOOKLET = [
       ar: {
         title: 'الحروق (الحرارية، الكيميائية، الكهربائية والاستنشاق)',
         steps: [
-          'حرق بسيط (احمرار أو فقاعة أقل من نصف راحة اليد) : برّد بماء فاتر جارٍ (15 إلى 25°C) حتى يزول الألم؛ لا تثقب الفقاعات؛ ضع ضمادة معقمة.',
+          'حرق بسيط (احمرار أو فقاعة أقل من نصف راحة اليد) : برّد بماء فاتر جارٍ (15 إلى 25°C) لمدة 20 دقيقة؛ لا تثقب الفقاعات؛ ضع ضمادة معقمة.',
           'حرق خطير (أكبر من نصف راحة اليد، لون أبيض/أسود، الوجه/العنق/اليدين/المفاصل، طفل، أو كهربائي) : برّد بالماء، مدّد المصاب (أو أجلسه إذا ضاق نفسه)، غطِّه بملاءة نظيفة دون ملامسة الحرق، وبلّغ 15.',
-          'حرق كيميائي (ص.24) : اغسل بماء غزير مع نزع الملابس الملوثة؛ للعين: اغسل دون أن يسيل الماء للعين السليمة؛ عند البلع: لا تجعله يتقيأ ولا يشرب، اتصل بـ 15 و CAPM (0537 68 64 64).',
+          'حرق كيميائي (ص.24) : اغسل بماء غزير مع نزع الملابس الملوثة؛ للعين: اغسل دون أن يسيل الماء للعين السليمة؛ عند البلع: لا تجعله يتقيأ ولا يشرب، اتصل بـ 15 و CAPM (0801 000 180).',
           'حرق كهربائي : لا تلمس قبل قطع الكهرباء. استنشاق الدخان : أجلس المصاب.'
         ],
         warn: 'ممنوع وضع الزيت، الزبدة، معجون الأسنان أو الثلج على الحرق، وممنوع ثقب الفقاعات.'
@@ -679,7 +679,7 @@ const SECOURS_BOOKLET = [
         steps: [
           'Ne jamais mobiliser ou déplacer la partie atteinte (membre, dos, cou, tête).',
           'Respecter la déformation visible et ne pas tenter de remettre un os ou une articulation en place.',
-          'Alerter les secours (15 / 150) et surveiller la victime (conscience, respiration, douleur) en la rassurant et en la couvrant.'
+          'Alerter les secours (15 ou 141) et surveiller la victime (conscience, respiration, douleur) en la rassurant et en la couvrant.'
         ],
         warn: 'En cas de doute sur un traumatisme du dos ou du cou : maintenir la tête dans l’axe sans la bouger jusqu’à l’arrivée des secours.'
       },
@@ -688,7 +688,7 @@ const SECOURS_BOOKLET = [
         steps: [
           'ممنوع تحريك العضو المصاب أو نقل المصاب بدون ضرورة (الطرف، الظهر، العنق، الرأس).',
           'لا تحاول أبداً إرجاع عظم أو مفصل إلى مكانه.',
-          'بلّغ الإسعاف (15 / 150) وراقب المصاب (الوعي، التنفس، الألم) مع طمأنته وتغطيته.'
+          'بلّغ الإسعاف (15 ou 141) وراقب المصاب (الوعي، التنفس، الألم) مع طمأنته وتغطيته.'
         ],
         warn: 'عند الاشتباه في إصابة الظهر أو العنق : ثبّت الرأس في استقامته دون تحريك حتى وصول الإسعاف.'
       }
@@ -1037,7 +1037,7 @@ const SECOURISME_CASES = [
     },
     {
       id: 'sec_brul_th', icon: '🔥',
-      fr: { title: 'Brûlure Thermique (Règle 15-15-15)', sub: 'Câble chaud, vapeur, métal ou flamme' },
+      fr: { title: 'Brûlure Thermique', sub: 'Câble chaud, vapeur, métal ou flamme' },
       ar: { title: 'الحروق الحرارية (قاعدة 15-15-15)', sub: 'كابل ساخن، بخار، معدن منصهر أو لهب' },
       svg: `<svg viewBox="0 0 360 110" width="100%" height="110" style="background:#fff7ed;border-radius:10px;border:1px solid #fed7aa;">
         <rect x="8" y="10" width="110" height="90" rx="8" fill="#dbeafe" stroke="#3b82f6"/>
