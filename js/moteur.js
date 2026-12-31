@@ -1839,15 +1839,75 @@ function fmtFrDate(iso) {
     return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
   }
 
+/* ───── Rédaction : une ligne par idée, description commune ───── */
+function lignesTxt(t) { return String(t || '').split(/\r?\n|\s*;\s+|\s+(?=\d\)\s)/).map(l => l.replace(/^\s*(?:[-•–]|\d+\s*[).])\s*/, '').replace(/\s+/g, ' ').trim()).filter(Boolean); }
+function sansAcc(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' '); }
+/* Ajoute l'emplacement seulement s'il n'est pas déjà dit. */
+function avecLieu(t, lieu) {
+  t = String(t || '').trim(); lieu = String(lieu || '').trim(); if (!lieu || !t) return t || lieu;
+  const n = sansAcc(t), mots = sansAcc(lieu).split(/[^a-z0-9]+/).filter(m => m.length > 3 || /^\d+$/.test(m)).filter(m => !/^(arret|urgence|interrupteur|securite|cote|avec|pour)$/.test(m));
+  if (mots.length ? mots.every(m => n.includes(m)) : n.includes(sansAcc(lieu))) return t;
+  return t.replace(/\s*\.\s*$/, '') + ' (' + lieu + ').';
+}
+const ORGANES_MACHINE = [[/d[ée]rouleur/i, 'le dérouleur', 'les dérouleurs'], [/enrouleur/i, "l'enrouleur", 'les enrouleurs'], [/chenille/i, 'la chenille', 'les chenilles'], [/rubaneuse/i, 'la rubaneuse', 'les rubaneuses'], [/soleil/i, 'le soleil', 'les soleils'], [/spar[ck]+/i, 'le Spark tester', 'les Spark testers'], [/treuil/i, 'le treuil', 'les treuils'], [/cabestan/i, 'le cabestan', 'les cabestans'], [/accumulateur/i, "l'accumulateur", 'les accumulateurs'], [/bobinoir/i, 'le bobinoir', 'les bobinoirs'], [/palan|crochet|linguet/i, 'le palan', 'les palans'], [/armoire/i, "l'armoire électrique", 'les armoires électriques'], [/pupitre|commande/i, 'le poste de commande', 'les postes de commande']];
+function organesCites(l) {
+  const r = new Map();
+  l.forEach(e => { const src = e.critCat === 'Palan / Levage' ? 'palan' : String(e.emplacement || '').trim() || [e.cause, e.action].join(' '); ORGANES_MACHINE.forEach(([re, un, pl]) => { const m = src.match(re); if (!m) return; const x = r.get(un) || { pl, n: new Set() }; r.set(un, x); const k = src.slice(m.index).match(/^[\p{L}]+\s*(?:n\s*[°o]?\s*)?(\d+)/iu); if (k) x.n.add(k[1]); }); });
+  return [...r].map(([un, x]) => { const n = [...x.n].sort((a, b) => a - b); return n.length > 1 ? x.pl + ' ' + enListe(n) : un + (n.length ? ' ' + n[0] : ''); });
+}
+const enListe = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1];
+const DANGERS = [
+  ['arret', /arr[êe]ts?.{0,4}d.?urgence|coup de poing|arr[êe]t(?:er)? rapide/i, ''],
+  ['levage', /palan|linguet|levage|[ée]lingue|charge suspendue|crochet|levier cric/i, 'de chute de charge suspendue'],
+  ['meca', /tournant|entra[iî]nement|happement|coincement|[ée]crasement|carter|interrupteur|grillag|barri[èe]re|parties? mobiles?|cisaillement/i, "d'entraînement et d'écrasement par les parties mobiles"],
+  ['elec', /[ée]lectri[sqc]|[ée]lectrocution|sous tension|armoire|mise [àa] la terre/i, "d'électrisation ou d'électrocution"],
+  ['chimie', /acide|chimique|silane|r[ée]tention|pollution|d[ée]versement/i, "d'exposition à un produit chimique et de pollution du sol"],
+  ['chute', /gliss|tr[ée]buch|plain.?pied|huile au sol|fuite d.huile|sol (?:d[ée]grad|gliss)|encombr/i, 'de glissade et de chute de plain-pied'],
+  ['feu', /incendie|extincteur|\bRIA\b/i, "d'incendie mal maîtrisé"],
+  ['chaud', /br[ûu]lure|surface chaude/i, 'de brûlure'],
+  ['circ', /pi[ée]ton|chariot|tra[çc]age/i, 'de collision entre piétons et chariots'],
+  ['coupe', /coupure|saillant|ferraille/i, 'de coupure'],
+  ['epi', /\bEPI\b|gants|casque|lunettes/i, 'de blessure faute de protection individuelle adaptée']];
+/* Le risque se lit toujours du côté de l'opérateur : « Exposition de l'opérateur à un risque… ». */
+function risqueDe(e) {
+  let t = String((e || {}).risque || (e || {}).desc || '').replace(/\s+/g, ' ').trim().replace(/\.$/, ''); if (/^exposition/i.test(t)) return t + '.';
+  const bas = x => x.charAt(0).toLowerCase() + x.slice(1), net = x => x.replace(/d'happement/gi, 'de happement').replace(/\s+des op[ée]rateurs?\b/gi, '').replace(/ et risque d/gi, ' et à un risque d');
+  if (/^risques?\b/i.test(t)) return `Exposition de l'opérateur à un ${net(bas(t))}.`;
+  if (/^(impossibilit|retard|absence de coupure|difficult)/i.test(t)) return `Exposition de l'opérateur à un risque d'accident grave (${net(bas(t))}).`;
+  return phraseRisque([e], (e || {}).machine);
+}
+/* Un seul écart : sa propre phrase. Plusieurs : une phrase qui couvre tous les risques, avec les organes concernés. */
+function decrireGroupe(l, machine) {
+  l = (l || []).filter(Boolean); if (!l.length) return ''; return l.length === 1 ? risqueDe(l[0]) : phraseRisque(l, machine);
+}
+function phraseRisque(l, machine) {
+  const vus = []; let arret = false;
+  l.forEach(e => { const t = [e.critCat === 'Organes de sécurité' ? '' : e.critCat, e.organe === e.critCat ? '' : e.organe, e.emplacement, e.risque || e.desc, e.cause, e.action].join(' '); DANGERS.forEach(([k, re, txt]) => { if (!re.test(t)) return; if (k === 'arret') arret = true; else if (!vus.some(x => x[0] === k)) vus.push([k, txt]); }); });
+  const r = vus.map(x => 'à un risque ' + x[1]), a = arret ? ", avec impossibilité d'arrêter rapidement la machine en cas d'urgence" : '';
+  const m = String(machine || l[0].machine || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim(), o = l.every(e => organesCites([e]).length) ? organesCites(l) : [], lieu = /^(zone|atelier|stock)/i.test(m) ? ` dans la ${m.charAt(0).toLowerCase() + m.slice(1)}` : l.every(e => e.critCat === 'Palan / Levage') ? ` lors de l'utilisation du palan de la machine ${m}` : ` lors des interventions sur ${o.length ? enListe(o) + ' de ' : ''}la machine ${m}`;
+  return `Exposition de l'opérateur ${r.length ? enListe(r) : "à un risque d'accident grave"}${a}${a || r.length > 1 ? ',' : ''}${lieu}.`;
+}
+/* Texte propre à un organe coché. */
+function texteOrgane(org, machine, crit, etat) {
+  const pal = crit === 'Palan / Levage', int = /interrupteur/i.test(org), et = { absent: 'absent', endommage: 'endommagé', shunte: 'shunté', malfixe: 'mal fixé', bricolage: 'réparé de façon non conforme', usure: 'usé' }[etat] || 'hors service', bas = org.charAt(0).toLowerCase() + org.slice(1);
+  if (pal) return { risque: `Exposition de l'opérateur à un risque de chute de charge suspendue lors de l'utilisation du palan de la machine ${machine}.`, cause: `Palan non conforme : ${bas}.`, action: `Remettre en état le palan : ${bas}.` };
+  const o = organesCites([{ emplacement: org }]), ou = `${o.length ? enListe(o) + ' de ' : ''}la machine ${machine}`;
+  return { risque: int ? `Exposition de l'opérateur à un risque d'entraînement et d'écrasement par les parties mobiles lors des interventions sur ${ou}.` : `Exposition de l'opérateur à un risque d'accident grave, avec impossibilité d'arrêter rapidement la machine en cas d'urgence, lors des interventions sur ${ou}.`, cause: `${org} ${et}.`, action: `${et === 'absent' ? 'Installer' : et === 'shunté' ? 'Supprimer le shunt et tester' : 'Réparer et tester'} : ${bas}.` };
+}
+/* Word : répète le paragraphe qui contient un repère, une fois par ligne (le supprime s'il n'y en a pas). */
+function repeterPar(xml, rep, lignes, pre) {
+  for (let i = xml.indexOf(rep), g = 0; i >= 0 && g < 9; i = xml.indexOf(rep), g++) {
+    const d = Math.max(xml.lastIndexOf('<w:p>', i), xml.lastIndexOf('<w:p ', i)), f = xml.indexOf('</w:p>', i) + 6, p = xml.slice(d, f);
+    xml = xml.slice(0, d) + lignes.map(l => p.split(rep).join(escXml((pre || '') + l))).join('') + xml.slice(f);
+  }
+  return xml;
+}
+function rangeeDe(xml, rep) { const i = xml.indexOf(rep), d = Math.max(xml.lastIndexOf('<w:tr>', i), xml.lastIndexOf('<w:tr ', i)), f = xml.indexOf('</w:tr>', i) + 7; return [d, f]; }
+/* Le logo du modèle est dans une zone de texte flottante : la même image, posée dans la cellule, reste en place partout. */
+function logoFixe(xml) { return xml.replace(/<mc:AlternateContent>(?:(?!<\/mc:AlternateContent>)[\s\S])*?(<w:drawing><wp:inline[\s\S]*?<\/w:drawing>)[\s\S]*?<\/mc:AlternateContent>/, '$1'); }
+
 function buildFo02DocxBlob(f) {
-    const causesLines = (f.causes || '').split(/\r?\n/).map(l =>l.replace(/^\s*[-•]\s*/, '').trim()).filter(Boolean);
-    if (causesLines.length > 4) {
-      causesLines[3] = causesLines.slice(3).join(' | ');
-    }
-    const actDesc = (f.actions || []).map((a, i) => ((f.actions.length > 1 ? (i + 1) + ') ' : '') + (a.action || ''))).filter(Boolean).join(' ; ');
-    const actResp = (f.actions || []).map(a => [a.resp, a.bon ? 'Bon ' + a.bon : ''].filter(Boolean).join(' ')).filter(Boolean).join(' / ');
-    const actDPrev = (f.actions || []).map(a =>fmtFrDate(a.datePrevue)).filter(Boolean).join(' / ');
-    const actDReal = (f.actions || []).map(a =>fmtFrDate(a.dateReal)).filter(Boolean).join(' / ');
+    const causesLines = lignesTxt(f.causes), acts = (f.actions || []).filter(a => a && (a.action || a.resp));
 
     const repl = {
       '{{CHK_INC}}': f.type === 'Incident' ? '☒' : '☐',
@@ -1857,15 +1917,7 @@ function buildFo02DocxBlob(f) {
       '{{DATE}}': fmtFrDate(f.date),
       '{{EMETTEUR}}': f.emetteur || S.animateur,
       '{{ZONE}}': f.zone || '',
-      '{{DESC}}': f.desc || '',
-      '{{CAUSE_0}}': causesLines[0] || '',
-      '{{CAUSE_1}}': causesLines[1] || '',
-      '{{CAUSE_2}}': causesLines[2] || '',
-      '{{CAUSE_3}}': causesLines[3] || '',
-      '{{ACT_DESC}}': actDesc,
-      '{{ACT_RESP}}': actResp,
-      '{{ACT_DPREV}}': actDPrev,
-      '{{ACT_DREAL}}': actDReal
+      '{{DESC}}': f.desc || ''
     };
     for (let i = 0; i < 6; i++) {
       const p = (f.participants || [])[i];
@@ -1873,7 +1925,19 @@ function buildFo02DocxBlob(f) {
       repl[`{{PART_QUAL_${i}}}`] = p ? (p.qualite || '') : '';
     }
 
-    let docXml = FO02_DOCX_BUNDLE.docXml;
+    let docXml = logoFixe(FO02_DOCX_BUNDLE.docXml);
+    // Une cause par ligne, avec sa puce.
+    [1, 2, 3].forEach(i => { docXml = repeterPar(docXml, `{{CAUSE_${i}}}`, []); });
+    docXml = repeterPar(docXml, '{{CAUSE_0}}', causesLines.length ? causesLines : ['']);
+    // Une action par rangée : son responsable, son bon et ses dates restent en face.
+    const [d0, f0] = rangeeDe(docXml, '{{ACT_DESC}}'), ranger = docXml.slice(d0, f0), la = acts.length ? acts : [{}], vides = /<w:p(?: [^>]*)?>(?:(?!<w:t[ >]|<\/w:p>)[\s\S])*<\/w:p>/g;
+    const haut = Math.max(0, Math.floor((2775 - Math.max(0, causesLines.length - 4) * 280) / la.length));
+    docXml = docXml.slice(0, d0) + la.map(a => {
+      let x = ranger.replace(/<w:trHeight w:val="\d+"/, `<w:trHeight w:val="${haut}"`); if (la.length > 1) x = x.replace(vides, '');
+      const l = lignesTxt(a.action); x = repeterPar(x, '{{ACT_DESC}}', l.length ? l : [''], l.length ? '- ' : '');
+      x = repeterPar(x, '{{ACT_RESP}}', [a.resp, a.bon ? (/^sans/i.test(a.bon) ? a.bon : 'Bon ' + a.bon) : ''].filter(Boolean).concat(a.resp || a.bon ? [] : ['']));
+      return x.split('{{ACT_DPREV}}').join(escXml(fmtFrDate(a.datePrevue))).split('{{ACT_DREAL}}').join(escXml(fmtFrDate(a.dateReal)));
+    }).join('') + docXml.slice(f0);
     Object.keys(repl).forEach(k => {
       docXml = docXml.split(k).join(escXml(repl[k]));
     });
@@ -1993,16 +2057,11 @@ function buildFo21DocxBlob(r) {
       repl[`{{Z${i}}}`] = (parts[0] || '').trim() || '—';
       repl[`{{S${i}}}`] = (parts[1] || '').trim() || '—';
     }
-    for (let row_i = 0; row_i < 4; row_i++) {
-      const row = actList[row_i] || ['', '', '', '', '', '', ''];
-      for (let col_i = 0; col_i < 7; col_i++) {
-        const dotLens = [55, 16, 15, 14, 16, 10, 10];
-        const val = row[col_i] ? String(row[col_i]).slice(0, col_i === 0 ? 120 : 32) : '.'.repeat(dotLens[col_i]);
-        repl[`{{A${row_i}_${col_i}}}`] = val;
-      }
-    }
-
     let docXml = FO21_DOCX_BUNDLE.docXml;
+    // Une rangée par action, aucune n'est coupée ni oubliée.
+    const [d1, f1] = rangeeDe(docXml, '{{A0_0}}'), rg = docXml.slice(d1, f1), cel = rg.match(/<w:tc>[\s\S]*?<\/w:tc>/g), av = rg.slice(0, rg.indexOf('<w:tc>')).replace(/<w:trHeight w:val="\d+"/, `<w:trHeight w:val="${Math.max(0, Math.floor(1304 / Math.max(4, actList.length)))}"`);
+    const lgn = actList.concat(Array.from({ length: Math.max(0, 4 - actList.length) }, () => [55, 16, 15, 14, 16, 10, 10].map(n => '.'.repeat(n))));
+    docXml = docXml.slice(0, d1) + lgn.map((row, i) => av + cel.map((c, k) => (c.match(/^<w:tc>\s*<w:tcPr>[\s\S]*?<\/w:tcPr>|^<w:tc>/) || ['<w:tc>'])[0] + (k === 0 && i < actList.length ? lignesTxt(row[0]) : [row[k] || '']).map(t => `<w:p><w:pPr><w:spacing w:before="20" w:after="20"/></w:pPr><w:r><w:rPr><w:sz w:val="17"/></w:rPr><w:t xml:space="preserve">${k === 0 && i < actList.length && t !== '—' ? '- ' : ''}${escXml(String(t))}</w:t></w:r></w:p>`).join('') + '</w:tc>').join('') + '</w:tr>').join('') + docXml.slice(f1);
     Object.keys(repl).forEach(k => {
       docXml = docXml.split(k).join(escXml(repl[k]));
     });
@@ -2058,19 +2117,19 @@ function buildFlashSstDocxBlob(ec) {
       p2Xml = `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="20" w:after="20"/></w:pPr><w:r>${makeDocxDrawingXml('rIdFlashP2', 83, 'Photo2', 3400000, 2150000)}</w:r></w:p>`;
     }
 
-    const descTxt = (ec.critCat ? ec.critCat + ' — ' : '') + (ec.desc || '') + (ec.risque ? ' (' + ec.risque + ')' : '');
+    const cst = String(ec.desc || '').trim(), descTxt = risqueDe(ec) + (cst && !/^(exposition|risque)/i.test(cst) ? ' Constat : ' + cst : ec.cause ? ' Cause : ' + lignesTxt(ec.cause).join(' ; ') : '');
     const actTxt = ec.action || 'Mise en sécurité immédiate et action corrective engagée.';
     const lieuTxt = cleanFlashLieu(ec);
     const numTxt = ec.bon || (ec.id ? String(ec.id).replace(/^ec_/, '').slice(-8) : '—');
 
-    let docXml = bundle.docXml;
+    const mes = lignesTxt(actTxt), docXml0 = repeterPar(bundle.docXml, '{{MESURES}}', mes, mes.length > 1 ? '- ' : '');
+    let docXml = docXml0;
     const repl = {
       '{{DATE}}': escXml(fmtFrDate(ec.date)),
       '{{HEURE}}': escXml(ec.shift || '—'),
       '{{NUM}}': escXml(numTxt),
       '{{LIEU}}': escXml(lieuTxt),
       '{{DESC}}': escXml(descTxt),
-      '{{MESURES}}': escXml(actTxt),
       '{{PHOTO1_XML}}': p1Xml,
       '{{PHOTO2_XML}}': p2Xml
     };
@@ -2294,11 +2353,8 @@ function buildPreuveAvantApresDocxBlob(enq, numLabel) {
     const ec = findLinkedEcartForEnquete(enq);
     const isSolde = (ec && ec.statut === 'Réalisé') || (enq.actions || []).some(a =>Boolean(a.dateReal));
     const dateReal = (ec && ec.dateReal) || ((enq.actions || []).find(a =>a.dateReal)?.dateReal) || '';
-    const causesTxt = (enq.causes || '').split(/\r?\n/).map(l =>l.replace(/^\s*[-•]\s*/, '').trim()).filter(Boolean).join(' ; ') || '—';
-    const actDesc = (enq.actions || []).map(a =>a.action).filter(Boolean).join(' ; ') || (ec ? ec.action : '') || '—';
-    const actResp = (enq.actions || []).map(a =>a.resp).filter(Boolean).join(' / ') || (ec ? ec.resp : '') || '—';
-    const actDPrev = (enq.actions || []).map(a =>fmtFrDate(a.datePrevue)).filter(Boolean).join(' / ') || '—';
-    const actDReal = (enq.actions || []).map(a =>fmtFrDate(a.dateReal)).filter(Boolean).join(' / ') || (dateReal ? fmtFrDate(dateReal) : '—');
+    const causesL = lignesTxt(enq.causes), acts = (enq.actions || []).filter(a => a && a.action); if (!acts.length && ec) acts.push({ action: ec.action, resp: ec.resp, bon: ec.bon, datePrevue: ec.datePrevue, dateReal });
+    const bons = [...new Set(acts.map(a => a.bon).filter(Boolean).concat(acts.some(a => a.bon) ? [] : enq.bon || []))], meme = k => new Set(acts.map(a => a[k] || '')).size < 2;
     const canalInfo = formatPreuveCanalInfo(enq, ec);
 
     const repl = {
@@ -2313,7 +2369,7 @@ function buildPreuveAvantApresDocxBlob(enq, numLabel) {
     };
 
     // Start from official IMACAB FO-02 Word template (real logo + header + Date/Émetteur/Zone/Description)
-    let docXml = FO02_DOCX_BUNDLE.docXml;
+    let docXml = logoFixe(FO02_DOCX_BUNDLE.docXml);
     const descMarker = '{{DESC}}</w:t></w:r></w:p>';
     const descIdx = docXml.indexOf(descMarker);
     const sectIdx = docXml.lastIndexOf('<w:sectPr');
@@ -2350,10 +2406,14 @@ function buildPreuveAvantApresDocxBlob(enq, numLabel) {
 
     const kvLine = (lbl, val) => `<w:p><w:pPr><w:spacing w:after="50"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="19"/></w:rPr><w:t xml:space="preserve">${escXml(lbl)} </w:t></w:r><w:r><w:rPr><w:sz w:val="19"/></w:rPr><w:t>${escXml(val)}</w:t></w:r></w:p>`;
 
+    const uni = meme('resp') && meme('bon') && meme('datePrevue') && meme('dateReal');
+    const puce = l => `<w:p><w:pPr><w:spacing w:after="30"/><w:ind w:left="200" w:hanging="160"/></w:pPr><w:r><w:rPr><w:sz w:val="19"/></w:rPr><w:t xml:space="preserve">- ${escXml(l)}</w:t></w:r></w:p>`;
+    const sous = (t, h) => t ? `<w:p><w:pPr><w:spacing w:before="${h ? 60 : 0}" w:after="70"/><w:ind w:left="${h ? 0 : 200}"/></w:pPr><w:r><w:rPr><w:sz w:val="17"/><w:color w:val="334155"/></w:rPr><w:t xml:space="preserve">${escXml(t)}</w:t></w:r></w:p>` : '';
+    const suivi = a => [a.resp && 'Responsable : ' + a.resp, a.bon && (/^sans/i.test(a.bon) ? a.bon : 'Bon ' + a.bon), a.datePrevue && 'Prévue le ' + fmtFrDate(a.datePrevue), 'Réalisée le ' + (a.dateReal ? fmtFrDate(a.dateReal) : '—')].filter(Boolean).join('  |  ');
     const bodyProofXml = `
       <w:p><w:pPr><w:spacing w:before="80" w:after="60"/></w:pPr>
         <w:r><w:rPr><w:b/><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">N° Fiche : </w:t></w:r><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">${escXml(numLabel || 'FO02')}   |   </w:t></w:r>
-        <w:r><w:rPr><w:b/><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">N° Bon : </w:t></w:r><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">${escXml(enq.bon || 'Attente Bon')}   |   </w:t></w:r>
+        <w:r><w:rPr><w:b/><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">N° Bon : </w:t></w:r><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">${escXml(bons.join(' / ') || 'Attente Bon')}   |   </w:t></w:r>
         <w:r><w:rPr><w:b/><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">Statut : </w:t></w:r><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t>${escXml(isSolde ? 'Réalisé / Soldé' : 'En cours')}</w:t></w:r>
       </w:p>
       <w:p><w:pPr><w:spacing w:after="100"/></w:pPr>
@@ -2372,12 +2432,11 @@ function buildPreuveAvantApresDocxBlob(enq, numLabel) {
         </w:tr>
         <w:tr>
           <w:tc><w:tcPr><w:tcW w:w="5250" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>
-            ${kvLine('Cause(s) :', causesTxt)}
+            ${kvLine(causesL.length > 1 ? 'Causes :' : 'Cause :', causesL.length ? '' : '—')}${causesL.map(l => puce(l)).join('')}
           </w:tc>
           <w:tc><w:tcPr><w:tcW w:w="5250" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>
-            ${kvLine('Action :', actDesc)}
-            ${kvLine('Responsable :', actResp)}
-            ${kvLine('Date prévue :', actDPrev + '   |   Date réalisation : ' + actDReal)}
+            ${kvLine(acts.length > 1 ? 'Actions :' : 'Action :', acts.length ? '' : '—')}${acts.map(a => lignesTxt(a.action).map(l => puce(l)).join('') + (uni ? '' : sous(suivi(a)))).join('')}
+            ${uni && acts.length ? sous(suivi(acts[0]), 1) : ''}
           </w:tc>
         </w:tr>
       </w:tbl>
@@ -3925,5 +3984,5 @@ const DP_ITEMS = [
     { key: 'habilitations', short: 'Habilitations', label: 'Autorisations de conduite & Habilitations électriques (BT)' },
     { key: 'conformite', short: 'Conformité engins', label: 'Certificats de conformité / contrôle des engins & matériel' }
   ];
-return{bind(d){db=d},today(t){TODAY=t},settings(s){S=Object.assign(S,s)},bilan(o,dl){Object.assign(bilanState,o);_dl=dl;buildBilanPptx()},getAgentTechniqueForMachine,formatCanalTech,matchCritCat,isTechCanal,critItemMax,parsePipeRows,ecartMatchesChecklistItem,normPlainTxt,getFo21ActionSource,findLinkedEnqueteForEcart,normMach,getFo21ActionEtat,formatEcartTitle,cleanZoneLabel,findZoneForTournee,ZONES_TOURNEE,getEffectiveTourneeScores,fmtFrDate,buildZip,u16,u32,crc32,buildSheetXml,escXml,colName,normEmp,machinesMatchCross,PALAN_TO_MACHINES,findLinkedEcartsForEnquete,findLinkedEcartForEnquete,getFo21MajActionsForReport,inferGravite,inferActionNature,buildProHseActionFromCrit,IMACAB_SMART_STATES,IMACAB_SMART_CATS,PERMIS_SVG,PERMIS_META,CONSIGNATION_OPTS,CHIMIQUE_OPTS,FEU_OPTS,HAUTEUR_OPTS,ORGANES_ZONES,buildWhatsAppEcartMessage,buildBilanPptx,getBilanMetrics,isGraveBonCriterion,PALANS_EMPLACEMENTS,PALANS_EQUIP,PALANS_CRITERIA,DP_ITEMS,STAGE_PRESETS,FO02_TYPE_PRESETS,getOrganesItemsForMachine,getOrganesItemsForZone,critItemLabel,matchSmartTemplates,SST_TEMPLATES,normSmartStr,resolveSmartVariant,SMART_VARIANT_DESCS,classifyNcTypologie,buildOfficialZoneChecklistHtml,getChecklistPlanifObsForMachine,buildPpPaperHtml,__splitRiskPairs,__normalizePpRiskRows,buildPermisPaperHtml,renderPermisPictosBar,permisHasVal,buildTourneeZoneDocxBlob,b64ToUint8,makeInlinePngXml,buildPreuveAvantApresDocxBlob,makeDocxDrawingXml,dataUrlToUint8,formatPreuveCanalInfo,buildFlashSstDocxBlob,cleanFlashLieu,buildPpDocxBlob,renderBundleDocx,parsePeopleLines,buildPermisDocxBlob,buildOfficialDocxFromBody,buildFo04DocxBlob,buildFo21DocxBlob,buildFo02DocxBlob};
+return{risqueDe,lignesTxt,avecLieu,decrireGroupe,texteOrgane,bind(d){db=d},today(t){TODAY=t},settings(s){S=Object.assign(S,s)},bilan(o,dl){Object.assign(bilanState,o);_dl=dl;buildBilanPptx()},getAgentTechniqueForMachine,formatCanalTech,matchCritCat,isTechCanal,critItemMax,parsePipeRows,ecartMatchesChecklistItem,normPlainTxt,getFo21ActionSource,findLinkedEnqueteForEcart,normMach,getFo21ActionEtat,formatEcartTitle,cleanZoneLabel,findZoneForTournee,ZONES_TOURNEE,getEffectiveTourneeScores,fmtFrDate,buildZip,u16,u32,crc32,buildSheetXml,escXml,colName,normEmp,machinesMatchCross,PALAN_TO_MACHINES,findLinkedEcartsForEnquete,findLinkedEcartForEnquete,getFo21MajActionsForReport,inferGravite,inferActionNature,buildProHseActionFromCrit,IMACAB_SMART_STATES,IMACAB_SMART_CATS,PERMIS_SVG,PERMIS_META,CONSIGNATION_OPTS,CHIMIQUE_OPTS,FEU_OPTS,HAUTEUR_OPTS,ORGANES_ZONES,buildWhatsAppEcartMessage,buildBilanPptx,getBilanMetrics,isGraveBonCriterion,PALANS_EMPLACEMENTS,PALANS_EQUIP,PALANS_CRITERIA,DP_ITEMS,STAGE_PRESETS,FO02_TYPE_PRESETS,getOrganesItemsForMachine,getOrganesItemsForZone,critItemLabel,matchSmartTemplates,SST_TEMPLATES,normSmartStr,resolveSmartVariant,SMART_VARIANT_DESCS,classifyNcTypologie,buildOfficialZoneChecklistHtml,getChecklistPlanifObsForMachine,buildPpPaperHtml,__splitRiskPairs,__normalizePpRiskRows,buildPermisPaperHtml,renderPermisPictosBar,permisHasVal,buildTourneeZoneDocxBlob,b64ToUint8,makeInlinePngXml,buildPreuveAvantApresDocxBlob,makeDocxDrawingXml,dataUrlToUint8,formatPreuveCanalInfo,buildFlashSstDocxBlob,cleanFlashLieu,buildPpDocxBlob,renderBundleDocx,parsePeopleLines,buildPermisDocxBlob,buildOfficialDocxFromBody,buildFo04DocxBlob,buildFo21DocxBlob,buildFo02DocxBlob};
 })();

@@ -1,6 +1,6 @@
 /* IMACAB SST PRO — démarrage, connexion, navigation */
 'use strict';
-const Etat = { date: jour(), poste: posteActuel(), mois: jour().slice(0, 7), zone: '', rech: '', fz: '', tri: '', n: 30, qz: '', k: { an: '', mo: '', z: '', m: '', g: '', c: '', n: '', s: '', st: '', cat: '', du: '', au: '' }, fo: false, dets: [], se: 'statut', mq: '', vis: [] };
+const Etat = { date: jour(), poste: posteActuel(), mois: jour().slice(0, 7), zone: '', rech: '', fz: '', tri: '', n: 30, qz: '', k: { an: '', mo: '', z: '', m: '', g: '', c: '', n: '', s: '', st: '', cat: '', du: '', au: '' }, fo: false, dets: [], og: new Set(), sel: null, se: 'statut', mq: '', vis: [] };
 const NAV = { admin: [['accueil', 'Accueil', '#/'], ['terrain', 'Terrain', '#/terrain'], null, ['ecarts', 'Écarts', '#/ecarts'], ['kpi', 'Pilotage', '#/kpi']], chef: [] };
 /* Le chef a sa propre page : la machine scannée et le KPI Général, rien d’autre. */
 const VUES_CHEF = ['kpi', 'machines'];
@@ -17,7 +17,7 @@ function rendre() {
   const og = $('#vue .ong .on'); if (og) og.parentNode.scrollLeft = og.offsetLeft - 60;
   if (v === 'kpi' && !mem && !matchMedia('(prefers-reduced-motion: reduce)').matches) $$('.pupitre b').forEach(compter);
   $('#retour').hidden = CHEF || v === 'accueil';
-  const b = D().ecarts.filter(e => ouvert(e) && !amelio(e) && grav(e) === 'MAJ').length, bd = $('#nav [data-v=ecarts] i'); if (bd) { bd.textContent = b || ''; bd.hidden = !b; }
+  const b = D().ecarts.filter(ouvert).length, bd = $('#nav [data-v=ecarts] i'); if (bd) { bd.textContent = b || ''; bd.hidden = !b; }
 }
 function etatSync() { const e = Base.etat, n = Base.enAttente(), b = $('#sync'); if (!b) return; const t = Base.demo ? ['Découverte', 'off', 'info'] : { ok: ['À jour', 'ok', ''], attente: ['En attente', 'sync', 'att'], envoi: ['Envoi', 'sync', 'env'], hors: [n ? `${n} à envoyer` : 'Hors ligne', 'off', 'att'], session: ['Reconnexion', 'lock', 'ko'] }[e]; b.className = 'sync ' + t[2]; b.innerHTML = H`${ic(t[1])}<span>${t[0]}</span>`; }
 Base.surChange(t => { if (t === 'etat') return etatSync(); if (t === 'session') return reconnecter(); if (t === 'distant' && ((document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) && !Feuille.n())) return; rendre(); });
@@ -43,6 +43,11 @@ document.addEventListener('click', e => {
     case 'phRetirer': { const p = b.closest('.ph'); p.dataset.v = ''; p.innerHTML = H`${F.photo('')}`; p.dispatchEvent(new Event('input', { bubbles: true })); return; }
     case 'zoom': { if (!b.src) return; const z = document.createElement('div'); z.className = 'zoom'; const i = new Image(); i.src = b.src; i.alt = b.alt; z.append(i); z.onclick = () => z.remove(); document.body.append(z); return; }
     case 'kReset': e.preventDefault(); for (const k in Etat.k) Etat.k[k] = ''; rendre(); return;
+    case 'grpEc': Etat.og.has(d.k) ? Etat.og.delete(d.k) : Etat.og.add(d.k); rendre(); return;
+    case 'grpTout': if (d.o === '1') D().ecarts.forEach(x => Etat.og.add(M.normMach(x.machine))); else Etat.og.clear(); rendre(); return;
+    case 'selDeb': Etat.sel = new Set(); D().ecarts.forEach(x => Etat.og.add(M.normMach(x.machine))); rendre(); return;
+    case 'selFin': Etat.sel = null; Etat.og.clear(); rendre(); return;
+    case 'selEc': Etat.sel.has(d.id) ? Etat.sel.delete(d.id) : Etat.sel.add(d.id); rendre(); return;
     case 'kSous': Etat.se = d.k; rendre(); return;
     case 'det': return montrerDet(b, +d.i);
     case 'detFermer': fermerDet(); return;
@@ -66,6 +71,7 @@ document.addEventListener('change', async e => {
   const t = e.target; if (t.dataset.ch) { Etat[t.dataset.ch] = t.value; rendre(); }
   if (t.dataset.kf) { Etat.k[t.dataset.kf] = t.value; Etat.fo = true; rendre(); }
   if ('phi' in t.dataset && t.files[0]) { const p = t.closest('.ph'); try { const r = await Photos.ajouter(t.files[0]); p.dataset.v = r; p.innerHTML = H`${F.photo(r)}`; Photos.brancher(p); p.dispatchEvent(new Event('input', { bubbles: true })); } catch { dire('Photo illisible.', 'ko'); } }
+  if (t.dataset.signee && t.files[0]) { const r = await Photos.ajouter(t.files[0]); Base.modifier('enquetes', t.dataset.signee, { photoFo02Signee: r, photoFo02SigneeDate: jour() }); dire('Fiche signée ajoutée.'); const h = Feuille.haut(); if (h && h.refaire) h.refaire(); }
   if (t.dataset.apres && t.files[0]) { const [c, id] = t.dataset.apres.split('|'), r = await Photos.ajouter(t.files[0]); Base.modifier(c, id, { photoApres: r, photoApresDate: jour() }); dire('Photo Après ajoutée.'); }
 });
 let tR; document.addEventListener('input', e => { if (e.target.dataset.in === 'rech') { Etat.rech = e.target.value; clearTimeout(tR); tR = setTimeout(() => { const { v, p, q } = route(), d = document.createElement('div'); d.innerHTML = String(Vues[v](p, q)); const n = $('#liste', d); if (n && $('#liste')) $('#liste').replaceWith(n); }, 180); } });
