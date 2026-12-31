@@ -25,7 +25,7 @@ function rendre() {
   const b = D().ecarts.filter(ouvert).length, bd = $('#nav [data-v=ecarts] i'); if (bd) { bd.textContent = b || ''; bd.hidden = !b; }
 }
 function etatSync() { const e = Base.etat, n = Base.enAttente(), b = $('#sync'); if (!b) return; const t = Base.demo ? ['Découverte', 'off', 'info'] : { ok: ['À jour', 'ok', ''], attente: ['En attente', 'sync', 'att'], envoi: ['Envoi', 'sync', 'env'], hors: [n ? `${n} à envoyer` : 'Hors ligne', 'off', 'att'], session: ['Reconnexion', 'lock', 'ko'] }[e]; b.className = 'sync ' + t[2]; b.innerHTML = H`${ic(t[1])}<span>${t[0]}</span>`; }
-Base.surChange(t => { if (t === 'etat') { if (Base.etat === 'ok' && typeof corrigerGroupes === 'function') { corrigerGroupes(); corrigerPhotos(); fixerLiens(); } return etatSync(); } if (t === 'session') return reconnecter(); if (t === 'distant' && ((document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) && !Feuille.n())) return; rendre(); });
+Base.surChange(t => { if (t === 'etat') { if (Base.etat === 'ok' && typeof corrigerGroupes === 'function') { corrigerGroupes(); corrigerPhotos(); fixerLiens(); corrigerBons(); } return etatSync(); } if (t === 'session') return reconnecter(); if (t === 'distant' && ((document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) && !Feuille.n())) return; rendre(); });
 
 /* ── Navigation et événements ── */
 /* Retour : même chemin que la touche du téléphone, utile sur PC. Échap ferme d’abord ce qui est ouvert. */

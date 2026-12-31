@@ -85,6 +85,8 @@ const Base = (() => {
     enregistrer(c, r, silence) {
       if (E.role !== 'admin') return null;
       const av = E.cols[c][r.id] || {}, p = {}; r = clone(r);
+      // Règle de l'usine : sans numéro, on attend le bon. « Sans bon » = réparé directement, donc toujours réalisé.
+      if (c === 'ecarts') { const b = String(r.bon || '').trim(), num = b && !/^(sans|trait)/i.test(b); if (r.statut === 'Réalisé') { if (!num) { r.sansBon = true; r.bon = 'Traité immédiatement'; } else if (r.sansBon) r.sansBon = false; } else { r.statut = num ? 'Planifié' : 'Attente Bon'; if (!num && b) r.bon = ''; if (r.sansBon) r.sansBon = false; } }
       for (const k in r) if (r[k] === undefined) delete r[k]; else if (k !== 'id' && JSON.stringify(r[k]) !== JSON.stringify(av[k])) p[k] = r[k];
       for (const k in av) if (k !== 'id' && !(k in r)) p[k] = null;
       if (!Object.keys(p).length && E.cols[c][r.id]) return r;
