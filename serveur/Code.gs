@@ -266,7 +266,8 @@ function lignes_(cols) {
   const L = c => Object.keys(cols[c] || {}).filter(k => !cols[c][k].d).map(k => cols[c][k].r).sort((a, b) => String(b.date || b.dateDebut || b.accDate || '').localeCompare(String(a.date || a.dateDebut || a.accDate || '')) || String(b.id).localeCompare(String(a.id)));
   const mois = x => x.date ? String(x.date).slice(0, 4) + '-M' + String(x.date).slice(5, 7) : '', pd = x => x.permisDetail || {}, j = a => (a || []).filter(Boolean).join(' ; ');
   const ec = L('ecarts'), num = {};
-  L('enquetes').slice().reverse().forEach((x, i) => num[x.id] = 'FO02-' + String(i + 1).padStart(3, '0'));
+  const rang = i => { let m = /^e(\d{1,2})$/.exec(i); if (m) return +m[1] < 12 ? 12 - m[1] : +m[1]; m = /^e_(\d{13})/.exec(i); if (m) return +m[1]; m = /^e_([0-9a-z]{8})/.exec(i); return m ? parseInt(m[1], 36) : 9e15; };
+  L('enquetes').slice().sort((a, b) => rang(a.id) - rang(b.id)).forEach((x, i) => num[x.id] = 'FO02-' + String(i + 1).padStart(3, '0'));
   const T = {
     Ecarts: ec.map(x => [x.id, dt_(x.date), mois(x), x.zone, x.machine, x.critCat, x.organe, x.emplacement, x.gravite, nature_(x), x.risque || x.desc, x.cause, x.action, x.bon, x.resp, x.canal, x.statut, dt_(x.datePrevue), dt_(x.dateReal), typo_(x), x.evType || 'NC', x.iderG, x.iderF, x.iderM, x.iderRB, x.iderRN, x.iderPrio ? 'P' + x.iderPrio : '', x.exigenceLegale ? 'Oui' : 'Non', x.joursArret || 0, x.shift, x.remarqueTerrain, dt_(x.fo02Date)]),
     Tournees: L('tournees').map(x => [x.id, dt_(x.date), mois(x), x.poste, x.zone, x.code, x.machine, pct_(x.pct), x.score, x.max, pct_(x.obj), x.etat, x.operateur, x.chef, x.animateur, x.obs]),

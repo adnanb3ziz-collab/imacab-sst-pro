@@ -2315,7 +2315,7 @@ function findLinkedEnqueteForEcart(ec) {
     return dateCands.find(cand => {
       const candTxt = [cand.zone, cand.desc].join(' ').toLowerCase();
       return ec.emplacement ? candTxt.includes(ec.emplacement.toLowerCase()) : false;
-    }) || null;
+    }) || (db.enquetes || []).find(enq => ec.emplacement && enq.date === (ec.fo02Date || ec.date) && normPlainTxt(enq.zone) === normPlainTxt(ec.emplacement)) || null;
   }
 
 function findLinkedEcartsForEnquete(enq) {
@@ -2325,7 +2325,8 @@ function findLinkedEcartsForEnquete(enq) {
     const matches = (db.ecarts || []).filter(ec => idSet.has(ec.id) || ec.enqueteId === enq.id);
     if (matches.length) return matches;
     const one = findLinkedEcartForEnquete(enq);
-    return one ? [one] : [];
+    if (one) return [one];
+    return (db.ecarts || []).filter(ec => (findLinkedEnqueteForEcart(ec) || {}).id === enq.id);
   }
 
 function findLinkedEcartForEnquete(enq) {
