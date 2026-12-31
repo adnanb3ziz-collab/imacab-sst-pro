@@ -1,0 +1,163 @@
+/* IMACAB SST PRO — noyau : coffre chiffré, synchronisation, outils. */
+'use strict';
+const COLS = ['ecarts', 'enquetes', 'tournees', 'organes', 'palans', 'rapports', 'rapportsFo04', 'soinsInternes', 'permis', 'plansPrev', 'config'];
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const jour = (d = new Date()) => { const z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+const heure = () => new Date().toTimeString().slice(0, 5);
+const uid = p => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const clone = o => o === undefined ? o : JSON.parse(JSON.stringify(o));
+
+/* Gabarits HTML : tout est échappé par défaut */
+class Brut { constructor(s) { this.s = s; } toString() { return this.s; } }
+const brut = s => new Brut(String(s));
+const esc = s => String(s).replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';');
+const fmtH = v => v == null || v === false || v === true ? '' : v instanceof Brut ? v.s : Array.isArray(v) ? v.map(fmtH).join('') : esc(v);
+const H = (s, ...v) => new Brut(s.reduce((a, x, i) => a + x + (i < v.length ? fmtH(v[i]) : ''), ''));
+const ic = (n, c = '') => brut(`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`);
+const i3 = (n, c = '') => brut(`<img class="i3 ${c}" src="assets/i3d/${n}.webp" alt="" width="64" height="64" loading="lazy">`);
+const frDate = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : '—'; };
+
+/* ── Coffre local : AES-256-GCM, clé dérivée du code (PBKDF2) ── */
+const Coffre = (() => {
+  let cle = null, bd = null;
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const b64 = u => { let s = ''; u = new Uint8Array(u); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+  const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const ouvrir = () => bd ? Promise.resolve(bd) : new Promise((ok, ko) => { const r = indexedDB.open('imacab_sst_pro', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(bd = r.result); r.onerror = () => ko(r.error); });
+  const tx = async (m, f) => { const d = await ouvrir(); return new Promise((ok, ko) => { const t = d.transaction('kv', m), q = f(t.objectStore('kv')); t.oncomplete = () => ok(q && q.result); t.onerror = () => ko(t.error); }); };
+  const lire = k => tx('readonly', s => s.get(k)), ecrire = (k, v) => tx('readwrite', s => s.put(v, k)), effacer = k => tx('readwrite', s => s.delete(k));
+  const meta = () => { try { return JSON.parse(localStorage.getItem('pro_meta') || 'null'); } catch { return null; } };
+  const deriver = async (code, sel, iter) => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: ub64(sel), iterations: iter }, await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  return {
+    meta,
+    async creer(code, role) { const m = { sel: b64(crypto.getRandomValues(new Uint8Array(16))), iter: 310000, role }; cle = await deriver(code, m.sel, m.iter); localStorage.setItem('pro_meta', JSON.stringify(m)); },
+    async deverrouiller(code) { const m = meta(); cle = await deriver(code, m.sel, m.iter); try { return await this.get('coffre'); } catch { cle = null; return null; } },
+    async memoriser(h) { await ecrire('cle', { cle, exp: Date.now() + h * 3600000 }); },
+    async reprendre() { const c = await lire('cle'); if (!c) return null; if (c.exp < Date.now()) { await effacer('cle'); return null; } cle = c.cle; try { return await this.get('coffre'); } catch { cle = null; return null; } },
+    async oublierCle() { cle = null; await effacer('cle'); },
+    async set(k, v) { if (!cle) return; const iv = crypto.getRandomValues(new Uint8Array(12)); await ecrire(k, { iv, ct: await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cle, enc.encode(JSON.stringify(v))) }); },
+    async get(k) { const x = await lire(k); if (!x || !cle) return null; return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: x.iv }, cle, x.ct))); },
+    effacer, async vider() { cle = null; localStorage.removeItem('pro_meta'); await tx('readwrite', s => s.clear()); }, ouvert: () => !!cle
+  };
+})();
+
+/* ── Serveur ── */
+const Api = {
+  url() { const u = (window.PRO_CONFIG || {}).api || localStorage.getItem('pro_api') || ''; return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) ? u : ''; },
+  async appel(q, ms = 60000) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+    try { const r = await fetch(this.url(), { method: 'POST', redirect: 'follow', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(q), signal: c.signal }); return await r.json(); }
+    catch { return { ok: false, e: 'RESEAU' }; } finally { clearTimeout(t); }
+  }
+};
+
+/* ── Données ── */
+const Base = (() => {
+  const vide = () => { const c = {}; COLS.forEach(k => c[k] = {}); return { jeton: '', role: 'admin', rev: 0, cols: c, file: {}, brouillons: {} }; };
+  let E = vide(), DB = {}, tSauve, tSync, enCours = false, etat = 'ok', demo = false; const ecoute = [];
+  const cleOp = (c, id) => c + '|' + id;
+  const tri = (a, b) => String(b.date || b.dateDebut || b.accDate || '').localeCompare(String(a.date || a.dateDebut || a.accDate || '')) || String(b.id).localeCompare(String(a.id));
+  function rebatir() {
+    COLS.forEach(c => DB[c] = Object.values(E.cols[c] || {}).sort(tri));
+    Moteur.bind(DB); Moteur.today(jour());
+    const r = E.cols.config.reglages; if (r) Moteur.settings(r); Listes.appliquer(E.cols.config.listes);
+  }
+  const sauver = () => { if (demo) return; clearTimeout(tSauve); tSauve = setTimeout(() => Coffre.set('coffre', E).catch(() => dire('Mémoire du téléphone pleine : synchronisez puis libérez de l’espace.', 'ko')), 250); };
+  const mettreEtat = s => { etat = s; ecoute.forEach(f => f('etat')); };
+  const appliquer = (r, o) => { if (o.d) return null; r = r ? clone(r) : { id: o.id }; for (const k in o.p) if (o.p[k] === null) delete r[k]; else r[k] = clone(o.p[k]); return r; };
+  function op(c, id, p, d) {
+    const k = cleOp(c, id), x = E.file[k]; const o = x && !x.d ? x : { c, id, p: {} };
+    if (d) { o.d = 1; o.p = {}; } else { delete o.d; Object.assign(o.p, p); if (x && x.d) o.rest = 1; }
+    o.n = (o.n || 0) + 1; E.file[k] = o;
+  }
+  const api = {
+    get DB() { return DB; }, get role() { return E.role; }, get etat() { return etat; }, get demo() { return demo; }, get jeton() { return E.jeton; },
+    enAttente: () => Object.keys(E.file).length, surChange: f => ecoute.push(f),
+    trouver: (c, id) => (E.cols[c] || {})[id] || null,
+    charger(x) { E = Object.assign(vide(), x); COLS.forEach(k => E.cols[k] = E.cols[k] || {}); rebatir(); },
+    demarrer(jeton, role) { E = vide(); E.jeton = jeton; E.role = role; rebatir(); },
+    nouveauJeton(j) { E.jeton = j; sauver(); },
+    modeDemo(cols) { demo = true; E = vide(); for (const c in cols) cols[c].forEach(r => E.cols[c][r.id] = r); rebatir(); },
+    enregistrer(c, r, silence) {
+      if (E.role !== 'admin') return null;
+      const av = E.cols[c][r.id] || {}, p = {}; r = clone(r);
+      for (const k in r) if (r[k] === undefined) delete r[k]; else if (k !== 'id' && JSON.stringify(r[k]) !== JSON.stringify(av[k])) p[k] = r[k];
+      for (const k in av) if (k !== 'id' && !(k in r)) p[k] = null;
+      if (!Object.keys(p).length && E.cols[c][r.id]) return r;
+      E.cols[c][r.id] = r; op(c, r.id, p); rebatir(); sauver(); if (!silence) ecoute.forEach(f => f('donnees')); api.planifier(); return r;
+    },
+    modifier(c, id, p) { const r = api.trouver(c, id); return r && api.enregistrer(c, Object.assign(clone(r), p)); },
+    supprimer(c, id) { if (E.role !== 'admin') return; const r = E.cols[c][id]; delete E.cols[c][id]; op(c, id, {}, 1); rebatir(); sauver(); ecoute.forEach(f => f('donnees')); api.planifier(); return r; },
+    brouillon(k, v) { if (v === undefined) return clone(E.brouillons[k]); if (v === null) delete E.brouillons[k]; else E.brouillons[k] = clone(v); sauver(); },
+    planifier(ms = 1200) { if (demo) return; clearTimeout(tSync); mettreEtat(navigator.onLine ? 'attente' : 'hors'); tSync = setTimeout(() => api.sync(), ms); },
+    async sync() {
+      if (demo || !E.jeton || enCours) return; if (!navigator.onLine) return mettreEtat('hors');
+      enCours = true; mettreEtat('envoi');
+      try {
+        if (E.role === 'admin') await Photos.envoyer(E);
+        const envoi = Object.values(E.file).filter(o => !JSON.stringify(o.p).includes('"loc:')).slice(0, 200).map(clone);
+        const r = await Api.appel({ a: 'sync', s: E.jeton, since: E.rev, ops: envoi.map(({ c, id, p, d, rest }) => ({ c, id, p, d, rest })) });
+        if (!r.ok) { if (r.e === 'SESSION') { mettreEtat('session'); ecoute.forEach(f => f('session')); } else mettreEtat('hors'); return; }
+        envoi.forEach(o => { const k = cleOp(o.c, o.id), x = E.file[k]; if (x && x.n === o.n) delete E.file[k]; });
+        r.ch.forEach(([c, id, rec]) => { if (!E.cols[c]) return; const o = E.file[cleOp(c, id)]; if (o) rec = appliquer(rec, o); if (rec) E.cols[c][id] = rec; else delete E.cols[c][id]; });
+        E.rev = r.rev; if (r.ch.length) rebatir(); sauver(); mettreEtat('ok'); if (r.ch.length) ecoute.forEach(f => f('distant'));
+      } finally { enCours = false; }
+      if (Object.keys(E.file).length && etat === 'ok') api.planifier(4000);
+    }
+  };
+  addEventListener('online', () => api.sync()); addEventListener('offline', () => mettreEtat('hors'));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) api.sync(); });
+  return api;
+})();
+
+/* ── Photos : réduites, chiffrées sur le téléphone, privées dans Drive ── */
+const Photos = (() => {
+  const mem = new Map();
+  const remplacer = (o, a, b) => { if (Array.isArray(o)) return o.forEach((v, i) => v === a ? o[i] = b : remplacer(v, a, b)); if (o && typeof o === 'object') for (const k in o) if (o[k] === a) o[k] = b; else remplacer(o[k], a, b); };
+  return {
+    async ajouter(fichier) {
+      const img = await createImageBitmap(fichier).catch(() => null); if (!img) throw Error('image');
+      const k = Math.min(1, 1400 / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height); return this.stocker(cv.toDataURL('image/jpeg', .78));
+    },
+    async stocker(d) { const ref = 'loc:' + crypto.randomUUID(); mem.set(ref, d); if (!Base.demo) await Coffre.set('ph:' + ref, d); return ref; },
+    async lire(ref) {
+      if (!ref) return ''; if (/^data:image\//.test(ref)) return ref; if (mem.has(ref)) return mem.get(ref);
+      let d = await Coffre.get('ph:' + ref).catch(() => null);
+      if (!d && ref.startsWith('drv:') && navigator.onLine) { const r = await Api.appel({ a: 'photo', s: Base.jeton, id: ref }); if (r.ok) { d = r.d; Coffre.set('ph:' + ref, d).catch(() => { }); } }
+      if (d && /^data:image\/(jpeg|png|webp);base64,/.test(d)) { mem.set(ref, d); return d; } return '';
+    },
+    async envoyer(E) {
+      const refs = new Set(JSON.stringify(E.file).match(/loc:[0-9a-f-]{36}/g) || []);
+      for (const ref of refs) {
+        const d = mem.get(ref) || await Coffre.get('ph:' + ref); if (!d) { remplacer(E.file, ref, ''); remplacer(E.cols, ref, ''); continue; }
+        const r = await Api.appel({ a: 'photoAjout', s: E.jeton, d }, 90000); if (!r.ok) return;
+        mem.set(r.id, d); await Coffre.set('ph:' + r.id, d); remplacer(E.file, ref, r.id); remplacer(E.cols, ref, r.id); remplacer(E.brouillons, ref, r.id); await Coffre.set('coffre', E); Coffre.effacer('ph:' + ref);
+      }
+    },
+    /* Copie d'une fiche avec les images en clair, pour les documents Word */
+    async hydrater(o) { o = clone(o); const go = async x => { for (const k in x) { if (typeof x[k] === 'string' && /^(loc|drv):/.test(x[k])) x[k] = await this.lire(x[k]); else if (x[k] && typeof x[k] === 'object') await go(x[k]); } }; await go(o); return o; },
+    brancher(r = document) { $$('img[data-ph]', r).forEach(async i => { const k = i.dataset.ph; i.removeAttribute('data-ph'); const d = await this.lire(k); if (d) i.src = d; else i.replaceWith(Object.assign(document.createElement('span'), { className: 'ph-abs', textContent: 'Photo hors ligne' })); }); }
+  };
+})();
+
+/* ── Listes modifiables (critères, machines, palans) ── */
+const Listes = (() => {
+  const M = Moteur, D = clone({ z: M.ZONES_TOURNEE, o: M.ORGANES_ZONES, p: M.PALANS_CRITERIA, e: M.PALANS_EQUIP }); const met = (a, b) => a.splice(0, a.length, ...clone(b));
+  return {
+    defaut: D,
+    appliquer(L) {
+      L = L || {};
+      M.ZONES_TOURNEE.forEach((z, i) => { met(z.criteria, (L.tournee || {})[z.id] || D.z[i].criteria); met(z.machines, (L.machinesTournee || {})[z.id] || D.z[i].machines); });
+      M.ORGANES_ZONES.forEach((z, i) => { met(z.items, (L.organes || {})[z.id] || D.o[i].items); met(z.machines, (L.machinesOrganes || {})[z.id] || D.o[i].machines); });
+      met(M.PALANS_CRITERIA, L.palans || D.p); met(M.PALANS_EQUIP, L.palansEquip || D.e);
+    }
+  };
+})();
+
+/* ── Messages ── */
+function dire(t, type = 'ok', act) {
+  const d = document.createElement('div'); d.className = 'toast ' + type; d.setAttribute('role', 'status'); d.append(t);
+  if (act) { const b = document.createElement('button'); b.textContent = act[0]; b.onclick = () => { act[1](); d.remove(); }; d.append(b); }
+  $$('#toasts .toast:not(:has(button))').forEach(x => x.remove()); $('#toasts').append(d); setTimeout(() => d.remove(), act ? 7000 : 3400);
+}
