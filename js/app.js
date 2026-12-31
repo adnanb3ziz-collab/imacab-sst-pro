@@ -1,28 +1,40 @@
 /* IMACAB SST PRO — démarrage, connexion, navigation */
 'use strict';
-const Etat = { date: jour(), poste: posteActuel(), mois: jour().slice(0, 7), zone: '', rech: '', fz: '', tri: '', n: 30, qz: '', k: { an: '', mo: '', z: '', m: '', g: '', c: '', n: '', s: '', du: '', au: '' }, fo: false, kpiEc: [] };
-const NAV = { admin: [['accueil', 'Accueil', '#/'], ['terrain', 'Terrain', '#/terrain'], null, ['ecarts', 'Écarts', '#/ecarts'], ['kpi', 'Pilotage', '#/kpi']], chef: [['kpi', 'Pilotage', '#/kpi'], ['accueil', 'Machines', '#/machines'], ['ecarts', 'Écarts', '#/ecarts']] };
-const VUES_CHEF = ['kpi', 'machines', 'ecarts', 'fo02', 'preuves', 'guide', 'reglages'];
+const Etat = { date: jour(), poste: posteActuel(), mois: jour().slice(0, 7), zone: '', rech: '', fz: '', tri: '', n: 30, qz: '', k: { an: '', mo: '', z: '', m: '', g: '', c: '', n: '', s: '', st: '', cat: '', du: '', au: '' }, fo: false, dets: [], se: 'statut', mq: '', vis: [] };
+const NAV = { admin: [['accueil', 'Accueil', '#/'], ['terrain', 'Terrain', '#/terrain'], null, ['ecarts', 'Écarts', '#/ecarts'], ['kpi', 'Pilotage', '#/kpi']], chef: [] };
+/* Le chef a sa propre page : la machine scannée et le KPI Général, rien d’autre. */
+const VUES_CHEF = ['kpi', 'machines'];
+const bascule = v => H`<div class="bascule"><a href="#/machines/${encodeURIComponent(Etat.mq)}" class="${v === 'machines' ? 'on' : ''}" ${brut(Etat.mq ? '' : 'hidden')}>${ic('terrain')}<span>${Etat.mq}</span></a><a href="#/kpi" class="${v === 'kpi' ? 'on' : ''}">${ic('kpi')}<span>KPI Général</span></a><button data-a="verrou" aria-label="Verrouiller">${ic('lock')}</button></div>${Etat.mq ? '' : H`<p class="astuce">Scannez le QR d’une machine pour voir sa fiche.</p>`}`;
 function themer() { const t = localStorage.getItem('pro_theme') || 'auto'; document.documentElement.dataset.theme = t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair') : t; }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themer);
-function route() { const [p, q] = (location.hash.replace(/^#\/?/, '') || (Base.role === 'chef' ? 'kpi' : 'accueil')).split('?'); const s = p.split('/').map(decodeURIComponent); return { v: s[0], p: s.slice(1), q: Object.fromEntries(new URLSearchParams(q || '')) }; }
+function route() { const [p, q] = (location.hash.replace(/^#\/?/, '') || (Base.role === 'chef' ? Etat.mq ? 'machines/' + encodeURIComponent(Etat.mq) : 'kpi' : 'accueil')).split('?'); const s = p.split('/').map(decodeURIComponent); return { v: s[0], p: s.slice(1), q: Object.fromEntries(new URLSearchParams(q || '')) }; }
 let derniere = '';
 function rendre() {
-  if (document.body.dataset.etat !== 'app') return; let { v, p, q } = route(); if (!Object.hasOwn(Vues, v) || /^[tk]_|^(mensuel|machine)$/.test(v) || (Base.role === 'chef' && !VUES_CHEF.includes(v))) { v = Base.role === 'chef' ? 'kpi' : 'accueil'; p = []; }
+  if (document.body.dataset.etat !== 'app') return; let { v, p, q } = route(); if (!Object.hasOwn(Vues, v) || /^[tk]_|^(mensuel|machine)$/.test(v) || (Base.role === 'chef' && (!VUES_CHEF.includes(v) || (v === 'machines' && !p[0])))) { v = Base.role === 'chef' ? 'kpi' : 'accueil'; p = []; }
   const c = location.hash, mem = c === derniere; if (!mem) { Etat.n = 30; Etat.rech = ''; } derniere = c; const y = scrollY;
-  $('#vue').innerHTML = String(Vues[v](p, q)) + listes(); Photos.brancher($('#vue')); if (!mem) { scrollTo(0, 0); $('#vue').classList.remove('entre'); void $('#vue').offsetWidth; $('#vue').classList.add('entre'); } else scrollTo(0, y);
+  Etat.dets = []; $('#vue').innerHTML = (Base.role === 'chef' ? String(bascule(v)) : '') + String(Vues[v](p, q)) + listes(); Photos.brancher($('#vue')); if (!mem) { scrollTo(0, 0); $('#vue').classList.remove('entre'); void $('#vue').offsetWidth; $('#vue').classList.add('entre'); } else scrollTo(0, y);
   $$('#nav a').forEach(a => { const on = a.dataset.v === v || (a.dataset.v === 'accueil' && Base.role === 'chef' && v === 'machines'); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const og = $('#vue .ong .on'); if (og) og.parentNode.scrollLeft = og.offsetLeft - 60;
+  if (v === 'kpi' && !mem && !matchMedia('(prefers-reduced-motion: reduce)').matches) $$('.pupitre b').forEach(compter);
+  $('#retour').hidden = CHEF || v === 'accueil';
   const b = D().ecarts.filter(e => ouvert(e) && !amelio(e) && grav(e) === 'MAJ').length, bd = $('#nav [data-v=ecarts] i'); if (bd) { bd.textContent = b || ''; bd.hidden = !b; }
 }
 function etatSync() { const e = Base.etat, n = Base.enAttente(), b = $('#sync'); if (!b) return; const t = Base.demo ? ['Découverte', 'off', 'info'] : { ok: ['À jour', 'ok', ''], attente: ['En attente', 'sync', 'att'], envoi: ['Envoi', 'sync', 'env'], hors: [n ? `${n} à envoyer` : 'Hors ligne', 'off', 'att'], session: ['Reconnexion', 'lock', 'ko'] }[e]; b.className = 'sync ' + t[2]; b.innerHTML = H`${ic(t[1])}<span>${t[0]}</span>`; }
 Base.surChange(t => { if (t === 'etat') return etatSync(); if (t === 'session') return reconnecter(); if (t === 'distant' && ((document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) && !Feuille.n())) return; rendre(); });
 
 /* ── Navigation et événements ── */
-addEventListener('hashchange', () => { Feuille.toutFermer(); rendre(); });
+/* Retour : même chemin que la touche du téléphone, utile sur PC. Échap ferme d’abord ce qui est ouvert. */
+const chemin = []; const suivre = () => { const h = location.hash || '#/'; if (chemin[chemin.length - 2] === h) chemin.pop(); else if (chemin[chemin.length - 1] !== h) chemin.push(h); };
+function retour() { if (chemin.length > 1) history.back(); else location.hash = '#/'; }
+addEventListener('hashchange', () => { suivre(); Feuille.toutFermer(); rendre(); });
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || document.body.dataset.etat !== 'app') return; const s = $('.scan [data-s=x]'), z = $('.zoom'), c = $$('.choix').pop();
+  if (s) s.click(); else if (z) z.remove(); else if (c) c.click(); else if (Feuille.n()) Feuille.fermer(); else if ($('#detail')) fermerDet(); else if (!CHEF && !$('#retour').hidden) retour();
+});
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, d = { ...b.dataset };
   switch (a) {
-    case 'go': location.hash = d.h; return; case 'fermer': Feuille.fermer(); return; case 'plus': Etat.n += 30; rendre(); return;
+    case 'go': location.hash = d.h; return; case 'retour': return retour(); case 'fermer': Feuille.fermer(); return; case 'plus': Etat.n += 30; rendre(); return;
     case 'segOpt': $$('button', b.parentNode).forEach(x => x.classList.toggle('on', x === b)); b.dispatchEvent(new Event('input', { bubbles: true })); return;
     case 'chipOpt': b.classList.toggle('on'); b.dispatchEvent(new Event('input', { bubbles: true })); return;
     case 'pas': { const i = $('input', b.parentNode); i.value = Math.max(0, (+i.value || 0) + +d.n); i.dispatchEvent(new Event('input', { bubbles: true })); return; }
@@ -31,12 +43,25 @@ document.addEventListener('click', e => {
     case 'phRetirer': { const p = b.closest('.ph'); p.dataset.v = ''; p.innerHTML = H`${F.photo('')}`; p.dispatchEvent(new Event('input', { bubbles: true })); return; }
     case 'zoom': { if (!b.src) return; const z = document.createElement('div'); z.className = 'zoom'; const i = new Image(); i.src = b.src; i.alt = b.alt; z.append(i); z.onclick = () => z.remove(); document.body.append(z); return; }
     case 'kReset': e.preventDefault(); for (const k in Etat.k) Etat.k[k] = ''; rendre(); return;
-    case 'kDetail': { const f = d.f, l = Etat.kpiEc.filter({ clos, cours: e => ouvert(e) && !sansBon(e), att: sansBon, maj: e => grav(e) === 'MAJ', min: e => grav(e) !== 'MAJ', zone: e => (e.zone || 'Autre') === d.v, critCat: e => (e.critCat || 'Autre') === d.v, machine: e => e.machine === d.v, typo: e => TYPO[M.classifyNcTypologie(e)][1] === d.v }[f]); Feuille.ouvrir({ titre: d.v || b.textContent.replace(/\d+$/, ''), sous: `${l.length} écart${l.length > 1 ? 's' : ''}`, icone: 'kpi', corps: l.length ? H`${l.map(carteEc)}` : vide('cloture', 'Rien ici', '') }); return; }
-    case 'rapide': return menuRapide();
+    case 'kSous': Etat.se = d.k; rendre(); return;
+    case 'det': return montrerDet(b, +d.i);
+    case 'detFermer': fermerDet(); return;
+    case 'detPlus': $('#detail').innerHTML = panneau(Etat.det, +d.n); return;
+    case 'detFiltre': Object.assign(Etat.k, Etat.det.f); rendre(); scrollTo({ top: 0, behavior: 'smooth' }); return;
+    case 'rapide': return menuRapide(); case 'scan': return scanner();
     case 'sync': Base.sync(); if (Base.demo) dire('Mode découverte : données d’exemple.', 'info'); else dire(navigator.onLine ? 'Synchronisation…' : 'Pas de réseau. Vos saisies sont gardées.', 'info'); return;
   }
-  if (Object.hasOwn(Act, a)) { const l = ['checklist', 'ecartVoir', 'enqueteVoir', 'gd', 'gLang', 'gsim', 'formation', 'doc', 'theme', 'verrou', 'effacer', 'waEcart', 'controle', 'rapportVoir']; if (!admin() && !l.includes(a)) return; Act[a](d, b); }
+  if (Object.hasOwn(Act, a)) { const l = ['verrou']; if (!admin() && !l.includes(a)) return; Act[a](d, b); }
 });
+function compter(b) { const n = +b.dataset.n, d = n % 1 ? 1 : 0, t0 = performance.now(), pas = t => { const x = Math.min(1, (t - t0) / 700), y = n * (1 - (1 - x) ** 3); b.textContent = (x < 1 ? y.toFixed(d) : n) + b.dataset.u; if (x < 1 && b.isConnected) requestAnimationFrame(pas); }; requestAnimationFrame(pas); }
+function fermerDet() { $('#detail')?.remove(); $$('#vue .sel').forEach(x => x.classList.remove('sel')); $$('#vue .donut').forEach(x => { x.classList.remove('actif'); $('b', x).textContent = x.dataset.h; $('small', x).textContent = x.dataset.b; }); Etat.det = null; }
+function montrerDet(b, i) {
+  const x = Etat.dets[i]; if (!x) return; const ferme = Etat.det === x && $('#detail'); fermerDet(); if (ferme) return;
+  Etat.det = x; $$(`#vue [data-i="${i}"]`).forEach(e => e.classList.add('sel'));
+  const c = b.closest('.carte, .tuiles'), dn = $('.donut', c), sg = dn && $('circle.sel', dn); if (sg) { dn.classList.add('actif'); $('b', dn).textContent = sg.dataset.n; $('small', dn).textContent = sg.dataset.l; }
+  const p = document.createElement('section'); p.id = 'detail'; p.className = 'carte detail'; p.innerHTML = panneau(x); (c.closest('.kg') || c).after(p);
+  requestAnimationFrame(() => p.scrollIntoView({ behavior: 'smooth', block: 'nearest' })); if (p.offsetHeight > innerHeight * .6) scrollBy({ top: Math.max(0, p.getBoundingClientRect().top - innerHeight * .42), behavior: 'smooth' });
+}
 document.addEventListener('change', async e => {
   const t = e.target; if (t.dataset.ch) { Etat[t.dataset.ch] = t.value; rendre(); }
   if (t.dataset.kf) { Etat.k[t.dataset.kf] = t.value; Etat.fo = true; rendre(); }
@@ -45,27 +70,44 @@ document.addEventListener('change', async e => {
 });
 let tR; document.addEventListener('input', e => { if (e.target.dataset.in === 'rech') { Etat.rech = e.target.value; clearTimeout(tR); tR = setTimeout(() => { const { v, p, q } = route(), d = document.createElement('div'); d.innerHTML = String(Vues[v](p, q)); const n = $('#liste', d); if (n && $('#liste')) $('#liste').replaceWith(n); }, 180); } });
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.zone') && e.target.open) Etat.zone = e.target.dataset.z; if (e.target.matches && e.target.matches('.filt')) Etat.fo = e.target.open; }, true);
-function menuRapide() { const f = document.createElement('div'); f.className = 'choix rap'; f.innerHTML = H`<div class="choix-c" role="dialog" aria-label="Ajouter"><b>Que voulez-vous ajouter ?</b><div class="grille trois">${[['tournee', 'Check-list', 'go'], ['ecart', 'Écart', 'ecart'], ['fo02', 'FO-02', 'enquete'], ['soins', 'Soin', 'soin'], ['permis', 'Permis', 'pm'], ['plans', 'Plan', 'plan'], ['fo21', 'FO-21', 'rapport'], ['fo04', 'FO-04', 'fo04'], ['preuves', 'Photo Après', 'pr']].map(([i, l, a]) => H`<button class="mod" data-r="${a}">${i3(i)}<span>${l}</span></button>`)}</div></div>`; f.onclick = e => { const b = e.target.closest('[data-r]'); if (b) { f.remove(); const a = b.dataset.r; if (a === 'go') location.hash = '#/terrain'; else if (a === 'pm') location.hash = '#/permis'; else if (a === 'pr') location.hash = '#/preuves?f=sans'; else Act[a]({}); } else if (e.target === f) f.remove(); }; document.body.append(f); }
+function menuRapide() { const f = document.createElement('div'); f.className = 'choix rap'; f.innerHTML = H`<div class="choix-c" role="dialog" aria-label="Ajouter"><b>Que voulez-vous ajouter ?</b><div class="grille trois">${[['tournee', 'Check-list', 'go'], ['ecart', 'Écart', 'ecart'], ['fo02', 'FO-02', 'enquete'], ['soins', 'Soin', 'soin'], ['permis', 'Permis', 'pm'], ['plans', 'Plan', 'plan'], ['fo21', 'FO-21', 'rapport'], ['fo04', 'FO-04', 'fo04'], ['preuves', 'Photo Après', 'pr'], ['qr', 'Scanner', 'scan'], ['machines', 'Machines', 'mc']].map(([i, l, a]) => H`<button class="mod" data-r="${a}">${i3(i)}<span>${l}</span></button>`)}</div></div>`; f.onclick = e => { const b = e.target.closest('[data-r]'); if (b) { f.remove(); const a = b.dataset.r; if (a === 'go') location.hash = '#/terrain'; else if (a === 'pm') location.hash = '#/permis'; else if (a === 'pr') location.hash = '#/preuves?f=sans'; else if (a === 'mc') location.hash = '#/machines'; else if (a === 'scan') scanner(); else Act[a]({}); } else if (e.target === f) f.remove(); }; document.body.append(f); }
+
+/* ── Scanner intégré : ouvre la fiche modifiable, sans passer par la page Chef ── */
+function lireQr(t) { let u; try { u = new URL(t); } catch { u = null; } const n = u ? u.searchParams.get('m') || u.searchParams.get('machine') : t; const x = n && machines().find(y => memeM(y.m, n)); return x ? x.m : ''; }
+async function scanner() {
+  const z = document.createElement('div'); z.className = 'scan'; z.innerHTML = H`<video playsinline muted></video><div class="viseur"></div><p role="status">Visez le QR de la machine</p><div class="scan-b"><button class="b fin" data-s="x">${ic('x')} Fermer</button><button class="b fin" data-s="l" hidden>${ic('sun')} Lampe</button><label class="b fin">${ic('image')} Photo<input type="file" accept="image/*" hidden></label></div>`; document.body.append(z);
+  const v = $('video', z), msg = $('p', z), cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }); let flux = null, vif = true, lampe = false, det = null, dernier = '';
+  const fin = () => { vif = false; if (flux) flux.getTracks().forEach(t => t.stop()); removeEventListener('hashchange', fin); z.remove(); }; addEventListener('hashchange', fin);
+  try { if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) det = new BarcodeDetector({ formats: ['qr_code'] }); } catch { }
+  const jsqr = () => window.jsQR ? Promise.resolve() : new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'js/jsqr.min.js'; s.onload = ok; s.onerror = ko; document.head.append(s); });
+  const lire = async (src, w, h) => { if (det) { try { const r = await det.detect(src); if (r.length) return r[0].rawValue; } catch { } if (src === v) return ''; } await jsqr(); const e = Math.min(1, 900 / Math.max(w, h)); cv.width = w * e; cv.height = h * e; cx.drawImage(src, 0, 0, cv.width, cv.height); const r = window.jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height); return r ? r.data : ''; };
+  const recu = t => { if (!t || (t === dernier && vif)) return false; dernier = t; const m = lireQr(t); if (!m) { msg.textContent = 'Ce QR n’est pas celui d’une machine IMACAB.'; return false; } if (navigator.vibrate) navigator.vibrate(60); fin(); location.hash = '#/machines/' + encodeURIComponent(m); return true; };
+  z.onclick = async e => { const b = e.target.closest('[data-s]'); if (!b) return; if (b.dataset.s === 'x') return fin(); lampe = !lampe; try { await flux.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: lampe }] }); } catch { } };
+  $('input', z).onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const i = await createImageBitmap(f); dernier = ''; if (!recu(await lire(i, i.width, i.height)) && !dernier) msg.textContent = 'Aucun QR lisible sur cette photo.'; } catch { msg.textContent = 'Photo illisible.'; } };
+  try { flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false }); if (!vif) return flux.getTracks().forEach(t => t.stop()); v.srcObject = flux; await v.play(); const cap = flux.getVideoTracks()[0].getCapabilities?.() || {}; if (cap.torch) $('[data-s=l]', z).hidden = false; }
+  catch { msg.textContent = 'Caméra non autorisée. Autorisez-la dans le navigateur, ou prenez une photo du QR.'; return; }
+  while (vif) { if (v.videoWidth) { let t = ''; try { t = await lire(v, v.videoWidth, v.videoHeight); } catch { } if (vif && recu(t)) return; } await new Promise(r => setTimeout(r, 160)); }
+}
 
 /* ── Connexion ── */
 const ERR = { CODE: 'Code incorrect.', RESEAU: 'Serveur injoignable. Vérifiez le réseau.', NON_CONFIGURE: 'Ce code n’est pas encore défini sur le serveur.', ERREUR: 'Le serveur a rencontré une erreur.', ACCES: 'Accès refusé.' };
 function porte(mode) {
-  document.body.dataset.etat = 'porte'; const m = Coffre.meta(), qs = new URLSearchParams(location.search), qm = qs.get('m') || qs.has('chef'), role = qm && !m ? 'chef' : m ? m.role : 'admin';
-  $('#porte').innerHTML = H`<div class="p-c">${i3('cadenas', 'grand')}<h1>IMACAB SST <b>PRO</b></h1>${qm ? H`<p class="p-m">${qm}</p>` : H`<p>La sécurité du terrain, dans votre poche.</p>`}
-  ${!Api.url() && !m ? H`<p class="info">Le serveur n’est pas encore relié. Collez son adresse, ou visitez l’application avec des données d’exemple.</p><input id="p-u" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="Adresse du serveur"><button class="b fin plein" data-p="url">Relier le serveur</button>` : H`<form id="p-f">${m ? '' : H`<div class="seg"><button type="button" data-ro="admin" class="${role === 'admin' ? 'on' : ''}">Animateur SST</button><button type="button" data-ro="chef" class="${role === 'chef' ? 'on' : ''}">Chef</button></div>`}<input id="p-i" type="password" placeholder="Code d’accès" aria-label="Code d’accès" autocomplete="current-password" required><label class="f bool plein"><input type="checkbox" id="p-g"><i></i><span>Rester ouvert pendant mon poste (8 h)</span></label><button class="b or plein" type="submit">Ouvrir</button></form>${m ? H`<button class="lien" data-p="oubli">Code changé ou oublié</button>` : ''}`}
-  <p class="err" role="alert">${mode || ''}</p>${m ? '' : H`<button class="lien" data-p="demo">Visiter avec des données d’exemple</button>`}</div>`;
-  const err = t => $('#porte .err').textContent = t; let ro = role, essais = 0;
+  document.body.dataset.etat = 'porte'; const m = CHEF ? null : Coffre.meta(), role = CHEF ? 'chef' : 'admin';
+  $('#porte').innerHTML = H`<div class="p-c">${i3('cadenas', 'grand')}<h1>IMACAB SST <b>PRO</b></h1><p>${CHEF ? 'Accès Chef, lecture seule' : 'La sécurité du terrain, dans votre poche.'}</p>${CHEF ? H`<p class="ro-chef">${ic(Etat.mq ? 'terrain' : 'kpi')} ${Etat.mq || 'KPI Général'}</p>` : ''}
+  ${!Api.url() && !m ? H`<p class="info">Le serveur n’est pas encore relié. Collez son adresse, ou visitez l’application avec des données d’exemple.</p><input id="p-u" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="Adresse du serveur"><button class="b fin plein" data-p="url">Relier le serveur</button>` : H`<form id="p-f"><input id="p-i" type="password" placeholder="${CHEF ? 'Code Chef' : 'Code d’accès'}" aria-label="Code d’accès" autocomplete="${CHEF ? 'off' : 'current-password'}" required>${CHEF ? '' : H`<label class="f bool plein"><input type="checkbox" id="p-g"><i></i><span>Rester ouvert pendant mon poste (8 h)</span></label>`}<button class="b or plein" type="submit">Ouvrir</button></form>${m ? H`<button class="lien" data-p="oubli">Code changé ou oublié</button>` : ''}`}
+  <p class="err" role="alert">${mode || ''}</p>${m || Api.url() ? '' : H`<button class="lien" data-p="demo">Visiter avec des données d’exemple</button>`}</div>`;
+  const err = t => $('#porte .err').textContent = t; const ro = role; let essais = 0;
   $('#porte').onclick = async e => {
-    const r = e.target.closest('[data-ro]'), p = e.target.closest('[data-p]'); if (r) { ro = r.dataset.ro; $$('[data-ro]').forEach(b => b.classList.toggle('on', b === r)); } if (!p) return;
+    const p = e.target.closest('[data-p]'); if (!p) return;
     if (p.dataset.p === 'demo') { Base.modeDemo(exemples()); return entrer(); }
     if (p.dataset.p === 'url') { const u = $('#p-u').value.trim(); localStorage.setItem('pro_api', u); if (!Api.url()) { localStorage.removeItem('pro_api'); return err('Adresse invalide. Elle finit par /exec.'); } porte(); }
     if (p.dataset.p === 'oubli') { if (await choisir('Les saisies non envoyées de ce téléphone seront effacées. Le reste est sur le serveur.', [{ l: 'Effacer et me reconnecter', v: 1, c: 'rougeb' }])) { await Coffre.vider(); porte(); } }
   };
   const f = $('#p-f'); if (f) f.onsubmit = async e => {
-    e.preventDefault(); const c = $('#p-i').value.trim(), b = $('[type=submit]', f), g = $('#p-g').checked; if (essais >= 5) return err('Trop d’essais. Attendez une minute.'); b.disabled = true; b.textContent = 'Vérification…'; err('');
+    e.preventDefault(); const c = $('#p-i').value.trim(), b = $('[type=submit]', f), g = !CHEF && $('#p-g').checked; if (essais >= 5) return err('Trop d’essais. Attendez une minute.'); b.disabled = true; b.textContent = 'Vérification…'; err('');
     try {
       if (m) { const x = await Coffre.deverrouiller(c); if (!x) { essais++; if (essais >= 5) setTimeout(() => essais = 0, 60000); return err('Code incorrect. S’il a été changé, utilisez le lien ci-dessous.'); } Base.charger(x); if (g) await Coffre.memoriser(8); entrer(); Base.sync(); }
-      else { const r = await Api.appel({ a: 'login', role: ro, code: c }); if (!r.ok) return err(r.e === 'BLOQUE' ? `Trop d’essais. Réessayez dans ${r.min} min.` : ERR[r.e] || 'Connexion impossible.'); await Coffre.creer(c, r.role); Base.demarrer(r.s, r.role); await Coffre.set('coffre', { jeton: r.s, role: r.role }); if (g) await Coffre.memoriser(8); entrer(); Base.sync(); }
+      else { const r = await Api.appel({ a: 'login', role: ro, code: c }); if (!r.ok) return err(r.e === 'BLOQUE' ? `Trop d’essais. Réessayez dans ${r.min} min.` : ERR[r.e] || 'Connexion impossible.'); if (CHEF) await Coffre.vider(); await Coffre.creer(c, r.role); Base.demarrer(r.s, r.role); await Coffre.set('coffre', { jeton: r.s, role: r.role }); if (g) await Coffre.memoriser(8); entrer(); Base.sync(); }
     } catch (x) { console.error(x); err('Ce navigateur bloque le stockage sécurisé. Ouvrez l’application dans Chrome.'); } finally { b.disabled = false; b.textContent = 'Ouvrir'; }
   };
 }
@@ -73,10 +115,17 @@ async function reconnecter() { if ($('.choix.rec')) return; const c = document.c
 function entrer() {
   document.body.dataset.etat = 'app'; $('#porte').innerHTML = ''; const n = NAV[Base.role];
   $('#nav').innerHTML = H`${n.map(x => x ? H`<a href="${x[2]}" data-v="${x[0]}">${ic(x[0])}<span>${x[1]}</span>${x[0] === 'ecarts' ? H`<i hidden></i>` : ''}</a>` : H`<button class="fab" data-a="rapide" aria-label="Ajouter">${ic('plus')}</button>`)}`; document.body.classList.toggle('chef', Base.role === 'chef');
-  if (new URLSearchParams(location.search).has('chef')) history.replaceState(null, '', location.pathname + location.hash);
-  const m = new URLSearchParams(location.search).get('m'); if (m && machines().some(x => memeM(x.m, m))) { history.replaceState(null, '', location.pathname + '#/machines/' + encodeURIComponent(m)); if (Base.jeton) Api.appel({ a: 'vue', s: Base.jeton, m }); }
-  etatSync(); rendre();
+  if (CHEF) Api.appel({ a: 'vue', s: Base.jeton, m: `${Etat.mq || 'KPI Général'} (${/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'téléphone' : 'PC'})` }); else setTimeout(visites, 2500);
+  suivre(); etatSync(); rendre();
 }
+/* Visites du chef : date, heure, machine scannée. Prévenu à l’ouverture puis toutes les 5 minutes. */
+async function visites() {
+  if (CHEF || Base.demo || !Base.jeton || document.hidden || !navigator.onLine) return; const r = await Api.appel({ a: 'journal', s: Base.jeton }); if (!r.ok) return;
+  const av = Etat.vis[0] && Etat.vis[0].d; Etat.vis = r.j.filter(x => x[1] === 'chef' && x[2] !== 'Connexion').map(x => ({ d: x[0], ko: /ERRON/.test(x[2]), t: /ERRON/.test(x[2]) ? 'Codes erronés, accès bloqué 15 min' : x[3] }));
+  const n = nouvelles(); if (n.length && n[0].d !== av) dire(n[0].ko ? 'Alerte : codes Chef erronés' : `Le chef a consulté ${n[0].t} à ${new Date(n[0].d).toTimeString().slice(0, 5)}`, 'info');
+  if (route().v === 'accueil' && !Feuille.n()) rendre();
+}
+setInterval(visites, 300000); document.addEventListener('visibilitychange', () => { if (!document.hidden && document.body.dataset.etat === 'app') setTimeout(visites, 1500); });
 /* Données fictives du mode découverte */
 function exemples() {
   const o = {}; COLS.forEach(c => o[c] = []); const j = n => jour(new Date(Date.now() - n * 864e5)); let s = 7; const al = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -89,7 +138,10 @@ function exemples() {
   return o;
 }
 (async () => {
-  themer(); if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+  themer(); const qs = new URLSearchParams(location.search);
+  if (!CHEF && (qs.has('m') || qs.has('chef'))) return location.replace('chef.html' + location.search);
+  if (CHEF) { const m = qs.get('m'), x = m && machines().find(y => memeM(y.m, m)); Etat.mq = x ? x.m : ''; if (location.hash) history.replaceState(null, '', location.pathname + location.search); return porte(); }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
   try { if (Coffre.meta()) { const x = await Coffre.reprendre(); if (x) { Base.charger(x); entrer(); return void Base.sync(); } } } catch (e) { console.error(e); } if ((window.PRO_CONFIG || {}).decouverte) { Base.modeDemo(exemples()); return entrer(); } porte();
 })();

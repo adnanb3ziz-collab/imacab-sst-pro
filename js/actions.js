@@ -310,3 +310,5 @@ Act.acces = async () => { if (Base.demo) return dire('Disponible avec le serveur
 Act.theme = ds => { localStorage.setItem('pro_theme', ds.v); themer(); rendre(); };
 Act.verrou = async () => { await Coffre.oublierCle(); location.reload(); };
 Act.effacer = async () => { const n = Base.enAttente(); if (!await choisir(n ? `${n} modification(s) non envoyée(s) seront perdues.` : 'Les données restent sur le serveur.', [{ l: 'Effacer ce téléphone', v: 1, c: 'rougeb' }])) return; if (Base.jeton) await Api.appel({ a: 'logout', s: Base.jeton }, 5000); await Coffre.vider(); location.reload(); };
+
+Act.visites = () => { const n = nouvelles().length; if (Etat.vis[0]) localStorage.setItem('pro_vis', Etat.vis[0].d); Feuille.ouvrir({ titre: 'Visites du chef', sous: n ? `${n} nouvelle${n > 1 ? 's' : ''}` : 'Date, heure et machine', icone: 'historique', corps: Etat.vis.length ? H`${Etat.vis.map(ligneVis)}` : H`<p class="muet">Aucune visite enregistrée.</p>` }); rendre(); };

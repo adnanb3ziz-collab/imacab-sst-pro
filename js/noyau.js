@@ -1,5 +1,7 @@
 /* IMACAB SST PRO — noyau : coffre chiffré, synchronisation, outils. */
 'use strict';
+/* chef.html est une page à part : autre stockage, lecture seule, aucun accès à l’application. */
+const CHEF = document.documentElement.dataset.page === 'chef', STOCK = CHEF ? 'chef' : 'pro';
 const COLS = ['ecarts', 'enquetes', 'tournees', 'organes', 'palans', 'rapports', 'rapportsFo04', 'soinsInternes', 'permis', 'plansPrev', 'config'];
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const jour = (d = new Date()) => { const z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
@@ -23,21 +25,21 @@ const Coffre = (() => {
   const enc = new TextEncoder(), dec = new TextDecoder();
   const b64 = u => { let s = ''; u = new Uint8Array(u); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
   const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  const ouvrir = () => bd ? Promise.resolve(bd) : new Promise((ok, ko) => { const r = indexedDB.open('imacab_sst_pro', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(bd = r.result); r.onerror = () => ko(r.error); });
+  const ouvrir = () => bd ? Promise.resolve(bd) : new Promise((ok, ko) => { const r = indexedDB.open('imacab_sst_' + STOCK, 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(bd = r.result); r.onerror = () => ko(r.error); });
   const tx = async (m, f) => { const d = await ouvrir(); return new Promise((ok, ko) => { const t = d.transaction('kv', m), q = f(t.objectStore('kv')); t.oncomplete = () => ok(q && q.result); t.onerror = () => ko(t.error); }); };
   const lire = k => tx('readonly', s => s.get(k)), ecrire = (k, v) => tx('readwrite', s => s.put(v, k)), effacer = k => tx('readwrite', s => s.delete(k));
-  const meta = () => { try { return JSON.parse(localStorage.getItem('pro_meta') || 'null'); } catch { return null; } };
+  const meta = () => { try { return JSON.parse(localStorage.getItem(STOCK + '_meta') || 'null'); } catch { return null; } };
   const deriver = async (code, sel, iter) => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: ub64(sel), iterations: iter }, await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
   return {
     meta,
-    async creer(code, role) { const m = { sel: b64(crypto.getRandomValues(new Uint8Array(16))), iter: 310000, role }; cle = await deriver(code, m.sel, m.iter); localStorage.setItem('pro_meta', JSON.stringify(m)); },
+    async creer(code, role) { const m = { sel: b64(crypto.getRandomValues(new Uint8Array(16))), iter: 310000, role }; cle = await deriver(code, m.sel, m.iter); localStorage.setItem(STOCK + '_meta', JSON.stringify(m)); },
     async deverrouiller(code) { const m = meta(); cle = await deriver(code, m.sel, m.iter); try { return await this.get('coffre'); } catch { cle = null; return null; } },
     async memoriser(h) { await ecrire('cle', { cle, exp: Date.now() + h * 3600000 }); },
     async reprendre() { const c = await lire('cle'); if (!c) return null; if (c.exp < Date.now()) { await effacer('cle'); return null; } cle = c.cle; try { return await this.get('coffre'); } catch { cle = null; return null; } },
     async oublierCle() { cle = null; await effacer('cle'); },
     async set(k, v) { if (!cle) return; const iv = crypto.getRandomValues(new Uint8Array(12)); await ecrire(k, { iv, ct: await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cle, enc.encode(JSON.stringify(v))) }); },
     async get(k) { const x = await lire(k); if (!x || !cle) return null; return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: x.iv }, cle, x.ct))); },
-    effacer, async vider() { cle = null; localStorage.removeItem('pro_meta'); await tx('readwrite', s => s.clear()); }, ouvert: () => !!cle
+    effacer, async vider() { cle = null; localStorage.removeItem(STOCK + '_meta'); await tx('readwrite', s => s.clear()); }, ouvert: () => !!cle
   };
 })();
 
