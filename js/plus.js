@@ -116,3 +116,25 @@ function corrigerBons() {
   if (!admin() || Base.demo || Base.trouver('config', 'corr_bons') || !D().ecarts.length) return;
   D().ecarts.filter(e => ouvert(e) && !attente(e) && !numBon(e)).forEach(e => lierFo02(Base.modifier('ecarts', e.id, { statut: 'Attente Bon' }))); D().ecarts.filter(e => clos(e) && !numBon(e)).forEach(e => { const n = Base.modifier('ecarts', e.id, {}); fichesDe(n).forEach(q => { const m = clone(q); (m.actions || []).forEach(a => { if (a.ecartId === n.id || (m.actions.length === 1 && estDirect(a.bon))) a.bon = n.bon; }); if (estDirect(m.bon)) m.bon = n.bon; Base.enregistrer('enquetes', m, true); }); }); Base.enregistrer('config', { id: 'corr_bons', le: jour() });
 }
+
+// Quatre écarts portaient deux défauts chacun : un écart par défaut, dans la même fiche FO-02 (accord du 31/12/2026).
+// Identifiants fixes (« ec2_b ») : deux appareils ouverts en même temps ne créent pas de doublon.
+function corrigerDoubles() {
+  if (!admin() || Base.demo || Base.trouver('config', 'corr_doubles') || !D().ecarts.length) return; const AU = "Arrêt d'urgence";
+  const l = {
+    ec2: ['MONOSIL 2', ["Arrêt d'urgence dérouleur 1 côté droit", AU, "Dysfonctionnement de l'arrêt d'urgence du dérouleur 1 (côté droit).", "Réparer l'arrêt d'urgence du dérouleur 1 (côté droit)."], ["Arrêt d'urgence dérouleur 2 côté gauche", AU, "Dysfonctionnement de l'arrêt d'urgence du dérouleur 2 (côté gauche).", "Réparer l'arrêt d'urgence du dérouleur 2 (côté gauche)."]],
+    ec11: ['Gaineuse 3', ["Arrêt d'urgence enrouleur 1 côté gauche", AU, "Dysfonctionnement de l'arrêt d'urgence de l'enrouleur 1 (côté gauche).", "Réparer l'arrêt d'urgence de l'enrouleur 1 (côté gauche)."], ["Arrêt d'urgence dérouleur 1 côté gauche", AU, "Dysfonctionnement de l'arrêt d'urgence du dérouleur 1 (côté gauche).", "Réparer l'arrêt d'urgence du dérouleur 1 (côté gauche)."]],
+    ec8: ['NICOLLITI 1', ['Linguet de sécurité du palan', 'Linguet de sécurité', 'Absence de linguet de sécurité sur le crochet de levage du palan.', 'Installer un linguet de sécurité conforme.', '1016208', 'Risque de chute de charge suspendue.'], ['Boîtier moteur du palan', 'Boîtier électrique', 'Boîtier de raccordement électrique du moteur du palan cassé.\nCâbles sous tension accessibles et non protégés.', 'Réparer ou remplacer le boîtier électrique défectueux par un boîtier conforme.', '1040461', "Risque d'électrocution ou d'électrisation."]],
+    ec3: ['RL 1600', ["Arrêt d'urgence dérouleur 1/4", AU, "Arrêt d'urgence du dérouleur 1/4 non opérationnel.\nUsure ou câble sectionné au niveau du dérouleur.", "Réparer l'arrêt d'urgence du dérouleur 1/4.", '1035456'], ['Interrupteur 4', 'Interrupteur de sécurité', 'Interrupteur 4 non opérationnel.', "Réparer l'interrupteur 4.", '1040874']]
+  };
+  Object.keys(l).forEach(id => {
+    const e = Base.trouver('ecarts', id), [m, ...v] = l[id]; if (!e || e.machine !== m || !ouvert(e) || !/\s&\s/.test(e.emplacement || '')) return;
+    const src = clone(e), q = fichesDe(e)[0], faits = v.map(([emp, organe, cause, action, bon, risque], i) => {
+      const o = { ...clone(src), emplacement: emp, organe, cause, action, bon: bon || src.bon, risque: risque || src.risque, desc: `${emp} : ${M.lignesTxt(cause).join(' ; ')}`, statut: 'Planifié', ...(q ? { enqueteId: q.id } : {}) };
+      if (i) { o.id = id + '_b'; P4.forEach(k => { delete o[k]; delete o[k + 'Date']; }); } return Base.enregistrer('ecarts', o, true);
+    });
+    if (!q) return; const n = clone(q), autres = membres(q).filter(x => !faits.some(y => y.id === x.id));
+    n.actions = (n.actions || []).filter(a => a.ecartId && a.ecartId !== id).concat(faits.map(x => actionDe(x))); n.ecartIds = [...autres, ...faits].map(x => x.id); n.ecartId = n.ecartIds[0]; n.bon = uniq(n.actions.map(a => a.bon)).join(' / '); Base.enregistrer('enquetes', n, true);
+  });
+  Base.enregistrer('config', { id: 'corr_doubles', le: jour() });
+}
