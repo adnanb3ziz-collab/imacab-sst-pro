@@ -2284,6 +2284,7 @@ function findLinkedEnqueteForEcart(ec) {
     if (byArr) return byArr;
     const byRev = (db.enquetes || []).find(enq => enq.ecartId && enq.ecartId === ec.id);
     if (byRev) return byRev;
+    if (ec.seul) return null;
     const bonClean = String(ec.bon || '').trim();
     const machNorm = normMach(ec.machine || '');
     const ecTxt = [ec.emplacement, ec.organe, ec.desc, ec.action].filter(Boolean).join(' ').toLowerCase();

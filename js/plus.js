@@ -87,3 +87,12 @@ Act.copierTableau = async () => {
   const net = v => { v = String(v == null ? '' : v).replace(/[\t\r\n]+/g, ' ').trim(); return /^[=+\-@]/.test(v) ? "'" + v : v; }, l = [['N°', 'Date', 'Zone', 'Machine', 'Emplacement', 'Critère', 'Gravité', 'Risque', 'Cause', 'Action', 'Destinataire', 'Responsable', 'N° Bon', 'Statut', 'Date réalisation', 'Date FO-02'], ...D().ecarts.map((e, i) => [i + 1, frDate(e.date), e.zone, e.machine, e.emplacement, e.critCat, grav(e), M.risqueDe(e), M.strictTxt(e.cause, 'cause'), M.strictTxt(e.action), e.canal, e.resp, e.bon, e.statut, e.dateReal && frDate(e.dateReal), e.fo02Date && frDate(e.fo02Date)])];
   try { await navigator.clipboard.writeText(l.map(r => r.map(net).join('\t')).join('\n')); dire(`${l.length - 1} écarts copiés. Collez dans Excel.`); } catch { dire('Copie refusée par le navigateur.', 'ko'); }
 };
+
+/* Correction demandée le 31/12/2026 : deux fiches avaient échangé un défaut. Ne s'applique qu'une fois, et seulement si rien n'a changé depuis. */
+function corrigerGroupes() {
+  if (!admin() || Base.demo || Base.trouver('config', 'corr_groupes')) return;
+  const [q1, q2] = ['e_1797384911295_56', 'e_myb9r2cvnf17l'].map(i => Base.trouver('enquetes', i)), [inter, droit, gauche, chenille, cable] = ['ec_1797364889811_add_2', 'ec_1797364889811_add_1', 'ec_1796864623946', 'ec_1798095395807', 'am_7'].map(i => Base.trouver('ecarts', i));
+  if (!q1 || !q2 || !inter || !droit || !gauche || !chenille || !cable || inter.enqueteId !== q1.id || chenille.enqueteId !== q2.id || cable.enqueteId !== q2.id) return;
+  composer(q1, [chenille, droit, gauche]); composer(Base.trouver('enquetes', q2.id), [cable]);
+  Base.modifier('ecarts', inter.id, { enqueteId: '', fo02Date: '', seul: true, action: M.lignesTxt(M.strictTxt(inter.action))[0] || inter.action }); Base.enregistrer('config', { id: 'corr_groupes', le: jour() });
+}

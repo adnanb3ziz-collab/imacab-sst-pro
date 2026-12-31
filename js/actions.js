@@ -132,12 +132,12 @@ Act.ecart = (ds = {}, pre, apres) => {
         const v = f.lire(), mq = [['risque', 'Risque'], ['cause', 'Cause'], ['action', 'Action']].filter(([k]) => !v[k] || /^(écart signalé sur terrain|intervention requise)$/i.test(v[k])).map(x => x[1]); if (mq.length) { dire('À compléter : ' + mq.join(', '), 'ko'); const c = s(mq[0].toLowerCase()); c.focus(); c.scrollIntoView({ block: 'center' }); return; }
         const orgL = v.organes || [], tx = orgL.map(o => M.texteOrgane(o, v.machine, v.critCat, f.etatAide)), aut = { risque: libre('risque'), cause: libre('cause'), action: libre('action') }, five = v.canal5 === 'Agent 5S', grp = v.grouper; delete v.organes; delete v.grouper; delete v.canal5;
         Object.assign(v, ider(v), { canal: canalDe(five ? 'Agent 5S' : '', v.machine), desc: v.risque, posteType: /^22h/.test(v.shift) ? 'Nuit' : 'Jour' });
-        if (ex) { if (clos(v)) v.dateReal = v.dateReal || jour(); else { v.dateReal = ''; if (v.bon && v.statut === 'Attente Bon') v.statut = 'Planifié'; } const s0 = Base.enregistrer('ecarts', v); if (s0) { lierFo02(v); if (String(v.bon || '').trim() !== String(ex.bon || '').trim()) memeFiche(Base.trouver('ecarts', v.id)); } dire('Écart mis à jour.'); return Feuille.fermer(true); }
+        if (ex) { if (clos(v)) v.dateReal = v.dateReal || jour(); else { v.dateReal = ''; if (v.bon && v.statut === 'Attente Bon') v.statut = 'Planifié'; } const s0 = Base.enregistrer('ecarts', v); if (s0) lierFo02(v); dire('Écart mis à jour.'); Feuille.fermer(true); if (s0 && String(v.bon || '').trim() !== String(ex.bon || '').trim()) setTimeout(() => proposerBon(v.id), 320); return; }
         const cible = orgL.length ? orgL : [v.emplacement], dbl = cible.map(o => D().ecarts.find(e => ouvert(e) && memeM(e.machine, v.machine) && o && M.normEmp(e.emplacement) === M.normEmp(o))).find(Boolean);
         if (dbl) { const c = await choisir(`Déjà signalé sur ${v.machine} : ${dbl.emplacement}`, [{ l: 'Ouvrir l’écart existant', v: 1 }, { l: 'Créer quand même', v: 2 }]); if (c === 1) { Feuille.fermer(true); return setTimeout(() => Act.ecartVoir({ id: dbl.id }), 280); } if (c !== 2) return; }
         const propre = (k, i) => { if (!orgL.length) return v[k]; if (aut[k]) return tx[i][k]; const l = M.lignesTxt(v[k]); return k === 'risque' ? v[k] : M.avecLieu(l.length === orgL.length ? l[i] : v[k], orgL[i]); };
         const faitsE = cible.map((o, i) => Base.enregistrer('ecarts', { ...v, id: uid('ec'), risque: propre('risque', i), desc: propre('risque', i), cause: M.strictTxt(propre('cause', i), 'cause'), action: M.strictTxt(propre('action', i)), emplacement: o || v.emplacement, organe: v.critCat === 'Palan / Levage' ? 'Palan' : /interrupteur/i.test(o) ? 'Interrupteur de sécurité' : /arr[êe]t/i.test(o) ? "Arrêt d'urgence" : v.critCat, resp: v.resp || (five ? 'À affecter (5S / Chaudronnerie)' : M.getAgentTechniqueForMachine(v.machine)), statut: v.bon || v.sansBon ? 'Planifié' : 'Attente Bon', dateReal: '', ...(i ? { photoAvant: '', photoAvant2: '', photoApres: '', photoApres2: '' } : {}) }, i < cible.length - 1));
-        const fi = grp ? ficheAuto(faitsE).length : 0; dire(faitsE.length > 1 ? `${faitsE.length} écarts enregistrés${fi ? ' et fiche FO-02' : ''}.` : fi ? 'Écart et fiche FO-02 enregistrés.' : 'Écart enregistré.'); Feuille.fermer(true);
+        if (grp) await fichesPour(faitsE, true); dire(faitsE.length > 1 ? `${faitsE.length} écarts enregistrés.` : grp ? 'Écart et fiche FO-02 enregistrés.' : 'Écart enregistré.'); Feuille.fermer(true); if (faitsE.length === 1) setTimeout(() => proposerBon(faitsE[0].id), 320);
       });
       const ranger = o => { if (!o) return; const mt = machines().find(x => memeM(x.m, o.machine)); if (mt) { poser({ zone: mt.z }); s('machine').innerHTML = H`${F.sel(machOpts(mt.z), mt.m)}`; } delete o.zone; delete o.machine; if (!CRITS.includes(o.critCat)) delete o.critCat; if (!/^\d{4}-\d\d-\d\d$/.test(o.date || '')) delete o.date; poser(o); f.noter(); dire('Formulaire rempli. Vérifiez avant d’enregistrer.', 'info'); };
       const sc = $('[data-scan]', f.el); if (sc) sc.addEventListener('change', async e => { const fi = e.target.files[0]; if (!fi) return; const ref = await Photos.ajouter(fi); ranger(await IA.demander('ecart', '', [ref])); });
@@ -151,21 +151,68 @@ const causesDe = x => M.lignesTxt(x.cause).map(c => M.avecLieu(c, x.emplacement)
 const fichesDe = x => D().enquetes.filter(q => q.id === x.enqueteId || q.ecartId === x.id || (q.ecartIds || []).includes(x.id));
 /* Met la fiche q à la composition l : garde ce qui a été saisi à la main, retire ce qui part, ajoute ce qui arrive. */
 function composer(q, l, desc) {
-  const n = clone(q), av = n.actions || [], sort = D().ecarts.filter(e => (q.ecartIds || [q.ecartId]).includes(e.id) && !l.some(x => x.id === e.id)), cle = t => M.normPlainTxt(t), otees = new Set(sort.flatMap(causesDe).concat(sort.flatMap(e => M.lignesTxt(e.cause))).map(cle));
+  const n = clone(q), av = n.actions || [], sort = D().ecarts.filter(e => (q.ecartIds || [q.ecartId]).includes(e.id) && !l.some(x => x.id === e.id)), cle = t => M.normPlainTxt(t), otees = new Set(sort.flatMap(e => causesDe(e).concat(M.lignesTxt(e.cause).flatMap(c => [c, `${e.emplacement} : ${c}`]))).map(cle));
   const libres = av.filter(a => !a.ecartId || !D().ecarts.some(e => e.id === a.ecartId)), causes = M.lignesTxt(n.causes).filter(c => !otees.has(cle(c)));
   const deja = new Set(q.ecartIds || [q.ecartId]), vide = !causes.length; l.forEach(x => { if (deja.has(x.id) && !vide) return; causesDe(x).forEach(c => { if (!causes.some(y => cle(y) === cle(c))) causes.push(c); }); });
   n.actions = l.map(x => { const a = av.find(y => y.ecartId === x.id); return actionDe(x, a); }).concat(libres); n.causes = causes.map(c => '- ' + c).join('\n');
   n.ecartIds = l.map(x => x.id); n.ecartId = l[0].id; n.desc = desc || M.decrireGroupe(l, n.zone); n.bon = uniq(n.actions.map(a => a.bon)).join(' / ');
   const ph = l.flatMap(x => [x.photoAvant, x.photoAvant2]).filter(Boolean), pa = l.flatMap(x => [x.photoApres, x.photoApres2]).filter(Boolean); ['photoAvant', 'photoAvant2'].forEach(k => { if (!n[k]) { const p = ph.find(y => y !== n.photoAvant); if (p) n[k] = p; } }); ['photoApres', 'photoApres2'].forEach(k => { if (!n[k]) { const p = pa.find(y => y !== n.photoApres); if (p) n[k] = p; } }); if (n.photoAvant && !n.photoAvantDate) n.photoAvantDate = l[0].date; if (n.photoApres && !n.photoApresDate) n.photoApresDate = l[0].dateReal || jour();
   const p5 = l.some(x => x.canal === 'Agent 5S'), pt = l.some(x => x.canal !== 'Agent 5S'); [[pt, false], [p5, true]].forEach(([oui, c]) => { const p = participants(l[0].machine, c)[2]; if (oui && p.nom && !(n.participants || []).some(y => y.qualite === p.qualite || y.nom === p.nom)) n.participants = [...(n.participants || []), p]; });
-  Base.enregistrer('enquetes', n, true); l.forEach(x => Base.modifier('ecarts', x.id, { enqueteId: n.id, fo02Date: n.date })); sort.forEach(x => { if (x.enqueteId === n.id) Base.modifier('ecarts', x.id, { enqueteId: '', fo02Date: '' }); }); return n;
+  Base.enregistrer('enquetes', n, true); l.forEach(x => Base.modifier('ecarts', x.id, { enqueteId: n.id, fo02Date: n.date, ...(x.seul ? { seul: false } : {}) })); sort.forEach(x => { if (x.enqueteId === n.id) Base.modifier('ecarts', x.id, { enqueteId: '', fo02Date: '' }); }); return n;
 }
 function creerFo02(l, desc) { const a = l[0], five = l.every(x => x.canal === 'Agent 5S'); return composer({ id: uid('e'), date: a.fo02Date || a.date, type: 'NC SST', emetteur: reg().animateur || '', zone: a.machine, canal: a.canal, shift: a.shift, ecartId: a.id, ecartIds: [], participants: participants(a.machine, five), causes: '', actions: [] }, l, desc); }
-/* Un défaut = un écart. Une fiche FO-02 = les défauts relevés ensemble, avec un bon commun ou un bon chacun. Rien à choisir : le suivi se fait par écart. */
-const memeBonQ = e => { const b = String(e.bon || '').trim(), x = /\d{3,}/.test(b) && D().ecarts.find(y => y.id !== e.id && memeM(y.machine, e.machine) && String(y.bon || '').trim() === b && fichesDe(y).length); return x ? fichesDe(x)[0] : null; };
-function ficheAuto(l) {
-  const q = l.map(memeBonQ).find(Boolean); return [q ? composer(q, D().ecarts.filter(y => fichesDe(y).some(z => z.id === q.id) && !l.some(e => e.id === y.id)).concat(l)) : creerFo02(l)];
+/* Un défaut = un écart. RIEN ne se regroupe tout seul : une fiche commune à plusieurs défauts naît toujours d'un choix de l'animateur.
+   Le même bon sur la même machine est la seule raison de le proposer ; il confirme, ou non. */
+const membres = q => D().ecarts.filter(e => fichesDe(e).some(z => z.id === q.id));
+const numBon = e => { const b = String(e.bon || '').trim(); return /\d{3,}/.test(b) ? b : ''; };
+const nomEc = e => M.titreOrgane(e.emplacement) || e.critCat || 'Écart';
+const freresBon = e => numBon(e) ? D().ecarts.filter(y => y.id !== e.id && memeM(y.machine, e.machine) && numBon(y) === numBon(e)) : [];
+/* Exécute et propose « Annuler » : remet écarts et fiches exactement comme avant. */
+function avecRetour(fn, msg) {
+  const E = new Map(D().ecarts.map(x => [x.id, clone(x)])), Q = new Map(D().enquetes.map(x => [x.id, clone(x)])), r = fn(), t = typeof msg === 'function' ? msg(r) : msg;
+  const retour = () => { D().enquetes.filter(x => !Q.has(x.id)).map(x => x.id).forEach(i => Base.supprimer('enquetes', i)); Q.forEach(x => Base.enregistrer('enquetes', x, true)); E.forEach(x => Base.enregistrer('ecarts', x, true)); rendre(); };
+  dire(t, 'ok', ['Annuler', retour]); return r;
 }
+/* Sort l'écart de sa fiche. Seul sur une fiche non signée, la fiche vide disparaît ; ses photos restent sur l'écart. */
+function detacher(e, seul) {
+  fichesDe(e).forEach(q => {
+    const reste = membres(q).filter(x => x.id !== e.id); if (reste.length) return composer(q, reste);
+    const p = {}; ['photoAvant', 'photoAvant2', 'photoApres', 'photoApres2'].forEach(k => { if (q[k] && !e[k]) p[k] = q[k]; }); Base.modifier('ecarts', e.id, { ...p, enqueteId: '', fo02Date: '' }); Base.supprimer('enquetes', q.id);
+  });
+  return Base.modifier('ecarts', e.id, { enqueteId: '', fo02Date: '', ...(seul ? { seul: true } : {}) });
+}
+/* Réunit les écarts choisis : dans la fiche signée s'il y en a une, sinon dans une fiche qui n'en contient pas d'autres, sinon dans une nouvelle. */
+function reunir(l, vers) {
+  const ids = new Set(l.map(e => e.id)), Q = [...new Map(l.flatMap(fichesDe).map(q => [q.id, q])).values()], q = vers || Q.find(x => x.photoFo02Signee) || Q.find(x => membres(x).every(e => ids.has(e.id)));
+  l.forEach(e => { const f = fichesDe(e); if (f.length && !(q && f.some(z => z.id === q.id))) detacher(e); });
+  const frais = l.map(e => Base.trouver('ecarts', e.id)); if (!q) return creerFo02(frais);
+  const q2 = Base.trouver('enquetes', q.id); return composer(q2, membres(q2).filter(e => !ids.has(e.id)).concat(frais));
+}
+const signeesDe = l => new Set(l.flatMap(fichesDe).filter(q => q.photoFo02Signee).map(q => q.id));
+/* Le bon saisi existe déjà sur la machine : on demande, on ne fait jamais d'office. */
+async function proposerBon(id) {
+  const e = Base.trouver('ecarts', id), l = e ? freresBon(e) : []; if (!l.length) return null;
+  const a = fichesDe(e)[0], y = l.find(x => signeesDe([x]).size) || l.find(x => fichesDe(x).length), q = y && fichesDe(y)[0];
+  if ((a && q && a.id === q.id && l.every(x => fichesDe(x).some(z => z.id === q.id))) || signeesDe([e, ...l]).size > 1) return null;
+  const c = await choisir(`Le bon ${numBon(e)} est déjà sur : ${l.map(nomEc).join(', ')}. Les regrouper ?`, [{ l: `Oui, regrouper${q ? ' dans ' + numFo02()[q.id] : ''}`, v: 1, i: 'check' }, { l: 'Non, laisser séparés', v: 2 }]);
+  return c === 1 ? avecRetour(() => reunir([e, ...l], q), r => `Regroupés dans ${numFo02()[r.id]}.`) : null;
+}
+/* Plusieurs défauts saisis ensemble : une fiche commune seulement si l'animateur le dit. */
+async function fichesPour(l, chacun) {
+  if (l.length < 2) return creerFo02(l); const c = await choisir(`${l.length} défauts enregistrés. Les mettre dans une seule fiche FO-02 ?`, [{ l: 'Non, chacun séparé', v: 1 }, { l: 'Oui, une fiche commune', v: 2 }]);
+  if (c === 2) creerFo02(l); else if (chacun) l.forEach(e => creerFo02([e]));
+}
+Act.sortir = async ds => {
+  const e = Base.trouver('ecarts', ds.id), q = e && fichesDe(e)[0]; if (!q || membres(q).length < 2) return;
+  if (!await choisir(`Sortir « ${nomEc(e)} » de ${numFo02()[q.id]}${q.photoFo02Signee ? ' (signée)' : ''} ?`, [{ l: 'Oui, le garder seul', v: 1, i: 'check' }])) return;
+  avecRetour(() => detacher(e, true), `${nomEc(e)} : écart séparé.`); revoir(Act.ecartVoir, { id: e.id });
+};
+Act.regrouper = async () => {
+  const l = [...(Etat.sel || [])].map(i => Base.trouver('ecarts', i)).filter(Boolean); if (l.length < 2) return dire('Choisissez au moins deux écarts.', 'ko');
+  if (l.some(e => !memeM(e.machine, l[0].machine))) return dire('Une fiche concerne une seule machine.', 'ko'); if (signeesDe(l).size > 1) return dire('Ces écarts sont déjà sur deux fiches signées différentes.', 'ko');
+  const b = uniq(l.map(e => numBon(e) || 'sans numéro')), t = `Regrouper ${l.map(nomEc).join(', ')} ?${b.length > 1 ? ` Attention, les bons sont différents (${b.join(', ')}).` : ''}`; if (!await choisir(t, [{ l: b.length > 1 ? 'Regrouper quand même' : 'Oui, regrouper', v: 1, i: 'check' }])) return;
+  Etat.sel = null; Etat.og.clear(); avecRetour(() => reunir(l), r => `Regroupés dans ${numFo02()[r.id]}.`); rendre();
+};
 /* L'écart et sa fiche FO-02 restent alignés */
 function lierFo02(e) { const q = M.findLinkedEnqueteForEcart(e); if (!q) return; const n = clone(q), a = (n.actions || []).find(x => x.ecartId === e.id) || ((n.actions || []).length === 1 ? n.actions[0] : null); if (a) Object.assign(a, { bon: e.bon || '', dateReal: clos(e) ? e.dateReal : '', datePrevue: e.datePrevue || a.datePrevue || '', resp: /À affecter/.test(e.resp || '') ? a.resp : e.resp || a.resp }); n.bon = uniq((n.actions || []).map(x => x.bon)).join(' / ') || n.bon; ['photoAvant', 'photoAvant2', 'photoApres', 'photoApres2'].forEach(k => { if (e[k]) n[k] = e[k]; }); Base.enregistrer('enquetes', n); }
 Act.ecartVoir = ds => {
@@ -178,7 +225,7 @@ Act.ecartVoir = ds => {
     ${bSignee(signee(e), e.machine)}
     <section class="carte">${detail([['Emplacement', e.emplacement], ['Critère', e.critCat], ['Risque', M.risqueDe(e)], ['Constat', e.desc && e.desc !== e.risque && !/^(exposition|risque)/i.test(e.desc) ? e.desc : ''], ['Cause', M.lignesTxt(M.strictTxt(e.cause, 'cause')).map((t, i, l) => (l.length > 1 ? '- ' : '') + t).join('\n')], ['Action', M.lignesTxt(M.strictTxt(e.action)).map((t, i, l) => (l.length > 1 ? '- ' : '') + t).join('\n')], ['N° bon', e.bon || (e.sansBon ? 'Sans bon' : 'En attente')], ['Responsable', e.resp], ['Destinataire', e.canal], ['Date prévue', e.datePrevue && frDate(e.datePrevue)], ['Réalisé le', e.dateReal && frDate(e.dateReal)], ['Remarque', e.remarqueTerrain], e.iderRN && ['IDER', `G${e.iderG} × F${e.iderF}, maîtrise ${e.iderM}, risque net ${e.iderRN}`]])}</section>
     ${ph.length ? H`<section class="carte"><h2>Photos</h2><div class="aa">${ph.map(([t, p]) => H`<figure><img data-ph="${p}" alt="${t}" data-a="zoom"><figcaption>${t}</figcaption></figure>`)}</div></section>` : ''}
-    ${q ? H`<button class="ligne carte" data-a="enqueteVoir" data-id="${q.id}">${i3('fo02')}<span><b>${n}</b><small>Fiche d’enquête du ${frDate(q.date)}</small></span>${ic('next')}</button>` : admin() ? H`<button class="ligne carte" data-a="fo02Depuis" data-id="${e.id}">${i3('fo02')}<span><b>Créer la fiche FO-02</b><small>Les écarts du même bon partagent la même fiche</small></span>${ic('plus')}</button>` : ''}
+    ${q ? H`<button class="ligne carte" data-a="enqueteVoir" data-id="${q.id}">${i3('fo02')}<span><b>${n}</b><small>Fiche d’enquête du ${frDate(q.date)}</small></span>${ic('next')}</button>${admin() && fichesDe(e).length && membres(q).length > 1 ? H`<button class="b fin plein" data-a="sortir" data-id="${e.id}">${ic('undo')} Sortir du groupe (${membres(q).length} écarts)</button>` : ''}` : admin() ? H`<button class="ligne carte" data-a="fo02Depuis" data-id="${e.id}">${i3('fo02')}<span><b>Créer la fiche FO-02</b><small>Pour cet écart seulement</small></span>${ic('plus')}</button>` : ''}
     <div class="acts"><button class="b fin" data-a="waEcart" data-id="${e.id}">${ic('wa')} WhatsApp</button><button class="b fin" data-a="doc" data-t="flash" data-id="${e.id}">${ic('word')} Flash SST</button>${ph.length ? H`<button class="b fin" data-a="doc" data-t="preuve" data-c="ecarts" data-id="${e.id}">${ic('word')} Preuve</button>` : ''}${admin() ? H`${ouvert(e) ? H`<button class="b fin" data-a="relance" data-id="${e.id}">${ic('time')} Relance maintenance</button>` : ''}${q ? H`<button class="b fin" data-a="doc" data-t="fo02" data-id="${q.id}" data-v="1">${ic('pdf')} PDF FO-02</button><label class="b fin">${ic('camera')} ${q.photoFo02Signee ? 'Reprendre la FO-02 signée' : 'Ajouter la FO-02 signée'}<input type="file" accept="image/*" hidden data-signee="${q.id}"></label>${page2(q)}` : ''}<button class="b fin" data-a="nature" data-id="${e.id}">${ic(amelio(e) ? 'check' : 'spark')} ${amelio(e) ? 'Amélioration' : 'Marquer amélioration'}</button>${clos(e) ? H`<button class="b fin" data-a="rouvrir" data-id="${e.id}">${ic('undo')} Rouvrir</button>` : ''}<button class="b fin rouge" data-a="suppr" data-c="ecarts" data-id="${e.id}">${ic('trash')} Supprimer</button>` : ''}</div>`,
     pied: admin() ? H`<button class="b bleu plein" data-a="ecart" data-id="${e.id}">${ic('edit')} Modifier</button>` : ''
   });
@@ -188,19 +235,19 @@ Act.nature = async ds => { const e = Base.trouver('ecarts', ds.id); if (!await c
 Act.relance = ds => { const e = Base.trouver('ecarts', ds.id); partager(`*RELANCE MAINTENANCE, IMACAB SST*\n- Machine / zone : ${e.machine}\n- Emplacement : ${e.emplacement || '—'}\n- Écart constaté : ${M.strictTxt(e.cause, 'cause') || M.risqueDe(e)}\n- N° bon : ${e.bon || 'En attente de bon'}\n- Responsable : ${e.resp || 'Maintenance'}\n- Signalé le ${frDate(e.date)}, ouvert depuis ${age(e)} jours (${e.statut || 'Attente Bon'})\nMerci de nous confirmer la date d’intervention.`); };
 Act.waGroupe = ds => { const l = ds.ids.split(',').map(i => Base.trouver('ecarts', i)).filter(Boolean); partager(`*${l[0].machine} : ${l.length} écarts SST*\n${M.decrireGroupe(l, l[0].machine)}\n\n${l.map(e => `- ${e.emplacement || e.critCat} : ${M.lignesTxt(M.strictTxt(e.action)).join(' ')} (${clos(e) ? 'réalisé' : e.bon ? 'bon ' + e.bon : 'attente bon'})`).join('\n')}`); };
 const bonPour = (l, b) => { l.forEach(i => { const e = Base.trouver('ecarts', i); if (!e || clos(e)) return; lierFo02(Base.modifier('ecarts', i, { bon: b, statut: 'Planifié' })); }); };
-Act.memeBon = async () => { const l = [...Etat.sel], b = await demander(`Même N° de bon pour ${l.length} écart${l.length > 1 ? 's' : ''}`, 'Ex : 1039350', 'numeric'); if (!b) return; bonPour(l, b.trim()); l.forEach(i => { const e = Base.trouver('ecarts', i); if (e && ouvert(e)) memeFiche(e); }); Etat.sel = null; Etat.og.clear(); rendre(); dire(`Bon ${b.trim()} posé sur ${l.length} écart${l.length > 1 ? 's' : ''}.`); };
+Act.memeBon = async () => {
+  const l = [...Etat.sel], b = await demander(`Même N° de bon pour ${l.length} écart${l.length > 1 ? 's' : ''}`, 'Ex : 1039350', 'numeric'); if (!b) return; const n = b.trim();
+  avecRetour(() => {
+    bonPour(l, n); const par = new Map(); l.map(i => Base.trouver('ecarts', i)).filter(e => e && ouvert(e)).forEach(e => { const k = M.normMach(e.machine); par.set(k, [...(par.get(k) || []), e]); });
+    par.forEach(g => { if (g.length > 1 && signeesDe(g).size < 2) reunir(g); }); Etat.sel = null; Etat.og.clear();
+  }, `Bon ${n} posé sur ${l.length} écart${l.length > 1 ? 's, regroupés' : ''}.`); rendre();
+};
 const revoir = (fn, ds) => { Feuille.fermer(true); setTimeout(() => fn(ds), 280); };
 Act.bon = async ds => {
   const b = await demander('N° de bon', 'Ex : 1039350', 'numeric'); if (!b) return; const n = b.trim(), e0 = Base.trouver('ecarts', ds.id), f = fichesDe(e0)[0], au = f ? D().ecarts.filter(y => y.id !== e0.id && attente(y) && fichesDe(y).some(z => z.id === f.id)) : [];
   const tous = au.length && await choisir(`Ce bon couvre aussi les ${au.length > 1 ? au.length + ' autres critères' : 'autre critère'} de la fiche ?`, [{ l: `Oui, toute la fiche (${au.length + 1})`, v: 1, i: 'check' }, { l: 'Non, celui-ci seulement', v: 0 }]);
-  [e0, ...(tous ? au : [])].forEach(x => lierFo02(Base.modifier('ecarts', x.id, { bon: n, statut: 'Planifié' }))); const q = memeFiche(Base.trouver('ecarts', ds.id)); dire(q ? `Bon ${n} : ajouté à la fiche ${numFo02()[q.id]}.` : `Bon ${n} enregistré.`); revoir(Act.ecartVoir, ds);
+  [e0, ...(tous ? au : [])].forEach(x => lierFo02(Base.modifier('ecarts', x.id, { bon: n, statut: 'Planifié' }))); if (!await proposerBon(ds.id)) dire(`Bon ${n} enregistré.`); revoir(Act.ecartVoir, ds);
 };
-/* Le bon existe déjà sur une fiche de la machine : un écart resté seul la rejoint. Une fiche à plusieurs défauts, ou signée, n'est jamais défaite. */
-function memeFiche(e) {
-  const q = memeBonQ(e), a = fichesDe(e)[0]; if (!q || (a && (a.id === q.id || a.photoFo02Signee || D().ecarts.some(y => y.id !== e.id && fichesDe(y).some(z => z.id === a.id))))) return null;
-  if (a) { const p = {}; ['photoAvant', 'photoAvant2', 'photoApres', 'photoApres2'].forEach(k => { if (a[k] && !e[k]) p[k] = a[k]; }); if (Object.keys(p).length) Base.modifier('ecarts', e.id, p); Base.supprimer('enquetes', a.id); }
-  return composer(Base.trouver('enquetes', q.id), D().ecarts.filter(y => y.id !== e.id && fichesDe(y).some(z => z.id === q.id)).concat(Base.trouver('ecarts', e.id)));
-}
 Act.realiser = async ds => { const c = await choisir('Clôturer cet écart', [{ l: 'Réalisé aujourd’hui', v: jour(), i: 'check' }, { l: 'Réalisé hier', v: jour(new Date(Date.now() - 864e5)) }, { l: 'Autre date…', v: 'x' }]); if (!c) return; if (c === 'x') return Act.ecart(ds); const e = Base.modifier('ecarts', ds.id, { statut: 'Réalisé', dateReal: c }); lierFo02(e); dire('Écart clôturé.'); revoir(Act.ecartVoir, ds); };
 async function quand(t) { let d = await choisir(t, [{ l: 'Réalisé aujourd’hui', v: jour(), i: 'check' }, { l: 'Réalisé hier', v: jour(new Date(Date.now() - 864e5)) }, { l: 'Autre date…', v: 'x' }]); if (d === 'x') { d = await demander('Date de réalisation', '', 'date'); if (!/^\d{4}-\d\d-\d\d$/.test(d || '')) return ''; if (d > jour()) { dire('La date est dans le futur.', 'ko'); return ''; } } return d || ''; }
 Act.critFait = async ds => { const e = Base.trouver('ecarts', ds.id); if (!e) return; const n = M.titreOrgane(e.emplacement) || e.critCat, d = await quand(`${n} : réalisé ?`); if (!d) return; const av = { statut: e.statut, dateReal: e.dateReal || '' }; lierFo02(Base.modifier('ecarts', e.id, { statut: 'Réalisé', dateReal: d })); rendre(); dire(`Réalisé : ${n}.`, 'ok', ['Annuler', () => { lierFo02(Base.modifier('ecarts', e.id, av)); rendre(); }]); };
@@ -229,7 +276,7 @@ Act.suppr = async ds => {
 };
 /* L'écart supprimé emporte son action et sa cause ; les autres défauts de la fiche restent. */
 const retireAction = (q, x) => { const c = new Set([...M.lignesTxt(x.cause), ...causesDe(x)].map(M.normPlainTxt)); return { ...clone(q), actions: (q.actions || []).filter(a => a.ecartId !== x.id), causes: M.lignesTxt(q.causes).filter(t => !c.has(M.normPlainTxt(t))).map(t => '- ' + t).join('\n'), ecartIds: (q.ecartIds || []).filter(i => i !== x.id) }; };
-Act.fo02Depuis = ds => { const e = Base.trouver('ecarts', ds.id), b = String(e.bon || '').trim(), q = ficheAuto([e, ...(/\d{3,}/.test(b) ? D().ecarts.filter(y => y.id !== e.id && memeM(y.machine, e.machine) && String(y.bon || '').trim() === b && !fichesDe(y).length) : [])])[0]; dire((q.ecartIds || []).length > 1 ? `Bon ${b} : ajouté à ${numFo02()[q.id]}.` : 'Fiche FO-02 créée.'); revoir(Act.enqueteVoir, { id: q.id }); };
+Act.fo02Depuis = async ds => { await proposerBon(ds.id); const e = Base.trouver('ecarts', ds.id); let q = fichesDe(e)[0]; if (!q) { q = creerFo02([e]); dire('Fiche FO-02 créée.'); } revoir(Act.enqueteVoir, { id: q.id }); };
 
 /* ───── Enquête FO-02 ───── */
 const chEnq = [{ k: 'type', l: 'Type', t: 'seg', o: ['NC SST', 'Incident', 'Presque accident', 'Réclamation'] }, { k: 'date', l: 'Date', t: 'date', w: 1 }, { k: 'shift', l: 'Poste', t: 'sel', o: POSTES, w: 1 }, { k: 'emetteur', l: 'Émetteur', w: 1 }, { k: 'zone', l: 'Zone / Machine', dl: 'dl-mach', w: 1, req: 1 }, { k: 'canal', l: 'Destinataire', w: 1 }, { k: 'bon', l: 'N° de bon', w: 1 }];
