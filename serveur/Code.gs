@@ -231,6 +231,7 @@ function lireJournal_() {
 /* ───────────── Tableaux Google Sheet / Excel ───────────── */
 const TABLEAUX = /*COLONNES*/{
   Ecarts: ['ID', 'Date', 'Mois', 'Zone', 'Machine', 'Catégorie', 'Organe', 'Emplacement', 'Gravité', 'Nature', 'Risque', 'Cause', 'Action', 'N° Bon', 'Responsable', 'Canal', 'Statut', 'Date prévue', 'Date réalisation', 'Typologie NC', 'Type événement', 'G', 'F', 'M', 'RB', 'RN', 'Priorité', 'Exigence légale', 'Jours arrêt', 'Poste', 'Remarque terrain', 'Date FO-02'],
+  'Suivi organes': ['ID', 'Machine', 'Composant', 'Constat', 'Action', 'N° Bon', 'Statut', 'Date détection', 'Date prévue', 'Date réalisation', 'Fiche FO-02', 'Avancement de la fiche', 'Responsable', 'Catégorie', 'Zone'],
   Tournees: ['ID', 'Date', 'Mois', 'Poste', 'Zone', 'Code', 'Machine', 'Score %', 'Points', 'Maximum', 'Objectif %', 'État machine', 'Opérateur', 'Chef équipe', 'Animateur', 'Observations'],
   Organes: ['ID', 'Date', 'Mois', 'Zone', 'Code', 'Machine', 'Score %', 'Conformes', 'Contrôlés', 'N° Bon', 'Observations'],
   Palans: ['ID', 'Date', 'Mois', 'Palan', 'Code', 'Score %', 'Conformes', 'Contrôlés', 'Observations'],
@@ -243,6 +244,7 @@ const TABLEAUX = /*COLONNES*/{
 }/*FIN*/;
 // Colonnes que vous pouvez modifier dans le Sheet : la modification remonte dans l'application.
 const MODIFIABLE = { Ecarts: { 'Gravité': 'gravite', 'Action': 'action', 'N° Bon': 'bon', 'Responsable': 'resp', 'Statut': 'statut', 'Date prévue': 'datePrevue', 'Date réalisation': 'dateReal', 'Remarque terrain': 'remarqueTerrain' } };
+MODIFIABLE['Suivi organes'] = MODIFIABLE.Ecarts;
 const STATUTS = ['Attente Bon', 'Planifié', 'Réalisé'];
 
 function cel_(v) { v = v == null ? '' : v; return (typeof v === 'string' && /^[=+@\-\t\r]/.test(v)) ? "'" + v : v; }
@@ -262,6 +264,14 @@ function typo_(e) {
   if (/tra[çc]age|rangement|propret[ée]|nettoyage|fuite|huile|r[ée]tention|d[ée]chet|sol encombr/.test(t)) return '5S';
   return 'Matériel non opérationnel / endommagé';
 }
+// Un composant par ligne, trié par machine puis par fiche : on clôture chaque composant séparément, même s'ils partagent une fiche.
+function suivi_(ec, fiches, num) {
+  const de = e => fiches.filter(q => q.id === e.enqueteId || q.ecartId === e.id || (q.ecartIds || []).indexOf(e.id) >= 0)[0], f = {}, tot = {};
+  ec.forEach(e => { const q = de(e); if (!q) return; f[e.id] = q.id; const t = tot[q.id] || (tot[q.id] = [0, 0]); t[1]++; if (e.statut === 'Réalisé') t[0]++; });
+  const nom = e => /arr[êe]t|interrupteur|linguet|bo[iî]tier/i.test(e.emplacement || '') || !e.organe ? e.emplacement || e.organe : e.organe + (e.emplacement ? ' : ' + e.emplacement : '');
+  return ec.filter(e => !/fuite|propret|5S|rangement/i.test(e.critCat || '')).sort((a, b) => String(a.machine).localeCompare(String(b.machine)) || String(num[f[a.id]] || 'Z').localeCompare(String(num[f[b.id]] || 'Z')) || String(a.id).localeCompare(String(b.id)))
+    .map(e => { const t = tot[f[e.id]]; return [e.id, e.machine, nom(e), e.cause || e.desc, e.action, e.bon, e.statut === 'Bon en cours' ? 'Planifié' : e.statut, dt_(e.date), dt_(e.datePrevue), dt_(e.dateReal), num[f[e.id]] || '', t ? t[0] + ' sur ' + t[1] + (t[1] > 1 ? ' réalisés' : ' réalisé') : '', e.resp, e.critCat, e.zone]; });
+}
 function lignes_(cols) {
   const L = c => Object.keys(cols[c] || {}).filter(k => !cols[c][k].d).map(k => cols[c][k].r).sort((a, b) => String(b.date || b.dateDebut || b.accDate || '').localeCompare(String(a.date || a.dateDebut || a.accDate || '')) || String(b.id).localeCompare(String(a.id)));
   const mois = x => x.date ? String(x.date).slice(0, 4) + '-M' + String(x.date).slice(5, 7) : '', pd = x => x.permisDetail || {}, j = a => (a || []).filter(Boolean).join(' ; ');
@@ -270,6 +280,7 @@ function lignes_(cols) {
   L('enquetes').slice().sort((a, b) => rang(a.id) - rang(b.id)).forEach((x, i) => num[x.id] = 'FO02-' + String(i + 1).padStart(3, '0'));
   const T = {
     Ecarts: ec.map(x => [x.id, dt_(x.date), mois(x), x.zone, x.machine, x.critCat, x.organe, x.emplacement, x.gravite, nature_(x), x.risque || x.desc, x.cause, x.action, x.bon, x.resp, x.canal, x.statut === 'Bon en cours' ? 'Planifié' : x.statut, dt_(x.datePrevue), dt_(x.dateReal), typo_(x), x.evType || 'NC', x.iderG, x.iderF, x.iderM, x.iderRB, x.iderRN, x.iderPrio ? 'P' + x.iderPrio : '', x.exigenceLegale ? 'Oui' : 'Non', x.joursArret || 0, x.shift, x.remarqueTerrain, dt_(x.fo02Date)]),
+    'Suivi organes': suivi_(ec.slice(), L('enquetes'), num),
     Tournees: L('tournees').map(x => [x.id, dt_(x.date), mois(x), x.poste, x.zone, x.code, x.machine, pct_(x.pct), x.score, x.max, pct_(x.obj), x.etat, x.operateur, x.chef, x.animateur, x.obs]),
     Organes: L('organes').map(x => [x.id, dt_(x.date), mois(x), x.zone, x.code, x.machine, pct_(x.pct), x.ok, x.total, x.bon, x.obs]),
     Palans: L('palans').map(x => [x.id, dt_(x.date), mois(x), x.equip, 'PS-01/FC-70 v05', pct_(x.pct), x.ok, x.total, x.obs]),
@@ -301,6 +312,22 @@ function ecrireTableaux() {
   } finally { v.releaseLock(); }
 }
 function tacheTableaux() { if (props_().getProperty('A_JOUR') === '0') ecrireTableaux(); }
+// Après une modification dans le Sheet : mêmes règles que l'application (bon et statut), et la fiche FO-02 suit.
+function regler_(db, l) {
+  const E = db.cols.ecarts, Q = db.cols.enquetes || {}, jour = Utilities.formatDate(new Date(), 'Africa/Casablanca', 'yyyy-MM-dd'), ops = [];
+  l.forEach(o => {
+    const x = E[o.id].r, b = /\d{3,}/.test(x.bon || ''), clos = x.statut === 'Réalisé' || (o.p.dateReal && !o.p.statut);
+    const p = clos ? { statut: 'Réalisé', dateReal: x.dateReal || jour, bon: b ? x.bon : 'Traité immédiatement', sansBon: !b } : { statut: b ? 'Planifié' : 'Attente Bon', dateReal: '', bon: b ? x.bon : '', sansBon: false };
+    ops.push({ c: 'ecarts', id: o.id, p: p });
+    Object.keys(Q).forEach(k => {
+      const q = Q[k].r; if (Q[k].d || !(q.id === x.enqueteId || q.ecartId === o.id || (q.ecartIds || []).indexOf(o.id) >= 0)) return;
+      const a = q.actions || [], c = a.filter(y => y.ecartId === o.id)[0] || (a.length === 1 && !a[0].ecartId ? a[0] : null); if (!c) return;
+      c.bon = p.bon; c.dateReal = p.dateReal; if (x.datePrevue) c.datePrevue = x.datePrevue; if (x.resp && !/À affecter/.test(x.resp)) c.resp = x.resp;
+      ops.push({ c: 'enquetes', id: k, p: { actions: a, bon: a.map(y => y.bon).filter((y, i, t) => y && t.indexOf(y) === i).join(' / ') || q.bon || '' } });
+    });
+  });
+  appliquer_(db, ops, 'sheet');
+}
 function surModification(e) {
   const r = e.range, sh = r.getSheet(), map = MODIFIABLE[sh.getName()]; if (!map || r.getRow() + r.getNumRows() <= 2) return;
   const h = TABLEAUX[sh.getName()], ops = {}, refus = [];
@@ -322,7 +349,13 @@ function surModification(e) {
   const l = Object.keys(ops).map(k => ops[k]);
   if (l.length) {
     const v = LockService.getScriptLock(); v.waitLock(30000);
-    try { const db = lireDB_(); const connus = l.filter(o => db.cols.ecarts[o.id] && !db.cols.ecarts[o.id].d); if (appliquer_(db, connus, 'sheet')) ecrireDB_(db); } finally { v.releaseLock(); }
+    try { const db = lireDB_(); const connus = l.filter(o => db.cols.ecarts[o.id] && !db.cols.ecarts[o.id].d); if (appliquer_(db, connus, 'sheet')) {
+      regler_(db, connus); ecrireDB_(db);
+      for (let i = 0; i < r.getNumRows(); i++) { // la ligne affiche tout de suite le résultat
+        const lig = r.getRow() + i, x = lig > 1 && db.cols.ecarts[String(sh.getRange(lig, 1).getValue())]; if (!x) continue;
+        [['Statut', x.r.statut], ['N° Bon', x.r.bon], ['Date réalisation', dt_(x.r.dateReal)]].forEach(c => sh.getRange(lig, h.indexOf(c[0]) + 1).setValue(c[1] || ''));
+      }
+    } } finally { v.releaseLock(); }
     e.source.toast('Modification envoyée à l’application.', 'IMACAB SST PRO', 4);
   }
   if (refus.length) { props_().setProperty('A_JOUR', '0'); e.source.toast('Valeur ou colonne non modifiable ici (' + refus[0] + ') : elle sera rétablie depuis l’application.', 'IMACAB SST PRO', 8); }
@@ -441,7 +474,7 @@ function preparerFeuille_() {
       sh.setColumnWidth(i + 1, /^(Risque|Cause|Action|Description|Causes|Actions|Nature des travaux|Scores|Action majeure|Circonstances)$/.test(c) ? 300 : 115);
       if (/^Date/.test(c)) r.setNumberFormat('dd/mm/yyyy'); else if (/%$/.test(c)) r.setNumberFormat('0.0%'); else if (['Mois', 'N° Bon', 'ID', 'Matricule'].indexOf(c) >= 0) r.setNumberFormat('@');
       if (MODIFIABLE[n] && MODIFIABLE[n][c]) sh.getRange(1, i + 1).setBackground('#C24A00');
-      const l = n === 'Ecarts' && (c === 'Statut' ? STATUTS : c === 'Gravité' ? ['MAJ', 'MIN'] : null);
+      const l = MODIFIABLE[n] && (c === 'Statut' ? STATUTS : c === 'Gravité' ? ['MAJ', 'MIN'] : null);
       if (l) r.setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(l, true).build());
     });
   });
