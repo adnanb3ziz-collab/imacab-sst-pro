@@ -1867,7 +1867,7 @@ function complement(t) { // « de l'arrêt » → « l'arrêt », « : Arrêt »
 }
 function strictAction(t) {
   t = lierOrgane(String(t || '').replace(/\s+/g, ' ').replace(/^[-•–]\s*/, '').trim()); if (!t) return '';
-  const tete = t.match(/^((?!r[ée]par|remplac|ajout|install)[^:]{3,60}?)\s:\s([A-ZÀ-Ý].+)$/); if (tete && !/^[a-zà-ÿ]+(er|ir|re)\b/i.test(tete[1])) return strictAction(avecLieu(tete[2], tete[1]));
+  const tete = t.match(/^((?![Rr][ée]par|[Rr]emplac|[Aa]jout|[Ii]nstall|[Ff]ix|[Cc]hang|[Nn]ettoy|[Vv][ée]rif)[^:]{3,60}?)\s:\s([A-ZÀ-Ý].+)$/); if (tete && !/^[a-zà-ÿ]+(er|ir|re)\b/i.test(tete[1])) return strictAction(avecLieu(tete[2], tete[1]));
   for (const [re, v] of PARTICIPES) if (re.test(t)) return strictAction(v + t.replace(re, ''));
   const alt = VERBES.map(v => v[0]).join('|'), m = t.match(new RegExp(`^(${alt})(?:\\s*(\\/|et|,|ou)\\s*(${alt}))?(?=\\s*:|\\s+d(?:e|u|es)\\s|\\s+d['’])\\s*(.*)$`, 'i'));
   const inf = x => (VERBES.find(v => new RegExp(`^(?:${v[0]})$`, 'i').test(x)) || [0, x])[1];
