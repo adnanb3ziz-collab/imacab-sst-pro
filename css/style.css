@@ -128,3 +128,11 @@ summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;
 @media(min-width:900px){.cl{grid-template-columns:1fr 1fr;align-items:start}.cl>.vide{grid-column:1/-1}.mc{padding:28px 32px}.mc h1{font-size:2.5rem}.mc .anneau{width:128px}.cf{max-width:560px}}
 .qrs figcaption{min-height:4.4em;display:flex;flex-direction:column;justify-content:center}
 .anneau circle[hidden]{display:none}
+
+/* Assistant SST, rappels, liste FO-02 */
+.as-s{position:relative}.as-s textarea{width:100%;padding-right:76px;min-height:104px;font-size:1.05rem;unicode-bidi:plaintext}.as-m{position:absolute;right:10px;bottom:14px;width:56px;height:56px;border-radius:19px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#2d62ee,#1a43bd)}.as-m .ic{width:26px;height:26px}.as-m.rec{background:#c81e3a;animation:pulse 1.1s infinite}@keyframes pulse{50%{box-shadow:0 0 0 12px #c81e3a22}}
+.as-r{display:grid;gap:12px;margin:14px 0}.as-c{display:grid;gap:9px;padding:14px;border-radius:20px;background:var(--champ);border-left:5px solid #ff8a3d}.as-c.maj{border-color:#e02947}.as-c header{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.as-c header b{flex:1 1 130px}.as-c .ib{width:38px;height:38px}.as-c textarea,.as-c select{width:100%;margin-top:4px;background:var(--carte);field-sizing:content;font-size:.95rem;color:var(--encre)}.as-n{padding:16px;border-radius:18px;background:var(--bo)}
+@media(min-width:900px){.as-r{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}}
+.rapl .ligne+.ligne{border-top:1px solid var(--trait)}.rapl .ligne b{font-weight:600;font-size:.95rem}.rapl .i3{width:38px;height:38px}
+.fol{display:flex;gap:8px;align-items:stretch}.fol+.fol{margin-top:10px}.fol>.rang{flex:1;min-width:0;margin:0}.fol-s{flex:none;width:76px;display:grid;place-content:center;justify-items:center;gap:4px;border-radius:20px;background:var(--bo);color:var(--orf);font-size:.78rem;font-weight:650;cursor:pointer}.fol-s.ok{background:var(--bv);color:var(--vert)}.fol-s .ic{width:22px;height:22px}
+.rpm{padding:14mm 13mm;color:#0a1b33}.rpm h1{font-size:19pt}.rpm article{margin-top:6mm;padding-top:4mm;border-top:1px solid #999;break-inside:avoid}.rpm h2{font-size:13pt}.rpm-p{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:3mm}.rpm-p img{aspect-ratio:auto;max-height:95mm;object-fit:contain;border-radius:0}

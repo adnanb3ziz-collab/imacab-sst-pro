@@ -1867,6 +1867,7 @@ function complement(t) { // « de l'arrêt » → « l'arrêt », « : Arrêt »
 }
 function strictAction(t) {
   t = lierOrgane(String(t || '').replace(/\s+/g, ' ').replace(/^[-•–]\s*/, '').trim()); if (!t) return '';
+  const tete = t.match(/^((?!r[ée]par|remplac|ajout|install)[^:]{3,60}?)\s:\s([A-ZÀ-Ý].+)$/); if (tete && !/^[a-zà-ÿ]+(er|ir|re)\b/i.test(tete[1])) return strictAction(avecLieu(tete[2], tete[1]));
   for (const [re, v] of PARTICIPES) if (re.test(t)) return strictAction(v + t.replace(re, ''));
   const alt = VERBES.map(v => v[0]).join('|'), m = t.match(new RegExp(`^(${alt})(?:\\s*(\\/|et|,|ou)\\s*(${alt}))?(?=\\s*:|\\s+d(?:e|u|es)\\s|\\s+d['’])\\s*(.*)$`, 'i'));
   const inf = x => (VERBES.find(v => new RegExp(`^(?:${v[0]})$`, 'i').test(x)) || [0, x])[1];
@@ -1877,6 +1878,7 @@ function strictAction(t) {
 function strictCause(t) {
   t = lierOrgane(String(t || '').replace(/\s+/g, ' ').replace(/^[-•–]\s*/, '').trim()); if (!t) return '';
   const d = t.match(/^d[ée]faillance\s*\/\s*d[ée]gradation\s*(.*)$/i); if (d) { const c = complement(d[1]); return fini('Défaillance ou dégradation ' + (c.startsWith(':') ? c : c.startsWith('le ') ? 'du ' + c.slice(3) : c.startsWith('les ') ? 'des ' + c.slice(4) : 'de ' + c)); }
+  const tete = t.match(/^((?:arr[êe]t|interrupteur|enrouleur|d[ée]rouleur|chenille|rubaneuse|c[ôo]t[ée]|commande|soleil|spark)[^:]{0,60}?)\s:\s([A-ZÀ-Ý].+)$/i); if (tete && /^[A-ZÀ-Ý]/.test(tete[2])) return strictCause(avecLieu(tete[2], tete[1]));
   return fini(t.replace(/^dysfonctionnement d['’]arr[êe]t/i, "Dysfonctionnement de l'arrêt").replace(/armoire [ée]lectrique ouvert\b/i, 'armoire électrique ouverte').replace(/^acc[èe]s facile vers\b/i, 'Accès non protégé aux').replace(/((?:é|ée|és|ées|el|elle)) \/ (?=[a-zà-ÿ]+(?:é|ée|és|ées|el|elle)(?![a-zà-ÿ]))/g, '$1 ou '));
 }
 const strictTxt = (t, k) => lignesTxt(t).map(k === 'cause' ? strictCause : strictAction).filter((x, i, l) => x && l.indexOf(x) === i).join('\n');
