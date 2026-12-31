@@ -1,5 +1,5 @@
 /* IMACAB SST PRO — hors ligne. Changez VERSION à chaque mise à jour. */
-const VERSION = 'sst-pro-2.5.0';
+const VERSION = 'sst-pro-2.5.1';
 const VIDEOS = 'sst-videos-2';
 const F = ['./', 'index.html', 'js/jsqr.min.js', 'config.js', 'css/app.css', 'manifest.json', 'formation.html', 'js/qrcode.js', 'js/moteur.js', 'js/icones.js', 'js/noyau.js', 'js/formes.js', 'js/vues.js', 'js/actions.js', 'js/assistant.js', 'js/lecture.js', 'js/plus.js', 'js/secours.js', 'js/guide.js', 'js/app.js', 'js/academie.js', 'js/modeles.js', 'js/jszip.min.js', 'js/docx-preview.min.js', 'assets/doc-serif-regular.woff2', 'assets/doc-serif-bold.woff2', 'assets/doc-serif-italic.woff2', 'assets/doc-serif-bolditalic.woff2', 'assets/doc-sans-regular.woff2', 'assets/doc-sans-bold.woff2', 'assets/doc-sans-italic.woff2', 'assets/doc-sans-bolditalic.woff2', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/onest-latin.woff2', 'assets/onest-latin-ext.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(F.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
