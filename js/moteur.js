@@ -1271,17 +1271,10 @@ function buildWhatsAppEcartMessage(ec) {
     const machEsc = mach.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const machParenRx = new RegExp('\\s*\\(' + machEsc + '\\)', 'ig');
 
-    // Strip organ prefix (AU, Arrêt d'urgence, Interrupteur...) so parentheses show ONLY the emplacement
-    const stripOrganPrefix = s =>String(s || '')
-      .replace(machParenRx, '')
-      .replace(/^\s*(?:A\.?U\.?|Arr[êe]t\s+d['’]urgence|Interrupteur(?:\s+de\s+s[ée]curit[ée])?)\s*(?:de\s+la\s+|du\s+|de\s+|[-–:]\s*)?/i, '')
-      .trim();
-
-    let sub = stripOrganPrefix(ec.emplacement || '');
-    if (!sub && ec.organe && ec.organe !== ec.critCat) {
-      sub = stripOrganPrefix(ec.organe);
-    }
-    const line2 = sub ? `*Machine :* ${mach} - (${sub})` : `*Machine :* ${mach}`;
+    const lieu = grand(lierOrgane(String(ec.emplacement || '').replace(machParenRx, '').trim())), org = String(ec.organe || '').trim();
+    // Composant complet : l'organe est ajouté seulement si l'emplacement ne le dit pas déjà.
+    const comp = org && org !== ec.critCat && lieu && !normPlainTxt(lieu).includes(normPlainTxt(org).split(' ')[0]) ? `${org} (${lieu})` : lieu || (org !== ec.critCat ? org : '');
+    const line2 = `*Machine :* ${mach}` + (comp && normMach(comp) !== normMach(mach) ? `\n*Composant :* ${comp}` : '');
 
     // Expand abbreviations (AU ->Arrêt d'urgence, HS ->hors service) in Constat
     const expandTerms = s =>String(s || '')
@@ -1293,7 +1286,7 @@ function buildWhatsAppEcartMessage(ec) {
       .trim()
       .replace(/\.$/, '');
 
-    let constatRaw = expandTerms(ec.desc || ec.organe || ec.critCat || 'Écart SST');
+    let constatRaw = expandTerms(ec.desc && !/^(exposition|risque)/i.test(ec.desc) ? ec.desc : lignesTxt(strictTxt(ec.cause, 'cause')).join(' ; ') || ec.desc || ec.organe || ec.critCat || 'Écart SST');
     if (constatRaw) {
       constatRaw = constatRaw.charAt(0).toUpperCase() + constatRaw.slice(1);
     }
@@ -2274,6 +2267,7 @@ function buildBilanPptx() {
     showToast('Présentation PowerPoint (.pptx) téléchargée');
   }
 
+let liensSurs = false;
 function findLinkedEnqueteForEcart(ec) {
     if (!ec) return null;
     if (ec.enqueteId) {
@@ -2284,7 +2278,7 @@ function findLinkedEnqueteForEcart(ec) {
     if (byArr) return byArr;
     const byRev = (db.enquetes || []).find(enq => enq.ecartId && enq.ecartId === ec.id);
     if (byRev) return byRev;
-    if (ec.seul) return null;
+    if (ec.seul || liensSurs) return null;
     const bonClean = String(ec.bon || '').trim();
     const machNorm = normMach(ec.machine || '');
     const ecTxt = [ec.emplacement, ec.organe, ec.desc, ec.action].filter(Boolean).join(' ').toLowerCase();
@@ -2342,6 +2336,7 @@ function findLinkedEcartForEnquete(enq) {
     }
     const byLink = (db.ecarts || []).find(ec => ec.enqueteId === enq.id);
     if (byLink) return byLink;
+    if (liensSurs) return null;
     const bonClean = String(enq.bon || '').trim();
     const zNorm = normMach(enq.zone || '');
     const enqTxt = [enq.zone, enq.desc, ...(enq.actions || []).map(a => a.action)].join(' ').toLowerCase();
@@ -2386,7 +2381,7 @@ function formatPreuveCanalInfo(enq, ec) {
 
 function buildPreuveAvantApresDocxBlob(enq, numLabel) {
     const ec = findLinkedEcartForEnquete(enq);
-    const isSolde = (ec && ec.statut === 'Réalisé') || (enq.actions || []).some(a =>Boolean(a.dateReal));
+    const lies = findLinkedEcartsForEnquete(enq), isSolde = lies.length ? lies.every(x => x.statut === 'Réalisé') : (enq.actions || []).length > 0 && enq.actions.every(a => Boolean(a.dateReal));
     const dateReal = (ec && ec.dateReal) || ((enq.actions || []).find(a =>a.dateReal)?.dateReal) || '';
     const causesL = lignesTxt(strictTxt(enq.causes, 'cause')), acts = (enq.actions || []).filter(a => a && a.action); if (!acts.length && ec) acts.push({ action: ec.action, resp: ec.resp, bon: ec.bon, datePrevue: ec.datePrevue, dateReal });
     const bons = [...new Set(acts.map(a => a.bon).filter(Boolean).concat(acts.some(a => a.bon) ? [] : enq.bon || []))], meme = k => new Set(acts.map(a => a[k] || '')).size < 2;
@@ -2411,33 +2406,15 @@ function buildPreuveAvantApresDocxBlob(enq, numLabel) {
 
     const files = [];
     const extraRels = [];
-    let avantCell = `<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:color w:val="94A3B8"/><w:sz w:val="18"/></w:rPr><w:t>(Aucune photo Avant)</w:t></w:r></w:p>`;
-    let apresCell = `<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:color w:val="94A3B8"/><w:sz w:val="18"/></w:rPr><w:t>(Aucune photo Après)</w:t></w:r></w:p>`;
-
-    if (enq.photoAvant) {
-      files.push({ name: 'word/media/avant.jpg', bytes: dataUrlToUint8(enq.photoAvant) });
-      extraRels.push('<Relationship Id="rId91" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/avant.jpg"/>');
-      if (enq.photoAvant2) {
-        files.push({ name: 'word/media/avant2.jpg', bytes: dataUrlToUint8(enq.photoAvant2) });
-        extraRels.push('<Relationship Id="rId93" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/avant2.jpg"/>');
-        avantCell = `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="70"/></w:pPr><w:r>${makeDocxDrawingXml('rId91', 91, 'Avant1', 2800000, 1850000)}</w:r></w:p>`
-          + `<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="10" w:space="6" w:color="94A3B8"/></w:pBdr><w:jc w:val="center"/><w:spacing w:before="70"/></w:pPr><w:r>${makeDocxDrawingXml('rId93', 93, 'Avant2', 2800000, 1850000)}</w:r></w:p>`;
-      } else {
-        avantCell = `<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r>${makeDocxDrawingXml('rId91', 91, 'Avant', 3100000, 2325000)}</w:r></w:p>`;
-      }
-    }
-    if (enq.photoApres) {
-      files.push({ name: 'word/media/apres.jpg', bytes: dataUrlToUint8(enq.photoApres) });
-      extraRels.push('<Relationship Id="rId92" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/apres.jpg"/>');
-      if (enq.photoApres2) {
-        files.push({ name: 'word/media/apres2.jpg', bytes: dataUrlToUint8(enq.photoApres2) });
-        extraRels.push('<Relationship Id="rId94" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/apres2.jpg"/>');
-        apresCell = `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="70"/></w:pPr><w:r>${makeDocxDrawingXml('rId92', 92, 'Apres1', 2800000, 1850000)}</w:r></w:p>`
-          + `<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="10" w:space="6" w:color="94A3B8"/></w:pBdr><w:jc w:val="center"/><w:spacing w:before="70"/></w:pPr><w:r>${makeDocxDrawingXml('rId94', 94, 'Apres2', 2800000, 1850000)}</w:r></w:p>`;
-      } else {
-        apresCell = `<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r>${makeDocxDrawingXml('rId92', 92, 'Apres', 3100000, 2325000)}</w:r></w:p>`;
-      }
-    }
+    // Un tableau par fiche, une rangée de photos par composant : sa photo, le mot AVANT ou APRÈS, sa propre date.
+    const lignes = (enq.composants && enq.composants.length ? enq.composants : [{ ...enq, photoAvantDate: enq.photoAvantDate || enq.date }]), multi = lignes.length > 1; let nImg = 0;
+    const centre = (t, o = {}) => `<w:p><w:pPr><w:keepNext/><w:jc w:val="center"/><w:spacing w:before="${o.sb || 0}" w:after="${o.sa || 0}"/></w:pPr><w:r><w:rPr>${o.b ? '<w:b/>' : ''}<w:sz w:val="${o.sz || 18}"/><w:color w:val="${o.c || '334155'}"/></w:rPr><w:t xml:space="preserve">${escXml(t)}</w:t></w:r></w:p>`;
+    const image = (d, w, h) => { const n = ++nImg, x = d.startsWith('data:image/png') ? 'png' : 'jpg', id = 'rIdPv' + n; files.push({ name: `word/media/preuve${n}.${x}`, bytes: dataUrlToUint8(d) }); extraRels.push(`<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/preuve${n}.${x}"/>`); return `<w:p><w:pPr><w:keepNext/><w:jc w:val="center"/><w:spacing w:before="40" w:after="30"/></w:pPr><w:r>${makeDocxDrawingXml(id, 700 + n, 'Preuve' + n, w, h)}</w:r></w:p>`; };
+    const boite = (o, k, deux) => { const t = (enq.tailles || {})[o[k]], r = t ? t[0] / t[1] : 4 / 3, H = multi ? (lignes.length < 4 ? 1300000 : 1500000) : deux ? 1850000 : 2325000, W = 3100000, h = Math.min(H, W / r); return [Math.round(h * r), Math.round(h)]; };
+    const cote = (o, k, nom, date, c) => { const l = [k, k + '2'].filter(x => o[x]); return (l.length ? l.map(x => image(o[x], ...boite(o, x, l.length > 1))).join('') : centre(k === 'photoAvant' ? '(Aucune photo Avant)' : '(Photo Après en attente)', { c: '94A3B8', sb: 240, sa: 240 })) + centre(nom, { b: 1, c, sz: 19 }) + centre(date ? fmtFrDate(date) : '—', { sa: 50 }); };
+    const tc = (x, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${o.span ? 10500 : 5250}" w:type="dxa"/>${o.span ? '<w:gridSpan w:val="2"/>' : ''}${o.fill ? `<w:shd w:val="clear" w:fill="${o.fill}"/>` : ''}<w:vAlign w:val="${o.va || 'center'}"/></w:tcPr>${x}</w:tc>`;
+    const tr = x => `<w:tr><w:trPr><w:cantSplit/></w:trPr>${x}</w:tr>`;
+    const paire = o => tr(tc(cote(o, 'photoAvant', 'AVANT', o.photoAvant ? o.photoAvantDate : '', '991B1B')) + tc(cote(o, 'photoApres', 'APRÈS', o.photoApres ? o.photoApresDate : '', '166534')));
 
     const kvLine = (lbl, val) => `<w:p><w:pPr><w:spacing w:after="50"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="19"/></w:rPr><w:t xml:space="preserve">${escXml(lbl)} </w:t></w:r><w:r><w:rPr><w:sz w:val="19"/></w:rPr><w:t>${escXml(val)}</w:t></w:r></w:p>`;
 
@@ -2449,7 +2426,7 @@ function buildPreuveAvantApresDocxBlob(enq, numLabel) {
       <w:p><w:pPr><w:spacing w:before="80" w:after="60"/></w:pPr>
         <w:r><w:rPr><w:b/><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">N° Fiche : </w:t></w:r><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">${escXml(numLabel || 'FO02')}   |   </w:t></w:r>
         <w:r><w:rPr><w:b/><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">N° Bon : </w:t></w:r><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">${escXml(bons.join(' / ') || 'Attente Bon')}   |   </w:t></w:r>
-        <w:r><w:rPr><w:b/><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">Statut : </w:t></w:r><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t>${escXml(isSolde ? 'Réalisé / Soldé' : 'En cours')}</w:t></w:r>
+        <w:r><w:rPr><w:b/><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">Statut : </w:t></w:r><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t>${escXml(isSolde ? 'Réalisé / Soldé' : multi ? `${lignes.filter(o => o.solde).length} sur ${lignes.length} réalisés` : 'En cours')}</w:t></w:r>
       </w:p>
       <w:p><w:pPr><w:spacing w:after="100"/></w:pPr>
         <w:r><w:rPr><w:b/><w:sz w:val="19"/></w:rPr><w:t xml:space="preserve">${escXml(canalInfo.label)} </w:t></w:r><w:r><w:rPr><w:sz w:val="19"/></w:rPr><w:t>${escXml(canalInfo.value)}</w:t></w:r>
@@ -2457,23 +2434,9 @@ function buildPreuveAvantApresDocxBlob(enq, numLabel) {
       <w:tbl>
         <w:tblPr><w:tblW w:w="10500" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="0F172A"/><w:bottom w:val="single" w:sz="6" w:color="0F172A"/><w:left w:val="single" w:sz="6" w:color="0F172A"/><w:right w:val="single" w:sz="6" w:color="0F172A"/><w:insideH w:val="single" w:sz="6" w:color="0F172A"/><w:insideV w:val="single" w:sz="6" w:color="0F172A"/></w:tblBorders></w:tblPr>
         <w:tblGrid><w:gridCol w:w="5250"/><w:gridCol w:w="5250"/></w:tblGrid>
-        <w:tr>
-          <w:tc><w:tcPr><w:tcW w:w="5250" w:type="dxa"/><w:shd w:val="clear" w:fill="FEE2E2"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="20"/><w:color w:val="991B1B"/></w:rPr><w:t>AVANT ${(enq.date || enq.photoAvantDate) ? '(' + fmtFrDate(enq.date || enq.photoAvantDate) + ')' : ''}</w:t></w:r></w:p></w:tc>
-          <w:tc><w:tcPr><w:tcW w:w="5250" w:type="dxa"/><w:shd w:val="clear" w:fill="DCFCE7"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="20"/><w:color w:val="166534"/></w:rPr><w:t>APRÈS ${enq.photoApresDate ? '(' + fmtFrDate(enq.photoApresDate) + ')' : ''}</w:t></w:r></w:p></w:tc>
-        </w:tr>
-        <w:tr>
-          <w:tc><w:tcPr><w:tcW w:w="5250" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>${avantCell}</w:tc>
-          <w:tc><w:tcPr><w:tcW w:w="5250" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>${apresCell}</w:tc>
-        </w:tr>
-        <w:tr>
-          <w:tc><w:tcPr><w:tcW w:w="5250" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>
-            ${kvLine(causesL.length > 1 ? 'Causes :' : 'Cause :', causesL.length ? '' : '—')}${causesL.map(l => puce(l)).join('')}
-          </w:tc>
-          <w:tc><w:tcPr><w:tcW w:w="5250" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>
-            ${kvLine(acts.length > 1 ? 'Actions :' : 'Action :', acts.length ? '' : '—')}${acts.map(a => lignesTxt(strictTxt(a.action)).map(l => puce(l)).join('') + (uni ? '' : sous(suivi(a)))).join('')}
-            ${uni && acts.length ? sous(suivi(acts[0]), 1) : ''}
-          </w:tc>
-        </w:tr>
+        ${multi ? lignes.map((o, i) => { const a = o.action || {}; return tr(tc(`<w:p><w:pPr><w:keepNext/><w:spacing w:before="50" w:after="50"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="21"/><w:color w:val="0F172A"/></w:rPr><w:t xml:space="preserve">${i + 1}. ${escXml(o.nom)}</w:t></w:r><w:r><w:rPr><w:b/><w:sz w:val="18"/><w:color w:val="${o.solde ? '166534' : 'B45309'}"/></w:rPr><w:t xml:space="preserve">   ${o.solde ? 'Réalisé' : 'En cours'}</w:t></w:r></w:p>`, { span: 1, fill: 'E2E8F0' })) + paire(o) + tr(tc(kvLine('Cause :', '') + (o.causes || []).map(puce).join(''), { va: 'top' }) + tc(kvLine('Action :', '') + lignesTxt(strictTxt(a.action)).map(puce).join('') + sous(suivi(a)), { va: 'top' })); }).join('') : paire(lignes[0]) + tr(
+          tc(kvLine(causesL.length > 1 ? 'Causes :' : 'Cause :', causesL.length ? '' : '—') + causesL.map(l => puce(l)).join(''), { va: 'top' }) +
+          tc(kvLine(acts.length > 1 ? 'Actions :' : 'Action :', acts.length ? '' : '—') + acts.map(a => lignesTxt(strictTxt(a.action)).map(l => puce(l)).join('') + (uni ? '' : sous(suivi(a)))).join('') + (uni && acts.length ? sous(suivi(acts[0]), 1) : ''), { va: 'top' }))}
       </w:tbl>
     `;
 
@@ -2493,6 +2456,7 @@ function buildPreuveAvantApresDocxBlob(enq, numLabel) {
         files.push({ name: fname, content: relsXml });
       } else if (fname === '[Content_Types].xml') {
         let ctXml = new TextDecoder().decode(b64ToUint8(FO02_DOCX_BUNDLE.files[fname]));
+        if (!ctXml.includes('Extension="png"')) ctXml = ctXml.replace('</Types>', '<Default Extension="png" ContentType="image/png" /></Types>');
         if (!ctXml.includes('Extension="jpg"')) {
           ctXml = ctXml.replace('</Types>', '<Default Extension="jpg" ContentType="image/jpeg" /></Types>');
         }
@@ -4019,5 +3983,5 @@ const DP_ITEMS = [
     { key: 'habilitations', short: 'Habilitations', label: 'Autorisations de conduite & Habilitations électriques (BT)' },
     { key: 'conformite', short: 'Conformité engins', label: 'Certificats de conformité / contrôle des engins & matériel' }
   ];
-return{titreOrgane:t=>t?grand(lierOrgane(String(t).trim())):'',strictTxt,risqueDe,lignesTxt,avecLieu,decrireGroupe,texteOrgane,bind(d){db=d},today(t){TODAY=t},settings(s){S=Object.assign(S,s)},bilan(o,dl){Object.assign(bilanState,o);_dl=dl;buildBilanPptx()},getAgentTechniqueForMachine,formatCanalTech,matchCritCat,isTechCanal,critItemMax,parsePipeRows,ecartMatchesChecklistItem,normPlainTxt,getFo21ActionSource,findLinkedEnqueteForEcart,normMach,getFo21ActionEtat,formatEcartTitle,cleanZoneLabel,findZoneForTournee,ZONES_TOURNEE,getEffectiveTourneeScores,fmtFrDate,buildZip,u16,u32,crc32,buildSheetXml,escXml,colName,normEmp,machinesMatchCross,PALAN_TO_MACHINES,findLinkedEcartsForEnquete,findLinkedEcartForEnquete,getFo21MajActionsForReport,inferGravite,inferActionNature,buildProHseActionFromCrit,IMACAB_SMART_STATES,IMACAB_SMART_CATS,PERMIS_SVG,PERMIS_META,CONSIGNATION_OPTS,CHIMIQUE_OPTS,FEU_OPTS,HAUTEUR_OPTS,ORGANES_ZONES,buildWhatsAppEcartMessage,buildBilanPptx,getBilanMetrics,isGraveBonCriterion,PALANS_EMPLACEMENTS,PALANS_EQUIP,PALANS_CRITERIA,DP_ITEMS,STAGE_PRESETS,FO02_TYPE_PRESETS,getOrganesItemsForMachine,getOrganesItemsForZone,critItemLabel,matchSmartTemplates,SST_TEMPLATES,normSmartStr,resolveSmartVariant,SMART_VARIANT_DESCS,classifyNcTypologie,buildOfficialZoneChecklistHtml,getChecklistPlanifObsForMachine,buildPpPaperHtml,__splitRiskPairs,__normalizePpRiskRows,buildPermisPaperHtml,renderPermisPictosBar,permisHasVal,buildTourneeZoneDocxBlob,b64ToUint8,makeInlinePngXml,buildPreuveAvantApresDocxBlob,makeDocxDrawingXml,dataUrlToUint8,formatPreuveCanalInfo,buildFlashSstDocxBlob,cleanFlashLieu,buildPpDocxBlob,renderBundleDocx,parsePeopleLines,buildPermisDocxBlob,buildOfficialDocxFromBody,buildFo04DocxBlob,buildFo21DocxBlob,buildFo02DocxBlob};
+return{titreOrgane:t=>t?grand(lierOrgane(String(t).trim())):'',strictTxt,risqueDe,lignesTxt,avecLieu,decrireGroupe,texteOrgane,bind(d){db=d},liens(v){liensSurs=!!v},today(t){TODAY=t},settings(s){S=Object.assign(S,s)},bilan(o,dl){Object.assign(bilanState,o);_dl=dl;buildBilanPptx()},getAgentTechniqueForMachine,formatCanalTech,matchCritCat,isTechCanal,critItemMax,parsePipeRows,ecartMatchesChecklistItem,normPlainTxt,getFo21ActionSource,findLinkedEnqueteForEcart,normMach,getFo21ActionEtat,formatEcartTitle,cleanZoneLabel,findZoneForTournee,ZONES_TOURNEE,getEffectiveTourneeScores,fmtFrDate,buildZip,u16,u32,crc32,buildSheetXml,escXml,colName,normEmp,machinesMatchCross,PALAN_TO_MACHINES,findLinkedEcartsForEnquete,findLinkedEcartForEnquete,getFo21MajActionsForReport,inferGravite,inferActionNature,buildProHseActionFromCrit,IMACAB_SMART_STATES,IMACAB_SMART_CATS,PERMIS_SVG,PERMIS_META,CONSIGNATION_OPTS,CHIMIQUE_OPTS,FEU_OPTS,HAUTEUR_OPTS,ORGANES_ZONES,buildWhatsAppEcartMessage,buildBilanPptx,getBilanMetrics,isGraveBonCriterion,PALANS_EMPLACEMENTS,PALANS_EQUIP,PALANS_CRITERIA,DP_ITEMS,STAGE_PRESETS,FO02_TYPE_PRESETS,getOrganesItemsForMachine,getOrganesItemsForZone,critItemLabel,matchSmartTemplates,SST_TEMPLATES,normSmartStr,resolveSmartVariant,SMART_VARIANT_DESCS,classifyNcTypologie,buildOfficialZoneChecklistHtml,getChecklistPlanifObsForMachine,buildPpPaperHtml,__splitRiskPairs,__normalizePpRiskRows,buildPermisPaperHtml,renderPermisPictosBar,permisHasVal,buildTourneeZoneDocxBlob,b64ToUint8,makeInlinePngXml,buildPreuveAvantApresDocxBlob,makeDocxDrawingXml,dataUrlToUint8,formatPreuveCanalInfo,buildFlashSstDocxBlob,cleanFlashLieu,buildPpDocxBlob,renderBundleDocx,parsePeopleLines,buildPermisDocxBlob,buildOfficialDocxFromBody,buildFo04DocxBlob,buildFo21DocxBlob,buildFo02DocxBlob};
 })();

@@ -96,3 +96,18 @@ function corrigerGroupes() {
   composer(q1, [chenille, droit, gauche]); composer(Base.trouver('enquetes', q2.id), [cable]);
   Base.modifier('ecarts', inter.id, { enqueteId: '', fo02Date: '', seul: true, action: M.lignesTxt(M.strictTxt(inter.action))[0] || inter.action }); Base.enregistrer('config', { id: 'corr_groupes', le: jour() });
 }
+/* Même date : une seule photo avait été copiée sur trois composants. Elle reste à l'arrêt d'urgence du dérouleur côté droit. */
+function corrigerPhotos() {
+  if (!admin() || Base.demo || Base.trouver('config', 'corr_photos')) return; const [inter, droit, gauche] = ['ec_1797364889811_add_2', 'ec_1797364889811_add_1', 'ec_1796864623946'].map(i => Base.trouver('ecarts', i)), q = Base.trouver('enquetes', 'e_1797384911295_56');
+  if (!inter || !droit || !gauche || !q || !droit.photoAvant) return; const p = droit.photoAvant;
+  [inter, gauche].forEach(e => { if (e.photoAvant === p) Base.modifier('ecarts', e.id, { photoAvant: '' }); }); if (q.photoAvant === p) Base.modifier('enquetes', q.id, { photoAvant: '', photoAvantDate: '' });
+  if (inter.photoFo02Signee && !fichesDe(inter).length) Base.modifier('ecarts', inter.id, { photoFo02Signee: '', photoFo02SigneeDate: '' }); Base.enregistrer('config', { id: 'corr_photos', le: jour() });
+}
+/* Les anciennes fiches n'étaient reliées à leur écart que par ressemblance. Le lien trouvé est écrit une fois pour toutes, puis l'application ne devine plus. */
+function fixerLiens() {
+  if (!admin() || Base.demo || Base.trouver('config', 'corr_liens') || !D().enquetes.length) return;
+  const par = new Map(); D().ecarts.forEach(e => { if (fichesDe(e).length) return; const q = M.findLinkedEnqueteForEcart(e); if (q) par.set(q.id, [...(par.get(q.id) || []), e]); });
+  D().enquetes.forEach(q => { if (!membres(q).length && !par.has(q.id)) { const e = M.findLinkedEcartForEnquete(q); if (e && !fichesDe(e).length && ![...par.values()].flat().includes(e)) par.set(q.id, [e]); } });
+  par.forEach((l, id) => { const q = clone(Base.trouver('enquetes', id)), ids = uniq([...membres(q).map(e => e.id), ...l.map(e => e.id)]); q.ecartIds = ids; q.ecartId = ids[0]; if (ids.length === 1 && (q.actions || []).length === 1 && !q.actions[0].ecartId) q.actions[0].ecartId = ids[0]; Base.enregistrer('enquetes', q, true); l.forEach(e => Base.modifier('ecarts', e.id, { enqueteId: id })); });
+  Base.enregistrer('config', { id: 'corr_liens', le: jour(), n: par.size });
+}

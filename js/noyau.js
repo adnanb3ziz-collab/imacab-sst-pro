@@ -63,7 +63,7 @@ const Base = (() => {
     // « Bon en cours » et « Planifié » disent la même chose : un seul état, Planifié.
     Object.values(E.cols.ecarts || {}).forEach(e => { if (e.statut === 'Bon en cours') e.statut = 'Planifié'; });
     COLS.forEach(c => DB[c] = Object.values(E.cols[c] || {}).sort(tri));
-    Moteur.bind(DB); Moteur.today(jour());
+    Moteur.bind(DB); Moteur.today(jour()); Moteur.liens(E.cols.config.corr_liens);
     const r = E.cols.config.reglages; if (r) Moteur.settings(r); Listes.appliquer(E.cols.config.listes);
   }
   const sauver = () => { if (demo) return; clearTimeout(tSauve); tSauve = setTimeout(() => Coffre.set('coffre', E).catch(() => dire('Mémoire du téléphone pleine : synchronisez puis libérez de l’espace.', 'ko')), 250); };

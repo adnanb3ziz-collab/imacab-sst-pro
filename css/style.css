@@ -155,3 +155,5 @@ summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;
 .lu-b{padding:14px 16px;border-radius:18px;background:var(--bo);color:var(--encre);margin-bottom:14px;font-size:.93rem}.lu-b b{display:inline-flex;gap:8px;align-items:center}.lu-b p{margin:8px 0 0}.lu-b ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
 .douteux input,.douteux textarea,.douteux select,.douteux .chips{outline:2.5px solid var(--or);outline-offset:2px;border-radius:14px}.lu-m{margin:4px 0 14px}
 .bsel .b{white-space:nowrap;padding-inline:14px}@media(max-width:460px){.bsel b span{display:none}}
+.pcomp{padding:12px 0;border-top:1px solid var(--trait,#dbe3ee)}.pcomp:first-of-type{border-top:0}.pcomp>b{display:block;margin-bottom:8px}.pcomp .lien{margin-top:8px}.ct h2 .sous{display:block;font-size:.86rem;font-weight:500;color:var(--gris)}figure .ph-b{display:grid;place-items:center;align-content:center;gap:6px;cursor:pointer}
+.pcomp>b{font-size:1rem}.aa figure{min-width:0}
