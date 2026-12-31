@@ -155,7 +155,7 @@ const Listes = (() => {
     appliquer(L) {
       L = L || {};
       M.ZONES_TOURNEE.forEach((z, i) => { met(z.criteria, (L.tournee || {})[z.id] || D.z[i].criteria); met(z.machines, (L.machinesTournee || {})[z.id] || D.z[i].machines); });
-      M.ORGANES_ZONES.forEach((z, i) => { met(z.items, (L.organes || {})[z.id] || D.o[i].items); met(z.machines, (L.machinesOrganes || {})[z.id] || D.o[i].machines); });
+      M.ORGANES_ZONES.forEach((z, i) => { met(z.items, (L.organes || {})[z.id] || D.o[i].items); met(z.machines, (L.machinesOrganes || {})[z.id] || D.o[i].machines); z.na = Object.assign({}, D.o[i].na || {}, (L.naOrganes || {})[z.id] || {}); });
       met(M.PALANS_CRITERIA, L.palans || D.p); met(M.PALANS_EQUIP, L.palansEquip || D.e);
     }
   };
