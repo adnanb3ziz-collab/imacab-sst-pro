@@ -179,7 +179,10 @@ function exemples() {
   themer(); const qs = new URLSearchParams(location.search);
   if (!CHEF && (qs.has('m') || qs.has('chef'))) return location.replace('chef.html' + location.search);
   if (CHEF) { const m = qs.get('m'), x = m && machines().find(y => memeM(y.m, m)); Etat.mq = x ? x.m : ''; if (location.hash) history.replaceState(null, '', location.pathname + location.search); return porte(); }
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') { // nouvelle version : on recharge une seule fois, jamais pendant une saisie
+    const avant = !!navigator.serviceWorker.controller; let fait = 0; const neuf = () => { if (!avant || fait) return; if (Feuille.n() || $('.choix') || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return setTimeout(neuf, 4000); fait = 1; location.reload(); };
+    navigator.serviceWorker.addEventListener('controllerchange', neuf); navigator.serviceWorker.register('sw.js').catch(() => { });
+  }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
   try { if (Coffre.meta()) { const x = await Coffre.reprendre(); if (x) { Base.charger(x); entrer(); return void Base.sync(); } } } catch (e) { console.error(e); } if ((window.PRO_CONFIG || {}).decouverte) { Base.modeDemo(exemples()); return entrer(); } porte();
 })();
