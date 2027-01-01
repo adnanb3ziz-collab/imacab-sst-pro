@@ -210,9 +210,14 @@ Base.surChange(() => {
   Base.enregistrer('ecarts', { ...clone(e), ...t(2), id: 'am_2_b', statut: 'Réalisé', dateReal: '', remarqueTerrain: 'Fait. Date de réalisation à compléter.' }, true);
   Base.modifier('ecarts', 'am_2', { ...t(1), statut: 'Planifié', dateNC: !e.datePrevue, remarqueTerrain: 'Pas encore fait.' }); dire('Gaineuse 2 : enrouleurs 1 et 2 séparés.');
 });
-
-/* Trois états seulement dans les rapports : les anciens « En cours » sont remis selon le N° de bon. Une seule fois. */
+/* Confirmé le 01/01/2027 : DRUM 1, les arrêts d'urgence des dérouleurs 2 et 4 sont aussi en défaut, même bon que le dérouleur 3. Une seule fois. */
 Base.surChange(() => {
-  if (Base.role !== 'admin' || Base.etat !== 'ok' || Base.demo || Base.trouver('config', 'corr_etats') || !D().rapports.length) return;
-  Base.enregistrer('config', { id: 'corr_etats', le: jour() }, true); D().rapports.forEach(r => { const x = r.etat && M.getFo21ActionEtat({ statut: r.etat, bon: r.bon }); if (x && x !== r.etat) Base.modifier('rapports', r.id, { etat: x }); });
+  if (Base.role !== 'admin' || Base.etat !== 'ok' || Base.demo || Base.trouver('config', 'corr_drum1')) return; const e = Base.trouver('ecarts', 'ec6'); if (!e || e.machine !== 'DRUM 1' || e.emplacement !== 'Dérouleur 3' || clos(e)) return;
+  Base.enregistrer('config', { id: 'corr_drum1', le: jour() }, true);
+  [2, 4].forEach(n => {
+    if (D().ecarts.some(x => x.machine === 'DRUM 1' && ouvert(x) && new RegExp('d[ée]rouleur\\s*' + n, 'i').test(x.emplacement || ''))) return;
+    const o = clone(e); Object.keys(o).forEach(k => { if (/^(photo|video|_)/i.test(k)) delete o[k]; else if (typeof o[k] === 'string') o[k] = o[k].replace(/(d[ée]rouleur\s*(?:n\s*°\s*)?)3\b/gi, '$1' + n); });
+    Base.enregistrer('ecarts', { ...o, id: 'ec6_d' + n }, true);
+  });
+  dire('DRUM 1 : dérouleurs 2 et 4 ajoutés.');
 });
