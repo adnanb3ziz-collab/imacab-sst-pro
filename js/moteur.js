@@ -911,6 +911,66 @@ ${body}
 </div>`;
   }
 
+function buildPalansChecklistHtml(mois) {
+    const logo = logoSrc();
+    const m = mois || String(TODAY || '').slice(0, 7);
+    const crits = PALANS_CRITERIA, equips = PALANS_EQUIP;
+    const byE = {}; equips.forEach(e => { byE[e] = (db.palans || []).find(x => x.equip === e && String(x.date || '').startsWith(m)); });
+    const mLabel = (() => { try { return new Date(m + '-01T12:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); } catch (e) { return m; } })();
+    const anim = (equips.map(e => byE[e]).find(Boolean) || {}).animateur || S.animateur || '';
+    const head = equips.map(e => { const p = String(e).split('—'); const cap = p[0].trim(); const nm = p.slice(1).join('—').trim() || e; return `<th><span class="cap">${escXml(cap)}</span>${escXml(nm)}</th>`; }).join('');
+    const rows = crits.map((c, i) => {
+      const cells = equips.map(e => { const r = byE[e]; if (!r) return '<td></td>'; const v = r.scores ? r.scores[i] : undefined; if (v === 'NA') return '<td class="na"></td>'; if (v == null) return '<td></td>'; return `<td class="v">${escXml(String(v))}</td>`; }).join('');
+      return `<tr><td class="nn">${i + 1}</td><td class="ex">${escXml(c)}</td>${cells}</tr>`;
+    }).join('');
+    const totals = equips.map(e => { const r = byE[e]; return `<td class="tot">${r ? escXml(String(r.ok)) : ''}<span class="sl">/${r ? r.total : crits.length}</span></td>`; }).join('');
+    const pcts = equips.map(e => { const r = byE[e]; return `<td class="pct">${r ? escXml(String(Math.round(r.pct))) : ''}<span class="sl">%</span></td>`; }).join('');
+    const nM = equips.length;
+    return `<div class="clz clzp">
+<style>
+@media print{@page{size:A4 landscape;margin:7mm}}
+.clzp{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:10px;max-width:1040px;margin:0 auto}
+.clzp table{border-collapse:collapse;width:100%}
+.clzp td,.clzp th{border:1px solid #000;padding:2px 4px;vertical-align:middle}
+.clzp .logo{width:140px;text-align:center}.clzp .logo img{max-height:40px}
+.clzp .ttl{text-align:center}.clzp .ttl .t1{font-size:16px;font-weight:800}.clzp .ttl .t3{font-size:12px;font-weight:700;font-style:italic}
+.clzp .meta{width:150px;font-size:10px;line-height:1.5}
+.clzp .fields td{border:0;padding:3px 2px;font-size:10px}.clzp .fields .u{display:inline-block;min-width:110px;border-bottom:1px dotted #000}
+.clzp thead th{text-align:center;font-weight:800}
+.clzp th .cap{display:block;font-size:8px;font-weight:400}
+.clzp .nn{width:18px;text-align:center;font-weight:700}
+.clzp .ex{text-align:left;width:auto}
+.clzp td.v,.clzp td.na,.clzp .tot,.clzp .pct{text-align:center;font-weight:700}
+.clzp td.na{background:#b9b9b9}
+.clzp .trow td{font-weight:800;background:#ededed;text-align:center}
+.clzp .sl{font-weight:700;margin-left:1px}
+.clzp .visa td{height:44px;vertical-align:top;font-weight:700}
+</style>
+<table style="margin-bottom:5px"><tr>
+<td class="logo">${logo ? `<img src="${logo}" alt="IMACAB">` : '<b>imacab</b>'}<div style="font-size:8px">Usine câbles</div></td>
+<td class="ttl"><div class="t1">Check-list de vérification des palans</div><div class="t3">« Filière Energie »</div></td>
+<td class="meta">PS-01/FC-10<br>Version : 06<br>Date de màj : 01/01/2027<br>Page : 1/1</td>
+</tr></table>
+<table class="fields" style="margin-bottom:5px"><tr>
+<td>Mois : <span class="u">${escXml(mLabel)}</span></td>
+<td>Animateur SST : <span class="u">${escXml(anim)}</span></td>
+<td>Fréquence : Mensuelle</td></tr>
+<tr><td colspan="3">Note : 1 = conforme et 0 = non-conforme</td></tr></table>
+<table>
+<thead>
+<tr><th colspan="2" style="border:0"></th><th colspan="${nM}">Capacité et Zone</th></tr>
+<tr><th class="nn">N°</th><th class="ex">Exigences</th>${head}</tr>
+</thead>
+<tbody>
+${rows}
+<tr class="trow"><td colspan="2">TOTAL = ${crits.length}</td>${totals}</tr>
+<tr class="trow"><td colspan="2">Objectif = 100%</td>${pcts}</tr>
+</tbody>
+</table>
+<table style="margin-top:5px"><tr class="visa"><td>Visa animateur SST</td></tr></table>
+</div>`;
+  }
+
 function buildTourneeZoneDocxBlob(rec) {
     if (typeof FO02_DOCX_BUNDLE === 'undefined') throw new Error('Modèle Word introuvable');
     const z = findZoneForTournee(rec);
@@ -4064,5 +4124,5 @@ const DP_ITEMS = [
     { key: 'habilitations', short: 'Habilitations', label: 'Autorisations de conduite & Habilitations électriques (BT)' },
     { key: 'conformite', short: 'Conformité engins', label: 'Certificats de conformité / contrôle des engins & matériel' }
   ];
-return{titreOrgane:t=>t?grand(lierOrgane(String(t).trim())):'',strictTxt,risqueDe,lignesTxt,avecLieu,decrireGroupe,texteOrgane,bind(d){db=d},liens(v){liensSurs=!!v},today(t){TODAY=t},settings(s){S=Object.assign(S,s)},bilan(o,dl){Object.assign(bilanState,o);_dl=dl;buildBilanPptx()},getAgentTechniqueForMachine,formatCanalTech,matchCritCat,isTechCanal,critItemMax,parsePipeRows,ecartMatchesChecklistItem,normPlainTxt,getFo21ActionSource,findLinkedEnqueteForEcart,normMach,getFo21ActionEtat,formatEcartTitle,cleanZoneLabel,findZoneForTournee,ZONES_TOURNEE,getEffectiveTourneeScores,fmtFrDate,buildZip,u16,u32,crc32,buildSheetXml,escXml,colName,normEmp,machinesMatchCross,PALAN_TO_MACHINES,findLinkedEcartsForEnquete,findLinkedEcartForEnquete,getFo21MajActionsForReport,inferGravite,inferActionNature,buildProHseActionFromCrit,IMACAB_SMART_STATES,IMACAB_SMART_CATS,PERMIS_SVG,PERMIS_META,CONSIGNATION_OPTS,CHIMIQUE_OPTS,FEU_OPTS,HAUTEUR_OPTS,ORGANES_ZONES,ORGANES_ZONES_HIST,zoneForRecord,buildWhatsAppEcartMessage,buildBilanPptx,getBilanMetrics,isGraveBonCriterion,PALANS_EMPLACEMENTS,PALANS_EQUIP,PALANS_CRITERIA,DP_ITEMS,STAGE_PRESETS,FO02_TYPE_PRESETS,getOrganesItemsForMachine,getOrganesItemsForZone,critItemLabel,matchSmartTemplates,SST_TEMPLATES,normSmartStr,resolveSmartVariant,SMART_VARIANT_DESCS,classifyNcTypologie,buildOfficialZoneChecklistHtml,getChecklistPlanifObsForMachine,buildPpPaperHtml,__splitRiskPairs,__normalizePpRiskRows,buildPermisPaperHtml,renderPermisPictosBar,permisHasVal,buildTourneeZoneDocxBlob,b64ToUint8,makeInlinePngXml,buildPreuveAvantApresDocxBlob,makeDocxDrawingXml,dataUrlToUint8,formatPreuveCanalInfo,buildFlashSstDocxBlob,cleanFlashLieu,buildPpDocxBlob,renderBundleDocx,parsePeopleLines,buildPermisDocxBlob,buildOfficialDocxFromBody,buildFo04DocxBlob,buildFo21DocxBlob,buildFo02DocxBlob};
+return{titreOrgane:t=>t?grand(lierOrgane(String(t).trim())):'',strictTxt,risqueDe,lignesTxt,avecLieu,decrireGroupe,texteOrgane,bind(d){db=d},liens(v){liensSurs=!!v},today(t){TODAY=t},settings(s){S=Object.assign(S,s)},bilan(o,dl){Object.assign(bilanState,o);_dl=dl;buildBilanPptx()},getAgentTechniqueForMachine,formatCanalTech,matchCritCat,isTechCanal,critItemMax,parsePipeRows,ecartMatchesChecklistItem,normPlainTxt,getFo21ActionSource,findLinkedEnqueteForEcart,normMach,getFo21ActionEtat,formatEcartTitle,cleanZoneLabel,findZoneForTournee,ZONES_TOURNEE,getEffectiveTourneeScores,fmtFrDate,buildZip,u16,u32,crc32,buildSheetXml,escXml,colName,normEmp,machinesMatchCross,PALAN_TO_MACHINES,findLinkedEcartsForEnquete,findLinkedEcartForEnquete,getFo21MajActionsForReport,inferGravite,inferActionNature,buildProHseActionFromCrit,IMACAB_SMART_STATES,IMACAB_SMART_CATS,PERMIS_SVG,PERMIS_META,CONSIGNATION_OPTS,CHIMIQUE_OPTS,FEU_OPTS,HAUTEUR_OPTS,ORGANES_ZONES,ORGANES_ZONES_HIST,zoneForRecord,buildWhatsAppEcartMessage,buildBilanPptx,getBilanMetrics,isGraveBonCriterion,PALANS_EMPLACEMENTS,PALANS_EQUIP,PALANS_CRITERIA,DP_ITEMS,STAGE_PRESETS,FO02_TYPE_PRESETS,getOrganesItemsForMachine,getOrganesItemsForZone,critItemLabel,matchSmartTemplates,SST_TEMPLATES,normSmartStr,resolveSmartVariant,SMART_VARIANT_DESCS,classifyNcTypologie,buildOfficialZoneChecklistHtml,buildPalansChecklistHtml,getChecklistPlanifObsForMachine,buildPpPaperHtml,__splitRiskPairs,__normalizePpRiskRows,buildPermisPaperHtml,renderPermisPictosBar,permisHasVal,buildTourneeZoneDocxBlob,b64ToUint8,makeInlinePngXml,buildPreuveAvantApresDocxBlob,makeDocxDrawingXml,dataUrlToUint8,formatPreuveCanalInfo,buildFlashSstDocxBlob,cleanFlashLieu,buildPpDocxBlob,renderBundleDocx,parsePeopleLines,buildPermisDocxBlob,buildOfficialDocxFromBody,buildFo04DocxBlob,buildFo21DocxBlob,buildFo02DocxBlob};
 })();

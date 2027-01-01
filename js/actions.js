@@ -53,13 +53,13 @@ Act.zoneVue = ds => { Etat.zone = ds.z; location.hash = '#/terrain'; };
 Act.controle = ds => {
   const org = ds.c === 'organes', zc = org ? M.ORGANES_ZONES.find(x => x.id === ds.z) : null, k = org ? 'machine' : 'equip', mo = Etat.mois;
   const eg = x => org ? memeM(x[k], ds.m) : x[k] === ds.m, ex = D()[ds.c].find(x => eg(x) && (x.date || '').startsWith(mo)), dern = D()[ds.c].find(x => eg(x) && x.scores); const z = org ? ((ex && ex.code && M.zoneForRecord(ex)) || zc) : null, items = org ? z.items : M.PALANS_CRITERIA, app = org ? M.getOrganesItemsForMachine(z.name, ds.m) : null; if (!admin() && !ex) return;
-  const S = {}; items.forEach((it, i) => { const l = M.critItemLabel(it); S[i] = ex && ex.scores ? ex.scores[i] ?? 1 : dern ? (dern.scores[i] === 'NA' ? 'NA' : 1) : app && !app.includes(l) ? 'NA' : 1; });
+  const S = {}; items.forEach((it, i) => { const l = M.critItemLabel(it); S[i] = ex && ex.scores ? (!org && ex.scores[i] === 'NA' ? 0 : ex.scores[i] ?? 1) : dern ? (org && dern.scores[i] === 'NA' ? 'NA' : 1) : app && !app.includes(l) ? 'NA' : 1; });
   const bloq = i => (!ex || mo === jour().slice(0, 7)) && o.some(e => M.ecartMatchesChecklistItem(e, M.critItemLabel(items[i]))); const o = org ? M.getOpen(ds.m).filter(e => e.critCat === 'Organes de sécurité') : D().ecarts.filter(e => ouvert(e) && e.critCat === 'Palan / Levage' && M.machinesMatchCross(e.machine, ds.m, 'Palan / Levage')); items.forEach((it, i) => { if (bloq(i)) S[i] = Math.min(S[i] === 'NA' ? 9 : +S[i], M.critItemMax(it) - 1); });
   const lu = !ex && ds.pre; if (lu) items.forEach((it, i) => { const n = lu.sc[i]; if (n != null) S[i] = bloq(i) ? Math.min(n === 'NA' ? 9 : n, M.critItemMax(it) - 1) : n; });
   const tot = () => { let a = 0, b = 0; items.forEach((it, i) => { if (S[i] !== 'NA') { const mx = M.critItemMax(it); b += mx; a += Math.min(mx, +S[i] || 0); } }); return { ok: a, total: b, pct: b ? +(a * 100 / b).toFixed(2) : 0 }; };
   const faits = D().ecarts.filter(x => clos(x) && x.critCat === (org ? 'Organes de sécurité' : 'Palan / Levage') && M.machinesMatchCross(x.machine, ds.m, x.critCat) && x.dateReal >= jour(new Date(Date.now() - 60 * 864e5)));
   const perm = i => org && app && !app.includes(M.critItemLabel(items[i]));
-  const li = () => items.map((it, i) => { const l = M.critItemLabel(it), mx = M.critItemMax(it), e = o.find(e => M.ecartMatchesChecklistItem(e, l)); return H`<div class="cr ${perm(i) ? 'na verr' : S[i] === 'NA' ? 'na' : S[i] < mx ? 'bas' : ''}" data-i="${i}"><p>${l}${perm(i) ? H`<em class="verrt"> \u2014 N.A. sur cette machine</em>` : ''}</p><div class="notes">${[...Array.from({ length: mx + 1 }, (_, x) => x).reverse(), 'NA'].map(n => H`<button type="button" data-n="${n}" class="${String(S[i]) === String(n) ? 'on' : ''}" ${brut((bloq(i) && (n === 'NA' || n >= mx)) || perm(i) ? 'disabled' : '')}>${n === 'NA' ? 'N.A' : mx === 1 ? (n ? 'OK' : 'KO') : n}</button>`)}</div>${e || faits.some(x => M.ecartMatchesChecklistItem(x, l)) ? suiviCrit(ds.m, org ? 'Organes de sécurité' : 'Palan / Levage', x => M.ecartMatchesChecklistItem(x, l)) : ''}${e ? '' : S[i] !== 'NA' && S[i] < mx ? H`<button type="button" class="lien al" data-x="ec" data-l="${l}">${ic('plus')} Déclarer l’écart</button>` : ''}</div>`; });
+  const li = () => items.map((it, i) => { const l = M.critItemLabel(it), mx = M.critItemMax(it), e = o.find(e => M.ecartMatchesChecklistItem(e, l)); return H`<div class="cr ${perm(i) ? 'na verr' : S[i] === 'NA' ? 'na' : S[i] < mx ? 'bas' : ''}" data-i="${i}"><p>${l}${perm(i) ? H`<em class="verrt"> \u2014 N.A. sur cette machine</em>` : ''}</p><div class="notes">${(org ? [...Array.from({ length: mx + 1 }, (_, x) => x).reverse(), 'NA'] : [1, 0]).map(n => H`<button type="button" data-n="${n}" class="${String(S[i]) === String(n) ? 'on' : ''}" ${brut((bloq(i) && (n === 'NA' || n >= mx)) || perm(i) ? 'disabled' : '')}>${n === 'NA' ? 'N.A' : org && mx === 1 ? (n ? 'OK' : 'KO') : n}</button>`)}</div>${e || faits.some(x => M.ecartMatchesChecklistItem(x, l)) ? suiviCrit(ds.m, org ? 'Organes de sécurité' : 'Palan / Levage', x => M.ecartMatchesChecklistItem(x, l)) : ''}${e ? '' : S[i] !== 'NA' && S[i] < mx ? H`<button type="button" class="lien al" data-x="ec" data-l="${l}">${ic('plus')} Déclarer l’écart</button>` : ''}</div>`; });
   const bas = () => { const t = tot(); return H`<div class="note-t"><b class="${t.pct >= 100 ? 'c-vert' : 'c-or'}">${t.pct}%</b><small>${t.ok}/${t.total} conformes</small></div>${admin() ? H`${ex ? H`<button class="ib supp" data-a="suppr" data-c="${ds.c}" data-id="${ex.id}" aria-label="Supprimer ce contrôle">${ic('trash')}</button>` : ''}<button class="b or" data-x="ok">Enregistrer</button>` : ''}`; };
   Feuille.ouvrir({
     titre: ds.m, sous: org ? `${z.name}, ${z.code}` : 'PS-01/FC-10 v06', icone: org ? 'organes' : 'palans', protege: true, modif: !!ex, classe: admin() ? '' : 'lecture',
@@ -498,10 +498,29 @@ Act._tourneeDoc = async (ds) => {
   const z = $('.papier', fe.el); z.innerHTML = inner;
   $('[data-x=p]', fe.el).onclick = () => { $('#impr').replaceChildren(...[...z.childNodes].map(n => n.cloneNode(true))); document.title = base; window.print(); document.title = 'IMACAB SST PRO'; };
 };
+Act._palansDoc = async (ds) => {
+  M.bind(D());
+  const mo = ds.mo || Etat.mois;
+  const inner = M.buildPalansChecklistHtml(mo), base = ('Palans_' + mo).replace(/[^\w.\-]+/g, '_');
+  if (!ds.v) {
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]--><style>@page{size:A4 landscape;margin:1cm}body{margin:0}</style></head><body>${inner}</body></html>`;
+    const blob = new Blob(['\ufeff' + html], { type: 'application/msword' }), nom = base + '.doc', f = new File([blob], nom, { type: blob.type });
+    if (/Mobi|Android/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] })) {
+      const c = await choisir(nom, [{ l: 'Télécharger', v: 1, i: 'dl' }, { l: 'Partager', v: 2, i: 'share' }]);
+      if (c === 2) return void navigator.share({ files: [f] }).catch(() => { });
+      if (c !== 1) return;
+    }
+    telecharger(blob, nom); return dire('Document Word prêt.');
+  }
+  const fe = Feuille.ouvrir({ titre: 'Aperçu', sous: base, classe: 'apercu', corps: H`<div class="papier"></div>`, pied: H`<button class="b or plein" data-x="p">${ic('pdf')} Imprimer ou enregistrer en PDF</button>` });
+  const z = $('.papier', fe.el); z.innerHTML = inner;
+  $('[data-x=p]', fe.el).onclick = () => { $('#impr').replaceChildren(...[...z.childNodes].map(n => n.cloneNode(true))); document.title = base; window.print(); document.title = 'IMACAB SST PRO'; };
+};
 Act.doc = async (ds, el) => {
   if (el) el.disabled = true;
   try {
     if (ds.t === 'tournee') return await Act._tourneeDoc(ds);
+    if (ds.t === 'palans') return await Act._palansDoc(ds);
     dire('Préparation du document…', 'info'); const { blob, nom } = await Docs.creer(ds.t, ds.id, ds.c);
     if (!ds.v) { const f = new File([blob], nom, { type: blob.type }); if (/Mobi|Android/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] })) { const c = await choisir(nom, [{ l: 'Télécharger', v: 1, i: 'dl' }, { l: 'Partager', v: 2, i: 'share' }]); if (c === 2) return void navigator.share({ files: [f] }).catch(() => { }); if (c !== 1) return; } telecharger(blob, nom); return dire('Document Word prêt.'); }
     await charger('js/jszip.min.js'); await charger('js/docx-preview.min.js'); if (document.fonts) await Promise.all(['Times New Roman', 'Arial'].flatMap(p => ['', 'bold ', 'italic ', 'italic bold '].map(t => document.fonts.load(`${t}12px "${p}"`)))).catch(() => { });
