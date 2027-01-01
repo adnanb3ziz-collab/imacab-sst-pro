@@ -180,8 +180,8 @@ Act.relances = () => {
   } });
 };
 function motRecid(l) { const r = l.filter(e => recidives(e).length); if (r.length) setTimeout(() => dire(`Récidive sur ${r[0].machine} : ${nomEc(r[0])} déjà réparé le ${frDate(recidives(r[0])[0].dateReal)}.`, 'ko', ['Voir', () => Act.ecartVoir({ id: r[0].id })]), 1600); }
-/* Correction demandée le 01/01/2027 : bon 1039455, détecté le 05/11/2026 et réalisé le 11/11/2026. Ne touche que l'ancienne saisie inversée, une seule fois. */
+/* Correction demandée le 01/01/2027 : bon 1039455, détecté le 18/10/2026, prévu le 05/11/2026, réalisé le 11/11/2026. Ne touche que les deux saisies fausses connues. */
 Base.surChange(() => {
-  if (Base.role !== 'admin' || Base.etat !== 'ok') return; const e = Base.trouver('ecarts', 'ec10');
-  if (e && e.bon === '1039455' && e.date === '2026-10-18' && e.dateReal === '2026-10-11') { Base.modifier('ecarts', 'ec10', { date: '2026-11-05', dateReal: '2026-11-11' }); dire('Gaineuse 2, bon 1039455 : dates corrigées.'); }
+  if (Base.role !== 'admin' || Base.etat !== 'ok') return; const e = Base.trouver('ecarts', 'ec10'); if (!e || e.bon !== '1039455') return;
+  if ((e.date === '2026-10-18' && e.dateReal === '2026-10-11') || (e.date === '2026-11-05' && e.dateReal === '2026-11-11')) { lierFo02(Base.modifier('ecarts', 'ec10', { date: '2026-10-18', datePrevue: '2026-11-05', dateReal: '2026-11-11' })); dire('Gaineuse 2, bon 1039455 : dates corrigées.'); }
 });
