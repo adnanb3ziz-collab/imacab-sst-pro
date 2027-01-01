@@ -478,9 +478,30 @@ const Docs = {
   }
 };
 function telecharger(b, n) { const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(u), 30000); }
+Act._tourneeDoc = async (ds) => {
+  const r = Base.trouver(ds.c || 'tournees', ds.id);
+  if (!r) return dire('Tournée introuvable.', 'ko');
+  M.bind(D());
+  const inner = M.buildOfficialZoneChecklistHtml(r);
+  const base = (`Checklist_${r.zone}_${r.date}`).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.\-]+/g, '_');
+  if (!ds.v) {
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]--><style>@page{size:A4 landscape;margin:1cm}body{margin:0}</style></head><body>${inner}</body></html>`;
+    const blob = new Blob(['\ufeff' + html], { type: 'application/msword' }), nom = base + '.doc', f = new File([blob], nom, { type: blob.type });
+    if (/Mobi|Android/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] })) {
+      const c = await choisir(nom, [{ l: 'Télécharger', v: 1, i: 'dl' }, { l: 'Partager', v: 2, i: 'share' }]);
+      if (c === 2) return void navigator.share({ files: [f] }).catch(() => { });
+      if (c !== 1) return;
+    }
+    telecharger(blob, nom); return dire('Document Word prêt.');
+  }
+  const fe = Feuille.ouvrir({ titre: 'Aperçu', sous: base, classe: 'apercu', corps: H`<div class="papier"></div>`, pied: H`<button class="b or plein" data-x="p">${ic('pdf')} Imprimer ou enregistrer en PDF</button>` });
+  const z = $('.papier', fe.el); z.innerHTML = inner;
+  $('[data-x=p]', fe.el).onclick = () => { $('#impr').replaceChildren(...[...z.childNodes].map(n => n.cloneNode(true))); document.title = base; window.print(); document.title = 'IMACAB SST PRO'; };
+};
 Act.doc = async (ds, el) => {
   if (el) el.disabled = true;
   try {
+    if (ds.t === 'tournee') return await Act._tourneeDoc(ds);
     dire('Préparation du document…', 'info'); const { blob, nom } = await Docs.creer(ds.t, ds.id, ds.c);
     if (!ds.v) { const f = new File([blob], nom, { type: blob.type }); if (/Mobi|Android/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] })) { const c = await choisir(nom, [{ l: 'Télécharger', v: 1, i: 'dl' }, { l: 'Partager', v: 2, i: 'share' }]); if (c === 2) return void navigator.share({ files: [f] }).catch(() => { }); if (c !== 1) return; } telecharger(blob, nom); return dire('Document Word prêt.'); }
     await charger('js/jszip.min.js'); await charger('js/docx-preview.min.js'); if (document.fonts) await Promise.all(['Times New Roman', 'Arial'].flatMap(p => ['', 'bold ', 'italic ', 'italic bold '].map(t => document.fonts.load(`${t}12px "${p}"`)))).catch(() => { });

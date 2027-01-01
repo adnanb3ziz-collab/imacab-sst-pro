@@ -854,6 +854,7 @@ function buildOfficialZoneChecklistHtml(rec) {
 
     return `<div class="clz">
 <style>
+@media print{@page{size:A4 landscape;margin:8mm}}
 .clz{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:11px;max-width:940px;margin:0 auto}
 .clz table{border-collapse:collapse;width:100%}
 .clz td,.clz th{border:1px solid #000;padding:3px 5px;vertical-align:middle}
