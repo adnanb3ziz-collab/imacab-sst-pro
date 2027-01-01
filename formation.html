@@ -203,7 +203,7 @@
               <div class="bg-white/10 border border-white/15 rounded-xl p-3 text-center"><div class="text-teal-300 font-black text-lg">1</div><div class="font-bold text-sm">شنو هي <span class="fr">ISO</span>؟</div><div class="text-xs text-slate-300 fr">14001 / 50001 / 45001</div></div>
               <div class="bg-white/10 border border-white/15 rounded-xl p-3 text-center"><div class="text-teal-300 font-black text-lg">2</div><div class="font-bold text-sm">المخاطر السبعة</div><div class="text-xs text-slate-300 fr">تصرف خاطئ vs آمن</div></div>
               <div class="bg-white/10 border border-white/15 rounded-xl p-3 text-center"><div class="text-teal-300 font-black text-lg">3</div><div class="font-bold text-sm">سلسلة المخاطر</div><div class="text-xs text-slate-300 fr">سحب تفاعلي بالماوس</div></div>
-              <div class="bg-white/10 border border-white/15 rounded-xl p-3 text-center"><div class="text-teal-300 font-black text-lg">4</div><div class="font-bold text-sm">التقييم والفيشات</div><div class="text-xs text-slate-300 fr">FO-78, FO-63 &amp; 8 Fiches</div></div>
+              <div class="bg-white/10 border border-white/15 rounded-xl p-3 text-center"><div class="text-teal-300 font-black text-lg">4</div><div class="font-bold text-sm">التقييم والفيشات</div><div class="text-xs text-slate-300 fr">2 questionnaires &amp; 8 fiches</div></div>
             </div>
             <button type="button" onclick="goTo(1)" class="px-6 py-3 bg-teal-400 hover:bg-teal-300 text-slate-950 font-black rounded-xl text-base transition cursor-pointer shadow-lg">ابدأ العرض الآن &larr;</button>
           </div>`;
@@ -243,7 +243,7 @@
                 </ul>
               </div>
               <div class="bg-red-50 border border-red-300 rounded-2xl p-4 flex flex-col justify-center">
-                <div class="font-extrabold text-sm text-red-900 mb-2">⛔ نفايات غير موجودة في <span class="fr">IMACAB</span> (<span class="fr">Q10 في FO-78</span>):</div>
+                <div class="font-extrabold text-sm text-red-900 mb-2">⛔ نفايات غير موجودة في <span class="fr">IMACAB</span> (<span class="fr">Q10</span> في استبيان <span class="fr">Développement Durable</span>):</div>
                 <p class="text-xs sm:text-sm text-red-950 mb-2">حنا مصنع كابلات ماشي ضيعة فلاحية وماشي ورش بناء، إذن <strong>ما عندناش</strong>:</p>
                 <div class="flex flex-wrap gap-2">
                   <span class="bg-white border border-red-300 px-3 py-1 rounded-lg text-xs font-bold text-red-800">✕ النفايات الفلاحية (<span class="fr">Agricoles</span>)</span>
@@ -286,7 +286,7 @@
               ${tabs.map(t => `<button type="button" onclick="state.isoTab='${t.id}'; renderSlide();" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 cursor-pointer transition ${state.isoTab===t.id ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-slate-50 hover:bg-slate-100'}">${t.label}</button>`).join('')}
             </div>
             ${body}
-            ${noteBox('في <span class="fr">FO-78</span>: عندنا نفايات طبية (بسبب <span class="fr">Infirmerie</span>)، خطرة، غير خطرة، ومنزلية. الفلاحية والخاملة غير موجودة. الطاقة: كهرباء + شمسية + ديزل + غاز (لا فحم ولا رياح).')}
+            ${noteBox('في استبيان <span class="fr">Développement Durable</span>: عندنا نفايات طبية (بسبب <span class="fr">Infirmerie</span>)، خطرة، غير خطرة، ومنزلية. الفلاحية والخاملة غير موجودة. الطاقة: كهرباء + شمسية + ديزل + غاز (لا فحم ولا رياح).')}
           </div>`;
       }
 
@@ -438,7 +438,7 @@
               <button type="button" onclick="state.fireTab='abc'; renderSlide();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 cursor-pointer ${!isCo2 ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-slate-50'}">محاكاة ABC (شفافية Sparklet)</button>
             </div>
             ${simHtml}
-            ${noteBox('في <span class="fr">FO-63 (Q12–Q15)</span>: الحريق الكهربائي بـ <span class="fr">CO2</span> فقط (لا ماء). السوائل (<span class="fr">B</span>) خطيرة لأن بخارها يمتزج بسرعة مع الهواء. المعادن بـ <span class="fr">Type D</span>.')}
+            ${noteBox('في استبيان <span class="fr">SST (Q12–Q15)</span>: الحريق الكهربائي بـ <span class="fr">CO2</span> فقط (لا ماء). السوائل (<span class="fr">B</span>) خطيرة لأن بخارها يمتزج بسرعة مع الهواء. المعادن بـ <span class="fr">Type D</span>.')}
           </div>`;
       }
 
@@ -477,7 +477,7 @@
                   : 'أبلغ المسؤول فوراً، والفني المؤهل (<span class="fr font-bold">Habilité</span>) كيدير 3 خطوات: <strong>1. فصل التيار</strong> ← <strong>2. القفل الشخصي (<span class="fr">Cadenassage</span>)</strong> ← <strong>3. فحص الغياب (<span class="fr">VAT</span>)</strong>.'}</p>
               </div>
             </div>
-            ${noteBox('في <span class="fr">FO-63 (Q10, Q13)</span>: الدارة القصيرة (<span class="fr">Court-circuit</span>) تسبب حريقاً (نعم).')}
+            ${noteBox('في استبيان <span class="fr">SST (Q10, Q13)</span>: الدارة القصيرة (<span class="fr">Court-circuit</span>) تسبب حريقاً (نعم).')}
           </div>`;
       }
 
@@ -510,7 +510,7 @@
                   : 'المشي داخل <strong>ممر الراجلين (<span class="fr">Passage piéton</span>)</strong> + التواصل البصري مع السائق (<span class="fr">Contact visuel</span>) يحميك من أي اصطدام.'}</p>
               </div>
             </div>
-            ${noteBox('في <span class="fr">FO-63 (Q16, Q17)</span>: السياقة حكر على الحاصلين على رخصة داخلية (<span class="fr">Autorisation de conduite</span>).')}
+            ${noteBox('في استبيان <span class="fr">SST (Q16, Q17)</span>: السياقة حكر على الحاصلين على رخصة داخلية (<span class="fr">Autorisation de conduite</span>).')}
           </div>`;
       }
 
@@ -534,7 +534,7 @@
               <div class="font-black text-sm sm:text-base mb-1">${isWrong ? '⛔ خطر الصمم الدائم والعزلة عن الإنذار!' : '✓ حماية كاملة للعصب السمعي'}</div>
               <p class="text-xs sm:text-sm">${isWrong ? 'سماعات الهاتف تزيد الضغط الصوتي فوق الأذن وتمنعك من سماع صفارة الرافعة الشوكية!' : 'ارتداء <span class="fr font-bold">Bouchons d\'oreilles</span> أو <span class="fr font-bold">Casque antibruit</span> يخفض الضجيج تحت عتبة الخطر (<span class="fr font-bold">85 dB</span>).'}</p>
             </div>
-            ${noteBox('في <span class="fr">FO-63 (Q6)</span>: الضوضاء تشكل خطراً انطلاقاً من <span class="fr">85 dB</span> (<span class="fr">86, 87...</span>).')}
+            ${noteBox('في استبيان <span class="fr">SST (Q6)</span>: الضوضاء تشكل خطراً انطلاقاً من <span class="fr">85 dB</span> (<span class="fr">86, 87...</span>).')}
           </div>`;
       }
 
@@ -564,7 +564,7 @@
                 <p class="text-sm">${isWrong ? 'ممنوع الوقوف أو المرور تحت <span class="fr font-bold">Charge suspendue</span> ولو لثانية واحدة.' : 'فحص <strong>الخطاف (<span class="fr">Crochet</span>) + اللسان الأمني (<span class="fr">Linguet</span>) + السلسلة</strong> واحترام <span class="fr font-bold">50cm–2m</span>.'}</p>
               </div>
             </div>
-            ${noteBox('القاعدة الذهبية في <span class="fr">FO-29</span>: ممنوع المرور تحت الحمولة المعلقة.')}
+            ${noteBox('القاعدة الذهبية في فيشة <span class="fr">Utilisation des palans</span>: ممنوع المرور تحت الحمولة المعلقة.')}
           </div>`;
       }
 
@@ -623,7 +623,7 @@
                 </div>
               </div>
             `}
-            ${noteBox('في <span class="fr">FO-63 (Q1–Q3)</span>: دائماً <strong>الوقاية الجماعية (<span class="fr">EPC</span>)</strong> قبل <strong>الفردية (<span class="fr">EPI</span>)</strong>. البيكتوغرام الأزرق الدائري يعني: إلزامي (<span class="fr">Obligation</span>).')}
+            ${noteBox('في استبيان <span class="fr">SST (Q1–Q3)</span>: دائماً <strong>الوقاية الجماعية (<span class="fr">EPC</span>)</strong> قبل <strong>الفردية (<span class="fr">EPI</span>)</strong>. البيكتوغرام الأزرق الدائري يعني: إلزامي (<span class="fr">Obligation</span>).')}
           </div>`;
       }
 
@@ -678,7 +678,7 @@
               <!-- Ergonomics (Wrong vs Safe) -->
               <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex flex-col justify-between">
                 <div>
-                  <div class="font-extrabold text-xs sm:text-sm mb-2">الرفع اليدوي (<span class="fr">Ergonomie — FO-31</span>):</div>
+                  <div class="font-extrabold text-xs sm:text-sm mb-2">الرفع اليدوي (<span class="fr">Ergonomie</span>):</div>
                   ${toggleWrongSafe('liftMode', state.liftMode, 'ظهر مقوس (375 kg)', 'ركب مثنية (75 kg)')}
                   <div class="rounded-2xl p-4 text-center border-2 ${isGoodLift ? 'bg-emerald-50 border-emerald-400 text-emerald-950' : 'bg-red-50 border-red-400 text-red-950'}">
                     <div class="fr font-black text-3xl mb-1">${isGoodLift ? '75 kg ✓' : '375 kg ⚠️'}</div>
@@ -690,7 +690,7 @@
                 </div>
               </div>
             </div>
-            ${noteBox('في <span class="fr">FO-63 (Q8, Q9, Q11)</span>: حفظ الرموز الكيميائية الـ9 (<span class="fr">Pictogrammes</span>)، وكشف تسرب الغاز بالماء والصابون فقط.')}
+            ${noteBox('في استبيان <span class="fr">SST (Q8, Q9, Q11)</span>: حفظ الرموز الكيميائية الـ9 (<span class="fr">Pictogrammes</span>)، وكشف تسرب الغاز بالماء والصابون فقط.')}
           </div>`;
       }
 
@@ -785,30 +785,30 @@
       // SLIDE 10: CLOSING & 8 FICHES
       else if (i === 10) {
         const fiches = [
-          { code: 'FO-38', ar: 'التنمية المستدامة', fr: 'Développement Durable' },
-          { code: 'FO-26', ar: 'المخاطر الكيميائية', fr: 'Dangers Chimiques' },
-          { code: 'FO-27', ar: 'المخاطر الكهربائية', fr: 'Dangers Électriques' },
-          { code: 'FO-28', ar: 'المخاطر الميكانيكية', fr: 'Dangers Mécaniques' },
-          { code: 'FO-31', ar: 'المناولة اليدوية', fr: 'Ergonomie de travail' },
-          { code: 'FO-30', ar: 'الوقاية الفردية', fr: 'Port des EPI' },
-          { code: 'FO-29', ar: 'أدوات الرفع', fr: 'Utilisation des palans' },
-          { code: 'FO-33', ar: 'الضجيج', fr: 'Le bruit' }
+          { ar: 'التنمية المستدامة', fr: 'Développement Durable' },
+          { ar: 'المخاطر الكيميائية', fr: 'Dangers Chimiques' },
+          { ar: 'المخاطر الكهربائية', fr: 'Dangers Électriques' },
+          { ar: 'المخاطر الميكانيكية', fr: 'Dangers Mécaniques' },
+          { ar: 'المناولة اليدوية', fr: 'Ergonomie de travail' },
+          { ar: 'الوقاية الفردية', fr: 'Port des EPI' },
+          { ar: 'أدوات الرفع', fr: 'Utilisation des palans' },
+          { ar: 'الضجيج', fr: 'Le bruit' }
         ];
         html = slideHeader('ختام التكوين', 'الامتحانان وتوقيع الفيشات الـ8', 'Évaluation & Sensibilisation', 'bg-teal-900') +
           `<div class="p-4 sm:p-6">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
               <div class="bg-slate-50 border-2 border-slate-800 rounded-xl p-4">
-                <div class="flex items-center justify-between mb-1"><span class="font-black text-sm">1. استبيان التنمية المستدامة</span><span class="fr text-xs font-black bg-slate-900 text-white px-2.5 py-0.5 rounded-md">PS-01/FO-78</span></div>
+                <div class="flex items-center justify-between mb-1"><span class="font-black text-sm">1. استبيان التنمية المستدامة</span></div>
                 <div class="text-xs text-slate-600">هدف النجاح (<span class="fr font-bold">Objectif</span>): <strong class="text-teal-700 fr">08 / 11</strong></div>
               </div>
               <div class="bg-slate-50 border-2 border-teal-700 rounded-xl p-4">
-                <div class="flex items-center justify-between mb-1"><span class="font-black text-sm">2. استبيان السلامة <span class="fr">SST</span></span><span class="fr text-xs font-black bg-teal-700 text-white px-2.5 py-0.5 rounded-md">PS-04/FO-63</span></div>
+                <div class="flex items-center justify-between mb-1"><span class="font-black text-sm">2. استبيان السلامة <span class="fr">SST</span></span></div>
                 <div class="text-xs text-slate-600">هدف النجاح (<span class="fr font-bold">Objectif</span>): <strong class="text-teal-700 fr">16 / 19</strong></div>
               </div>
             </div>
             <div class="font-extrabold text-sm text-slate-900 mb-2">توقيع فيشات التحسيس الثمانية (<span class="fr">8 Fiches de sensibilisation</span>):</div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              ${fiches.map(f => `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center"><div class="fr font-black text-xs text-teal-700">${f.code}</div><div class="font-bold text-xs text-slate-900 mt-0.5">${f.ar}</div><div class="fr text-[11px] text-slate-500">${f.fr}</div></div>`).join('')}
+              ${fiches.map(f => `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center"><div class="font-bold text-xs text-slate-900 mt-0.5">${f.ar}</div><div class="fr text-[11px] text-slate-500">${f.fr}</div></div>`).join('')}
             </div>
             <div class="mt-4 flex justify-center">
               <button type="button" onclick="goTo(0)" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer">العودة إلى البداية ↺</button>

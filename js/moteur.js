@@ -67,7 +67,7 @@ const ZONES_TOURNEE = [
       machines: ["NICOLLITI 1", "NICOLLITI 2", "NICOLLITI 3", "NICOLLITI 4", "NEXTROM"],
       criteria: [
         { id: "epi1", cat: "EPI", label: "L'opérateur dispose-t-il de ses EPI ?", max: 3, arretNA: true },
-        { id: "epi2", cat: "EPI", label: "Les EPI sont-ils convenables à l'activité ?", max: 3, arretNA: true },
+        { id: "epi2", cat: "EPI", label: "Les EPI sont-ils convenable à l'activité ?", max: 3, arretNA: true },
         { id: "m1", cat: "Machine / Matériels", label: "Les parties tournantes de la machine sont-elles protégées ?", max: 4 },
         { id: "m2", cat: "Machine / Matériels", label: "Les armoires électriques sont-elles bien fermées et bien nettoyées ?", max: 4 },
         { id: "m3", cat: "Machine / Matériels", label: "Les organes de sécurité sont-ils en bon état ?", max: 4 },
@@ -99,7 +99,7 @@ const ZONES_TOURNEE = [
         { id: "m3", cat: "Machine / Matériels", label: "Les organes de sécurité sont-ils en bon état ?", max: 4 },
         { id: "m4", cat: "Machine / Matériels", label: "Les câbles d'alimentation électrique et les prises de courant sont-ils en bon état ?", max: 3 },
         { id: "m5", cat: "Machine / Matériels", label: "L'opérateur dispose-t-il d'un outillage convenable aux activités ?", max: 3, arretNA: true },
-        { id: "m6", cat: "Machine / Matériels", label: "Existe-t-il des fuites d'huile au niveau de la machine ?", max: 3 },
+        { id: "m6", cat: "Machine / Matériels", label: "Existe-il des fuites d'huile au niveau de la machine ?", max: 3 },
         { id: "m7", cat: "Machine / Matériels", label: "Le SPARCK-TERSTER est-il relié à la mise à la terre et en bon état ?", max: 2 },
         { id: "m8", cat: "Machine / Matériels", label: "Le palan et ses accessoires sont-ils en bon état ?", max: 3 },
         { id: "m9", cat: "Machine / Matériels", label: "Absence de fuites de silane au niveau de la pompe de distribution (zone fût de SILANE)", max: 1 },
@@ -130,7 +130,7 @@ const ZONES_TOURNEE = [
         { id: "m3", cat: "Machine / Matériels", label: "Les organes de sécurité sont-ils en bon état ?", max: 4 },
         { id: "m4", cat: "Machine / Matériels", label: "Les câbles d'alimentation électrique et les prises de courant sont-ils en bon état ?", max: 3 },
         { id: "m5", cat: "Machine / Matériels", label: "L'opérateur dispose-t-il d'un outillage convenable aux activités ?", max: 3, arretNA: true },
-        { id: "m6", cat: "Machine / Matériels", label: "Existe-t-il des fuites d'huile au niveau de la machine ?", max: 3 },
+        { id: "m6", cat: "Machine / Matériels", label: "Existe-il des fuites d'huile au niveau de la machine ?", max: 3 },
         { id: "m7", cat: "Machine / Matériels", label: "Le palan et ses accessoires sont-ils en bon état ?", max: 3 },
         { id: "m8", cat: "Machine / Matériels", label: "Les SPARCK-TERSTER sont-ils reliés à la mise à la terre et en bon état ?", max: 2 },
         { id: "m9", cat: "Machine / Matériels", label: "La talqueuse présente-t-elle des fuites du talc ?", max: 2 },
@@ -171,7 +171,7 @@ const ZONES_TOURNEE = [
         { id: "epi1", cat: "EPI", label: "L'opérateur dispose-t-il de ses EPI ?", max: 3, arretNA: true },
         { id: "epi2", cat: "EPI", label: "Les EPI sont-ils convenables à l'activité ?", max: 3, arretNA: true },
         { id: "m1", cat: "Machine / Matériels", label: "Les parties tournantes de la machine sont-elles protégées ?", max: 4 },
-        { id: "m2", cat: "Machine / Matériels", label: "Les armoires électriques sont-elles bien fermées ?", max: 4 },
+        { id: "m2", cat: "Machine / Matériels", label: "Les armoires électriques sont-elles bien fermées et bien nettoyées ?", max: 4 },
         { id: "m3", cat: "Machine / Matériels", label: "Les organes de sécurité sont-ils en bon état ?", max: 4 },
         { id: "m4", cat: "Machine / Matériels", label: "Les câbles d'alimentation électrique et les prises de courant sont-ils en bon état ?", max: 3 },
         { id: "m5", cat: "Machine / Matériels", label: "L'opérateur dispose-t-il d'un outillage convenable aux activités ?", max: 3, arretNA: true },
@@ -179,14 +179,60 @@ const ZONES_TOURNEE = [
         { id: "m7", cat: "Machine / Matériels", label: "Existe-t-il des fuites d'huile au niveau de la machine ?", max: 3 },
         { id: "a1", cat: "L'aire de travail", label: "Les zones de travail et de stockage sont-elles bien aménagées ?", max: 3 },
         { id: "a2", cat: "L'aire de travail", label: "Les bacs à déchets et la poubelle sont-ils en place ?", max: 2 },
-        { id: "a3", cat: "L'aire de travail", label: "Les parois de la machine sont-elles propres et bien nettoyées ?", max: 3 },
+        { id: "a3", cat: "L'aire de travail", label: "Les parois de la machine sont-ils propres et bien nettoyés ?", max: 3 },
         { id: "a4", cat: "L'aire de travail", label: "Les voies de déplacement sont-elles aménagées ?", max: 2 },
         { id: "a5", cat: "L'aire de travail", label: "Le traçage du sol est-il bien clair ?", max: 2 },
         { id: "a6", cat: "L'aire de travail", label: "L'éclairage est-il suffisant ?", max: 2 },
         { id: "a7", cat: "L'aire de travail", label: "Absence de traces d'huile à côté de la machine ?", max: 3 },
-        { id: "inc", cat: "Incendie", label: "Les matériels de lutte contre l'incendie sont-ils adaptés, suffisants, accéssibles et en place ?", max: 4 },
+        { id: "inc", cat: "Incendie", label: "Les matériels de lutte contre l'incendie sont-ils adaptés, suffisants, vérifiés, accéssibles et en place ?", max: 4 },
         { id: "f1", cat: "Formation", label: "L'opérateur a-t-il suivi une formation du module commun (sécurité) ?", max: 1, arretNA: true },
         { id: "f2", cat: "Formation", label: "L'opérateur est-il formé sur la machine ?", max: 1, arretNA: true }
+      ]
+    }
+  ];
+/* Zones arrêtées fin 2026 : plus proposées, mais leurs anciennes check-lists restent lisibles. */
+const ZONES_ARCHIVE = [
+    {
+      id: 'CHARIOTS', name: 'Chariots Élév.', code: 'PS-01/FC-105 v01', obj: 90,
+      machines: ['Atelier réparation chariots'],
+      criteria: [
+        { id: 'epi1', cat: 'EPI', label: 'Les opérateurs ont-ils des EPI ?', max: 3, arretNA: true },
+        { id: 'epi2', cat: 'EPI', label: 'Les EPI sont-ils convenables aux activités ?', max: 3, arretNA: true },
+        { id: 'm1', cat: 'Machine / Matériels', label: 'Armoires électriques fermées et nettoyées ?', max: 2 },
+        { id: 'm2', cat: 'Machine / Matériels', label: 'Câbles alimentation et prises en bon état ?', max: 2 },
+        { id: 'm3', cat: 'Machine / Matériels', label: 'Outillage convenable aux activités ?', max: 3, arretNA: true },
+        { id: 'a1', cat: "L'aire de travail", label: 'Zones travail et stockage aménagées ?', max: 3 },
+        { id: 'a2', cat: "L'aire de travail", label: 'Bacs à déchets (huiles, chiffons) et poubelle en place ?', max: 2 },
+        { id: 'a3', cat: "L'aire de travail", label: 'Voies de déplacement aménagées ?', max: 2 },
+        { id: 'a4', cat: "L'aire de travail", label: 'Éclairage suffisant ?', max: 2 },
+        { id: 'a5', cat: "L'aire de travail", label: 'Absence produits inflammables non maîtrisés ?', max: 1 },
+        { id: 'inc', cat: 'Incendie', label: "Matériels lutte contre l'incendie en place ?", max: 4 },
+        { id: 'f1', cat: 'Formation', label: 'Formation module commun (sécurité) ?', max: 2, arretNA: true }
+      ]
+    },
+    {
+      id: 'MENUISERIE', name: 'Menuiserie N°1', code: 'PS-01/FC-94 v01', obj: 90,
+      machines: ['Zone peinture'],
+      criteria: [
+        { id: 'epi1', cat: 'EPI', label: 'EPI disponibles ?', max: 3, arretNA: true },
+        { id: 'epi2', cat: 'EPI', label: 'EPI convenables ?', max: 3, arretNA: true },
+        { id: 'm1', cat: 'Machine / Matériels', label: 'Parties tournantes protégées ?', max: 4, naOn: ['Zone peinture'] },
+        { id: 'm2', cat: 'Machine / Matériels', label: 'Armoires électriques fermées ?', max: 4, naOn: ['Zone peinture'] },
+        { id: 'm3', cat: 'Machine / Matériels', label: 'Organes de sécurité en bon état ?', max: 4, naOn: ['Zone peinture'] },
+        { id: 'm4', cat: 'Machine / Matériels', label: 'Appareils tronçonnage (meule/sauteuse/toupie) OK ?', max: 3, naOn: ['Zone peinture'] },
+        { id: 'm5', cat: 'Machine / Matériels', label: 'Câbles et prises en bon état ?', max: 3 },
+        { id: 'm6', cat: 'Machine / Matériels', label: 'Outillage convenable ?', max: 3, arretNA: true },
+        { id: 'm7', cat: 'Machine / Matériels', label: 'Palan et accessoires en bon état ?', max: 3, naOn: ['Zone peinture'] },
+        { id: 'm8', cat: 'Machine / Matériels', label: 'Appareil de peinture en bon état ?', max: 2 },
+        { id: 'a1', cat: "L'aire de travail", label: 'Zones travail et stockage aménagées ?', max: 3 },
+        { id: 'a2', cat: "L'aire de travail", label: 'Bacs à déchets et poubelle en place ?', max: 2 },
+        { id: 'a3', cat: "L'aire de travail", label: 'Appareils de pression en bon état ?', max: 3 },
+        { id: 'a4', cat: "L'aire de travail", label: 'Voies de déplacement aménagées ?', max: 2 },
+        { id: 'a5', cat: "L'aire de travail", label: 'Éclairage suffisant ?', max: 2 },
+        { id: 'a6', cat: "L'aire de travail", label: 'Absence traces peinture et solvant sur sol', max: 3 },
+        { id: 'inc', cat: 'Incendie', label: "Matériels lutte contre l'incendie ?", max: 4 },
+        { id: 'f1', cat: 'Formation', label: 'Formation module commun ?', max: 1, arretNA: true },
+        { id: 'f2', cat: 'Formation', label: 'Formé sur la machine ?', max: 1, arretNA: true }
       ]
     }
   ];
@@ -455,10 +501,10 @@ const PALANS_CRITERIA = [
 
 // Critères non applicables (N.A., grisés) par palan — index 0-based dans PALANS_CRITERIA
 const PALANS_NA = {
-    '5T — RL 1600': [4, 5, 12, 13, 14],
-    '5T — ARMURE': [12, 13, 14],
-    '5T — DRUM TWISTER': [4, 5, 12, 13, 14],
-    '0.5T — GAINEUSE 1': [6, 7, 11, 12],
+    '5T — RL 1600': [4, 5, 12, 14, 15],
+    '5T — ARMURE': [12, 14, 15],
+    '5T — DRUM TWISTER': [4, 5, 12, 14, 15],
+    '0.5T — GAINEUSE 1': [7, 8, 11, 13],
     '2T — GAINEUSE 3': [0, 1, 2, 3, 4, 5, 7, 8, 11, 13, 15, 16, 18],
     '2T — TRO 1': [0, 1, 2, 3, 4, 5, 7, 8, 11, 13, 15, 16, 18, 19, 20, 21, 22],
     '0.5T — ARMEUSE 1/2': [7, 8, 11, 13],
@@ -500,6 +546,7 @@ function critItemMax(it) {
 
 function matchCritCat(label) {
     const l = (label || '').toLowerCase();
+    if (l.includes('affichages')) return 'Autre';
     if (l.includes('organes de sécurité')) return 'Organes de sécurité';
     if (l.includes('parties tournantes') || l.includes('portes')) return 'Parties tournantes';
     if (l.includes('portes de la machine')) return 'Parties tournantes';
@@ -514,6 +561,7 @@ function matchCritCat(label) {
 
 function isGraveBonCriterion(label, cat) {
     const s = ((label || '') + ' ' + (cat || '')).toLowerCase();
+    if (s.includes('affichages')) return false;
     return s.includes('organes de sécurité')
       || s.includes('parties tournantes')
       || s.includes('câbles')
@@ -553,8 +601,7 @@ function getOrganesItemsForMachine(zoneName, machineName, typeFilter) {
   }
 
 function normMach(m) {
-    return String(m || '')
-      .split('(')[0]
+    return (/silane/i.test(m || '') ? String(m) : String(m || '').split('(')[0])
       .split('—')[0]
       .toLowerCase()
       .replace(/nicoll?itt?i/g, 'nicoletti')
@@ -648,6 +695,9 @@ var PALAN_TO_MACHINES = {
     '5T — RL 1600': ['RL 1600'],
     '5T — ARMURE': ['ARMEUSE 1', 'ARMEUSE 2', 'ARMEUSE 3', 'ARMEUSE 4', 'ARMEUSE 5', 'RUBANEUSE WTM'],
     '5T — DRUM TWISTER': ['DRUM 1', 'DRUM 2'],
+    '0.5T — GAINEUSE 1': ['GAINEUSE 1'],
+    '2T — GAINEUSE 3': ['GAINEUSE 3'],
+    '2T — TRO 1': ['TRO 1'],
     '0.5T — ARMEUSE 1/2': ['ARMEUSE 1', 'ARMEUSE 2'],
     '0.5T — ARMEUSE 3': ['ARMEUSE 3'],
     '0.5T — ARMEUSE 4': ['ARMEUSE 4'],
@@ -701,6 +751,7 @@ function findZoneForTournee(rec) {
     return ZONES_TOURNEE.find(z =>z.code === rec.code)
       || ZONES_TOURNEE.find(z =>z.name.toLowerCase() === (rec.zone || '').toLowerCase())
       || ZONES_TOURNEE.find(z =>z.machines.includes(rec.machine))
+      || ZONES_ARCHIVE.find(z =>z.code === rec.code || z.machines.includes(rec.machine))
       || null;
   }
 
@@ -800,397 +851,88 @@ function getChecklistPlanifObsForMachine(machine, d, mr) {
     return lines;
   }
 
-function buildOfficialZoneChecklistHtml(rec) {
-    const z = findZoneForTournee(rec);
-    const logo = logoSrc();
-    if (!z) return '<div style="padding:16px;">Zone non trouvée.</div>';
-    const d = rec.date || TODAY;
-    const byMachine = {};
-    z.machines.forEach(m => {
-      if (m === rec.machine) byMachine[m] = rec;
-      else { const mt = (db.tournees || []).find(t => t.date === d && t.machine === m); if (mt) byMachine[m] = mt; }
-    });
-    const eff = {};
-    z.machines.forEach(m => { if (byMachine[m]) eff[m] = getEffectiveTourneeScores(byMachine[m]); });
-
-    const cp = (z.code || 'PS-01/FC-XX v01').split(/\s+/);
-    const codeBase = cp[0] || z.code;
-    const verStr = (cp[1] || 'v01').replace(/^v/i, '');
-    const majMap = { ARMURE: '23/06/2025', ASSEMBLAGE: '13/06/2022', ISOLATION: '21/12/2021', GAINAGE: '20/12/2019', DEVIDAGE: '13/06/2022', DECHETS: '01/01/2027', SILANE: '30/05/2023' };
-    const majLabel = z.id === 'SILANE' ? 'Date de création' : 'Date de màj';
-    const majStr = majMap[z.id] || '—';
-    const titleMap = { ARMURE: 'ARMURE', ASSEMBLAGE: 'Assemblage', ISOLATION: 'ISOLATION', GAINAGE: 'Gainage', DEVIDAGE: 'Dévidage', DECHETS: 'Atelier de traitement des déchets', SILANE: 'zones silane' };
-    const zTitle = titleMap[z.id] || z.name;
-    const chef = rec.chef || Object.values(byMachine).map(x => x.chef).find(x => x && x !== '—') || '';
-    const anim = rec.animateur || Object.values(byMachine).map(x => x.animateur).find(Boolean) || S.animateur || '';
-    const poste = rec.poste || Object.values(byMachine).map(x => x.poste).find(Boolean) || '';
-    const agTech = getAgentTechniqueForMachine(rec.machine || z.machines[0]);
-    const agTechDisplay = (agTech && agTech !== 'Agent Technique') ? agTech : '';
-    const nM = z.machines.length;
-
-    const machCells = (c) => z.machines.map(m => {
-      const na = c.naOn && c.naOn.includes(m);
-      if (na) return '<td class="na"></td>';
-      const mr = byMachine[m];
-      if (!mr) return '<td></td>';
-      const val = eff[m].scores[c.id];
-      if (val === 'NA') return '<td class="na"></td>';
-      return `<td class="v">${escXml(String(val == null ? '' : val))}</td>`;
-    }).join('');
-
-    let body = '';
+/* ── Feuilles officielles : un seul modèle, rendu en HTML (aperçu, PDF) et en Word ── */
+const FEUILLES = {
+    ARMURE: { t: 'ARMURE', s: 'Filière Energie', d: '23/06/2025' }, ASSEMBLAGE: { t: 'Assemblage', s: 'Filière Énergie', d: '13/06/2022' },
+    ISOLATION: { t: 'ISOLATION', s: 'Filière Énergie', d: '21/12/2021', sansObs: 1, sansBande: 1, visa2: 'Visa Responsable sécurité' }, GAINAGE: { t: 'Gainage', s: 'Filière Energie', d: '20/12/2019' },
+    DEVIDAGE: { t: 'Dévidage', s: 'Filière Energie', d: '13/06/2022' }, DECHETS: { t: 'Atelier de traitement des déchets', s: '', d: '01/01/2027', police: 'Times New Roman', visa2: '' },
+    SILANE: { t: 'zones silane', s: '', d: '30/05/2023', dl: 'Date de création', tete: 'Zones', police: 'Times New Roman', sansOp: 1 }
+  };
+const nomColonne = m => /silane \(/i.test(m) ? m.replace(/^.*\((.*)\)$/, '$1').replace('TRIOSTER', 'TRO') : m;
+const POINTS = n => '.'.repeat(n);
+function modeleChecklist(rec) {
+    const z = findZoneForTournee(rec); if (!z) return null;
+    const f = FEUILLES[z.id] || { t: z.name, s: 'Filière Énergie', d: '' }, d = rec.date || TODAY, par = {};
+    z.machines.forEach(m => { const r = normMach(m) === normMach(rec.machine) ? rec : (db.tournees || []).find(t => t.date === d && (!rec.poste || t.poste === rec.poste) && normMach(t.machine) === normMach(m)); if (r) par[m] = r; });
+    const ms = z.id === 'SILANE' ? [...z.machines].sort((a, b) => /déchets/i.test(b) - /déchets/i.test(a)) : z.machines, rs = ms.map(m => par[m]).filter(Boolean), eff = {}; ms.forEach(m => { if (par[m]) eff[m] = getEffectiveTourneeScores(par[m]).scores; });
+    const prem = k => rec[k] && rec[k] !== '—' ? rec[k] : (rs.map(r => r[k]).find(x => x && x !== '—') || ''), ag = getAgentTechniqueForMachine(rec.machine || ms[0]), [code, ver] = String(z.code).split(/\s+/);
+    const n = ms.length, L = 10770, wC = 430, wN = 560, wM = n >= 6 ? 1010 : n === 5 ? 1090 : n === 4 ? 1330 : 1500, wE = L - wC - wN - n * wM, e1 = Math.round(wE * .45), W = [wC, e1, wE - e1, wN, ...ms.map(() => wM)], G = 'BFBFBF', NA = '8C8C8C';
+    const naDe = (c, m) => (c.naOn || []).some(x => normMach(x) === normMach(m)), rows = [];
+    rows.push({ h: 300, c: [{ t: 'Exigences', b: 1, sz: 20, al: 'center', span: 3, vm: 1, ft: 'Times New Roman' }, { t: 'Note', b: 1, sz: 19, al: 'center', vert: z.id !== 'GAINAGE', vm: 1, ft: 'Times New Roman' }, { t: f.tete || 'Machines & opérateurs', b: 1, sz: 21, al: 'center', span: n, ft: 'Times New Roman' }] });
+    const cont = [{ span: 3, vm: 2 }, { vm: 2 }];
+    rows.push({ h: 380, c: [...cont, ...ms.map(m => ({ t: nomColonne(m), b: 1, sz: n >= 6 ? 16 : 18, al: 'center', ft: 'Times New Roman' }))] });
+    if (!f.sansOp) rows.push({ h: 640, c: [...cont, ...ms.map(m => { const o = par[m] && par[m].operateur && par[m].operateur !== '—' ? par[m].operateur : ''; return { t: o || POINTS(n >= 5 ? 20 : 26) + '\n' + POINTS(n >= 5 ? 20 : 26), sz: o ? 15 : 12, b: !!o, al: 'center', ft: 'Times New Roman' }; })] });
     for (let i = 0; i < z.criteria.length;) {
-      const cat = z.criteria[i].cat;
-      let span = 1;
-      while (i + span < z.criteria.length && z.criteria[i + span].cat === cat) span++;
-      const band = /Incendie|Formation/i.test(cat);
-      if (band) {
-        const bt = /Formation/i.test(cat) ? 'Formation Qualification' : 'Incendie';
-        body += `<tr><td class="band" colspan="${3 + nM}">${bt}</td></tr>`;
-        for (let k = 0; k < span; k++) { const c = z.criteria[i + k]; body += `<tr><td class="ex" colspan="2">${escXml(c.label)}</td><td class="nt">/${c.max}</td>${machCells(c)}</tr>`; }
-      } else {
-        for (let k = 0; k < span; k++) {
-          const c = z.criteria[i + k];
-          const vcat = k === 0 ? `<td class="vcat" rowspan="${span}"><span>${escXml(cat)}</span></td>` : '';
-          body += `<tr>${vcat}<td class="ex">${escXml(c.label)}</td><td class="nt">/${c.max}</td>${machCells(c)}</tr>`;
-        }
+      const cat = z.criteria[i].cat; let s = 1; while (i + s < z.criteria.length && z.criteria[i + s].cat === cat) s++;
+      const annexe = /Incendie|Formation/i.test(cat), iso = f.sansBande && /Gaz/.test(cat);
+      if (annexe && !f.sansBande) rows.push({ h: 270, c: [{ t: /Formation/i.test(cat) ? 'Formation Qualification' : 'Incendie', b: 1, sz: 18, span: 4 + n, fill: G }] });
+      for (let k = 0; k < s; k++) {
+        const c = z.criteria[i + k];
+        rows.push({ h: 300, c: [{ t: !annexe && !k ? cat : '', b: 1, sz: cat === 'EPI' ? 16 : 18, al: 'center', vert: !annexe, fill: G, vm: s === 1 || iso ? 0 : k ? 2 : 1 }, { t: c.label, sz: 17, span: 2 }, { t: '/' + c.max, b: 1, sz: 18, al: 'center' },
+          ...ms.map(m => { if (naDe(c, m)) return { fill: NA }; const v = eff[m] && eff[m][c.id]; return v === 'NA' ? { t: 'N.A', sz: 15, al: 'center' } : { t: v == null ? '' : String(v), sz: 18, al: 'center' }; })] });
       }
-      i += span;
+      i += s;
     }
-
-    const baseMax = z.criteria.reduce((s, c) => s + c.max, 0);
-    const totalCells = z.machines.map(m => {
-      const mMax = z.criteria.reduce((s, c) => s + ((c.naOn && c.naOn.includes(m)) ? 0 : c.max), 0);
-      const mr = byMachine[m];
-      return `<td class="tot">${mr ? escXml(String(mr.score)) : ''}<span class="sl">/${mMax}</span></td>`;
-    }).join('');
-    const moyPct = (() => { const f = z.machines.map(m => byMachine[m]).filter(Boolean); return f.length ? (f.reduce((s, x) => s + Number(x.pct || 0), 0) / f.length).toFixed(0) : ''; })();
-    const pctCells = z.machines.map(m => { const mr = byMachine[m]; return `<td class="pct">${mr ? escXml(String(Math.round(mr.pct))) : ''}<span class="sl">%</span></td>`; }).join('');
-    const machHead = z.machines.map(m => { const mr = byMachine[m]; const op = mr && mr.operateur && mr.operateur !== '—' ? escXml(mr.operateur) : ''; return `<th>${escXml(m)}<span class="op">${op || '&nbsp;'}</span></th>`; }).join('');
-    const obs = z.machines.map(m => { const mr = byMachine[m]; const parts = getChecklistPlanifObsForMachine(m, d, mr); return parts.length ? `<div>${escXml(m)} : ${escXml(parts.join(' • '))}</div>` : ''; }).filter(Boolean).join('');
-
-    return `<div class="clz">
-<style>
-@media print{@page{size:A4 landscape;margin:8mm}}
-.clz{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:11px;max-width:940px;margin:0 auto}
-.clz table{border-collapse:collapse;width:100%}
-.clz td,.clz th{border:1px solid #000;padding:3px 5px;vertical-align:middle}
-.clz .hd td{vertical-align:middle}
-.clz .logo{width:150px;text-align:center}
-.clz .logo img{max-height:42px}
-.clz .ttl{text-align:center}
-.clz .ttl .t1{font-size:17px;font-weight:800}
-.clz .ttl .t2{font-size:14px;font-weight:800;font-style:italic}
-.clz .ttl .t3{font-size:12px;font-weight:700;font-style:italic}
-.clz .meta{width:160px;font-size:10px;line-height:1.5}
-.clz .fields td{border:0;padding:4px 2px;font-size:11px}
-.clz .fields .u{display:inline-block;min-width:120px;border-bottom:1px dotted #000}
-.clz thead th{text-align:center;font-weight:800;background:#fff}
-.clz th .op{display:block;font-weight:400;font-size:9px;border-top:1px dotted #777;margin-top:3px;min-height:14px}
-.clz .vcat{width:26px;text-align:center;font-weight:800;background:#ededed}
-.clz .vcat span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block}
-.clz .ex{text-align:left}
-.clz .nt{width:34px;text-align:center;font-weight:700}
-.clz .band{font-weight:800;background:#c9c9c9}
-.clz td.v,.clz td.na,.clz .tot,.clz .pct{text-align:center}
-.clz td.na{background:#b9b9b9}
-.clz td.v{font-weight:700}
-.clz .trow td{font-weight:800;background:#ededed}
-.clz .tot .sl,.clz .pct .sl{color:#000;font-weight:700;margin-left:2px}
-.clz .obs{min-height:46px;vertical-align:top}
-.clz .visa td{height:46px;vertical-align:top;font-weight:700}
-</style>
-<table style="margin-bottom:5px"><tr class="hd">
-<td class="logo">${logo ? `<img src="${logo}" alt="IMACAB">` : '<b>imacab</b>'}</td>
-<td class="ttl"><div class="t1">Check-list de la tournée SST</div><div class="t2">« ${escXml(zTitle)} »</div><div class="t3">Filière Énergie</div></td>
-<td class="meta">${escXml(codeBase)}<br>Version : ${escXml(verStr)}<br>${majLabel} : ${majStr}<br>Page : 1/1</td>
-</tr></table>
-<table class="fields" style="margin-bottom:5px"><tr>
-<td>Date : <span class="u">${escXml(fmtFrDate(d))}</span></td>
-<td>Chef d'équipe : <span class="u">${escXml(chef)}</span></td>
-<td>Animateur SST : <span class="u">${escXml(anim)}</span></td></tr>
-<tr><td>Poste : <span class="u">${escXml(poste)}</span></td>
-<td>Objectif : ${z.obj || 90}%</td>
-<td>Agent technique : <span class="u">${escXml(agTechDisplay)}</span></td></tr></table>
-<table>
-<thead>
-<tr><th colspan="3" style="border:0"></th><th colspan="${nM}">Machines &amp; opérateurs</th></tr>
-<tr><th style="width:26px">&nbsp;</th><th>Exigences</th><th class="nt">Note</th>${machHead}</tr>
-</thead>
-<tbody>
-${body}
-<tr class="trow"><td colspan="2" style="text-align:center">TOTAL</td><td class="nt">${baseMax}</td>${totalCells}</tr>
-<tr class="trow"><td colspan="2" style="text-align:center">Objectif = ${z.obj || 90}% &nbsp;&nbsp; Moy = ${moyPct}${moyPct !== '' ? '%' : ''}</td><td class="nt">%</td>${pctCells}</tr>
-</tbody>
-</table>
-<table style="margin-top:5px"><tr><td class="obs"><b>Observations :</b><div style="margin-top:4px">${obs || ''}</div></td></tr>
-<tr class="visa"><td style="width:50%;border-right:1px solid #000">Visa animateur SST</td><td style="width:50%">Visa responsable SST</td></tr></table>
-</div>`;
+    const somme = z.criteria.reduce((a, c) => a + c.max, 0), mx = m => z.criteria.reduce((a, c) => a + (naDe(c, m) ? 0 : c.max), 0), moy = rs.length ? (rs.reduce((a, r) => a + Number(r.pct || 0), 0) / rs.length).toFixed(2) : '';
+    rows.push({ h: 380, c: [{ t: 'TOTAL', b: 1, sz: 19, al: 'center', span: 3 }, { t: String(somme), b: 1, sz: 18, al: 'center' }, ...ms.map(m => ({ t: (par[m] ? par[m].score : POINTS(7)) + '/' + (par[m] && par[m].max || mx(m)), b: 1, sz: 18, al: 'center' }))] });
+    rows.push({ h: 400, c: [{ t: `Objectif = ${z.obj || 90}%`, b: 1, sz: 19, al: 'center', span: 2 }, { t: `Moy = ${moy || POINTS(14)} %`, b: 1, sz: 19, al: 'center', span: 2 }, ...ms.map(m => ({ t: (par[m] ? par[m].pct : POINTS(7)) + ' %', b: !!par[m], sz: 17, al: 'center' }))] });
+    if (!f.sansObs) { const o = ms.map(m => { const p = getChecklistPlanifObsForMachine(m, d, par[m]); return p.length ? `${nomColonne(m)} : ${p.join(' • ')}` : ''; }).filter(Boolean); rows.push({ h: 1000, c: [{ t: 'Observations :', b: 1, u: 1, sz: 21, span: 4 + n, va: 'top', ft: 'Times New Roman', suite: o.length ? o : rs.length ? ['RAS'] : [POINTS(150), POINTS(150)] }] }); }
+    if (f.visa2 === '') rows.push({ h: 900, c: [{ t: 'Visa animateur SST', b: 1, u: 1, sz: 21, span: 4 + n, va: 'top', ft: 'Times New Roman' }] });
+    else { let g = 1, a = W[0]; while (g < W.length - 1 && a + W[g] / 2 < L / 2) a += W[g++]; rows.push({ h: 900, c: [{ t: 'Visa animateur SST', b: 1, u: 1, sz: 21, span: g, va: 'top', ft: 'Times New Roman' }, { t: f.visa2 || 'Visa responsable SST', b: 1, u: 1, sz: 21, span: 4 + n - g, va: 'top', ft: 'Times New Roman' }] }); }
+    const l = (a, v, k) => `${a} : ${v || POINTS(k)}`, dt = l('Date', fmtFrDate(d), 30), po = l('Poste', prem('poste'), 28), ch = l('Chef d’équipe', prem('chef'), 40), an = l('Animateur SST', prem('animateur') || S.animateur, 44), at = l('Agent technique', ag === 'Agent Technique' ? '' : ag, 42);
+    return { police: f.police || 'Arial', pages: [{ L, titre: ['Check-list de la tournée SST', `« ${f.t} »`, f.s], meta: [code, 'Version : ' + String(ver || '').replace(/^v/i, ''), `${f.dl || 'Date de màj'} : ${f.d}`, 'Page : 1/1'], champs: z.id === 'SILANE' ? [[dt, '', an], [po, '', '']] : z.id === 'DECHETS' ? [[dt, '', an], [ch, '', '']] : [[dt, '', an], [po, ch, at]], W, rows }] };
   }
-
-function buildPalansChecklistHtml(mois) {
-    const logo = logoSrc();
-    const m = mois || String(TODAY || '').slice(0, 7);
-    const crits = PALANS_CRITERIA, equips = PALANS_EQUIP;
-    const byE = {}; equips.forEach(e => { byE[e] = (db.palans || []).find(x => x.equip === e && String(x.date || '').startsWith(m)); });
-    const mLabel = (() => { try { return new Date(m + '-01T12:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); } catch (e) { return m; } })();
-    const anim = (equips.map(e => byE[e]).find(Boolean) || {}).animateur || S.animateur || '';
-    const pages = [equips.slice(0, 6), equips.slice(6)].filter(g => g.length);
-    const cell = (e, i) => { if ((PALANS_NA[e] || []).includes(i)) return '<td class="na"></td>'; const r = byE[e]; if (!r) return '<td></td>'; const v = r.scores ? r.scores[i] : undefined; if (v === 'NA') return '<td class="na"></td>'; if (v == null) return '<td></td>'; return `<td class="v">${escXml(String(v))}</td>`; };
-    const page = (grp, no) => {
-      const head = grp.map(e => { const p = String(e).split('—'); const cap = p[0].trim(); const nm = p.slice(1).join('—').trim() || e; return `<th><span class="cap">${escXml(cap)}</span>${escXml(nm)}</th>`; }).join('');
-      const rows = crits.map((c, i) => `<tr><td class="nn">${i + 1}</td><td class="ex">${escXml(c)}</td>${grp.map(e => cell(e, i)).join('')}</tr>`).join('');
-      const totals = grp.map(e => { const mMax = crits.length - (PALANS_NA[e] || []).length; const r = byE[e]; return `<td class="tot">${r ? escXml(String(r.ok)) : ''}<span class="sl">/${r ? (r.total || mMax) : mMax}</span></td>`; }).join('');
-      const pcts = grp.map(e => { const r = byE[e]; return `<td class="pct">${r ? escXml(String(Math.round(r.pct))) : ''}<span class="sl">%</span></td>`; }).join('');
-      return `<div class="pg${no < pages.length ? ' pgbrk' : ''}">
-<table style="margin-bottom:5px"><tr>
-<td class="logo">${logo ? `<img src="${logo}" alt="IMACAB">` : '<b>imacab</b>'}<div style="font-size:8px">Usine câbles</div></td>
-<td class="ttl"><div class="t1">Check-list de vérification des palans</div><div class="t3">« Filière Energie »</div></td>
-<td class="meta">PS-01/FC-10<br>Version : 06<br>Date de màj : 01/01/2027<br>Page : ${no}/${pages.length}</td>
-</tr></table>
-<table class="fields" style="margin-bottom:5px"><tr>
-<td>Mois : <span class="u">${escXml(mLabel)}</span></td>
-<td>Animateur SST : <span class="u">${escXml(anim)}</span></td>
-<td>Fréquence : Mensuelle</td></tr>
-<tr><td colspan="3">Note : 1 = conforme et 0 = non-conforme</td></tr></table>
-<table>
-<thead>
-<tr><th colspan="2" style="border:0"></th><th colspan="${grp.length}">Capacité et Zone</th></tr>
-<tr><th class="nn">N°</th><th class="ex">Exigences</th>${head}</tr>
-</thead>
-<tbody>
-${rows}
-<tr class="trow"><td colspan="2">TOTAL = ${crits.length}</td>${totals}</tr>
-<tr class="trow"><td colspan="2">Objectif = 100%</td>${pcts}</tr>
-</tbody>
-</table>
-<table style="margin-top:5px"><tr class="visa"><td>Visa animateur SST</td></tr></table>
-</div>`;
-    };
-    return `<div class="clz clzp">
-<style>
-@media print{@page{size:A4 landscape;margin:7mm}.pgbrk{page-break-after:always}}
-.clzp{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:10px;max-width:900px;margin:0 auto}
-.clzp .pg+.pg{margin-top:18px}
-.clzp table{border-collapse:collapse;width:100%}
-.clzp td,.clzp th{border:1px solid #000;padding:2px 4px;vertical-align:middle}
-.clzp .logo{width:140px;text-align:center}.clzp .logo img{max-height:40px}
-.clzp .ttl{text-align:center}.clzp .ttl .t1{font-size:16px;font-weight:800}.clzp .ttl .t3{font-size:12px;font-weight:700;font-style:italic}
-.clzp .meta{width:150px;font-size:10px;line-height:1.5}
-.clzp .fields td{border:0;padding:3px 2px;font-size:10px}.clzp .fields .u{display:inline-block;min-width:110px;border-bottom:1px dotted #000}
-.clzp thead th{text-align:center;font-weight:800}
-.clzp th .cap{display:block;font-size:8px;font-weight:400}
-.clzp .nn{width:20px;text-align:center;font-weight:700}
-.clzp .ex{text-align:left;width:auto}
-.clzp td.v,.clzp .tot,.clzp .pct{text-align:center;font-weight:700}
-.clzp td.na{background:#b9b9b9}
-.clzp .trow td{font-weight:800;background:#ededed;text-align:center}
-.clzp .sl{font-weight:700;margin-left:1px}
-.clzp .visa td{height:44px;vertical-align:top;font-weight:700}
-</style>
-${pages.map((g, k) => page(g, k + 1)).join('')}
-</div>`;
+function modelePalans(mois) {
+    const m = mois || String(TODAY || '').slice(0, 7), de = {}, G = '8C8C8C', L = 15700, T = 'Times New Roman';
+    PALANS_EQUIP.forEach(e => { de[e] = (db.palans || []).find(x => x.equip === e && String(x.date || '').startsWith(m)); });
+    const grp = [PALANS_EQUIP.slice(0, 6), PALANS_EQUIP.slice(6)].filter(g => g.length);
+    return { paysage: 1, police: T, pages: grp.map((g, k) => {
+      const wM = g.length > 5 ? 1300 : 1500, wE = L - wM * g.length, e1 = Math.round(wE * .42), W = [e1, wE - e1, ...g.map(() => wM)], rs = g.map(e => de[e]).filter(Boolean), dates = [...new Set(rs.map(r => r.date))].sort();
+      const rows = [{ h: 280, c: [{ t: 'Exigences', b: 1, sz: 21, al: 'center', span: 2, vm: 1 }, { t: 'Capacité et Zone', b: 1, sz: 20, al: 'center', span: g.length }] },
+        { h: 260, c: [{ span: 2, vm: 2 }, ...g.map(e => ({ t: e.split('—')[0].trim(), b: 1, sz: 19, al: 'center' }))] }, { h: 420, c: [{ span: 2, vm: 2 }, ...g.map(e => ({ t: e.split('—').slice(1).join('—').trim(), b: 1, sz: 17, al: 'center' }))] },
+        ...PALANS_CRITERIA.map((c, i) => ({ h: 272, c: [{ t: critItemLabel(c), sz: 19, span: 2 }, ...g.map(e => { const v = de[e] && de[e].scores ? de[e].scores[i] : null; return (PALANS_NA[e] || []).includes(i) ? { fill: G } : { t: v == null ? '' : v === 'NA' ? 'N.A' : String(v), sz: 19, al: 'center' }; })] })),
+        { h: 300, c: [{ t: 'TOTAL=' + PALANS_CRITERIA.length, b: 1, sz: 20, al: 'center', span: 2 }, ...g.map(e => ({ t: (de[e] ? de[e].ok : '') + '/' + String(de[e] ? de[e].total : PALANS_CRITERIA.length - (PALANS_NA[e] || []).length).padStart(2, '0'), b: 1, sz: 19, al: 'center' }))] },
+        { h: 360, c: [{ t: 'Objectif = 100%', b: 1, sz: 20, al: 'center' }, { t: `Moy = ${rs.length ? (rs.reduce((a, r) => a + Number(r.pct || 0), 0) / rs.length).toFixed(2) : POINTS(24)} %`, b: 1, sz: 19, al: 'center' }, ...g.map(e => ({ t: (de[e] ? de[e].pct : POINTS(8)) + ' %', sz: 19, al: 'center' }))] },
+        { h: 800, c: [{ t: 'Visa animateur SST', b: 1, sz: 20, al: 'center', span: 2 + g.length, va: 'top' }] }];
+      return { L, titre: ['Check-list de vérification des palans', '« Filière Energie »'], droit: 1, meta: ['PS-01/FC-10', 'Version : 06', 'Date de màj : 01/01/2027', `Page : ${k + 1}/${grp.length}`], champs: [['Date : ' + (dates.length ? dates.map(fmtFrDate).join(', ') : POINTS(40)), 'Animateur SST : ' + (S.animateur || POINTS(40)), 'Fréquence : Mensuelle'], ['Note : 1= conforme et 0= non-conforme', '', '']], W, rows };
+    }) };
   }
-
-function buildTourneeZoneDocxBlob(rec) {
-    if (typeof FO02_DOCX_BUNDLE === 'undefined') throw new Error('Modèle Word introuvable');
-    const z = findZoneForTournee(rec);
-    if (!z) throw new Error('Zone introuvable');
-
-    const d = rec.date || TODAY;
-    const byMachine = {};
-    z.machines.forEach(m => {
-      if (m === rec.machine) byMachine[m] = rec;
-      else {
-        const match = (db.tournees || []).find(t =>t.date === d && t.machine === m);
-        if (match) byMachine[m] = match;
-      }
-    });
-    const effByMachine = {};
-    z.machines.forEach(m => {
-      if (byMachine[m]) effByMachine[m] = getEffectiveTourneeScores(byMachine[m]);
-    });
-
-    const codeParts = (z.code || 'PS-01/FC-XX v01').split(/\s+/);
-    const codeBase = codeParts[0] || z.code;
-    const verStr = (codeParts[1] || 'v01').replace(/^v/i, '');
-    const majMap = { ARMURE: '23/06/2025', ASSEMBLAGE: '13/06/2022', ISOLATION: '21/12/2021', GAINAGE: '20/12/2019', DEVIDAGE: '13/06/2022' };
-    const majStr = majMap[z.id] || '—';
-    const chef = rec.chef || Object.values(byMachine).map(x =>x.chef).find(x =>x && x !== '—') || '—';
-    const anim = rec.animateur || Object.values(byMachine).map(x =>x.animateur).find(Boolean) || S.animateur;
-    const poste = rec.poste || Object.values(byMachine).map(x =>x.poste).find(Boolean) || '—';
-    const agTech = getAgentTechniqueForMachine(rec.machine || z.machines[0]);
-    const agTechDisplay = (agTech && agTech !== 'Agent Technique') ? agTech : '—';
-
-    const logoDrawingXml = (typeof makeInlinePngXml === 'function' && typeof OFFICIAL_MEDIA_B64 !== 'undefined' && OFFICIAL_MEDIA_B64.logo)
-      ? makeInlinePngXml('rIdOfflogo', 401, 'imacab_logo', 1350000, 400000)
-      : '<w:t>imacab</w:t>';
-
-    const totalW = 10900;
-    const wCat = 1150;
-    const wExig = 4050;
-    const wNote = 560;
-    const mCount = z.machines.length || 1;
-    const wMach = Math.floor((totalW - wCat - wExig - wNote) / mCount);
-    const tblBorders = '<w:tblBorders><w:top w:val="single" w:sz="6" w:color="1E293B"/><w:bottom w:val="single" w:sz="6" w:color="1E293B"/><w:left w:val="single" w:sz="6" w:color="1E293B"/><w:right w:val="single" w:sz="6" w:color="1E293B"/><w:insideH w:val="single" w:sz="4" w:color="475569"/><w:insideV w:val="single" w:sz="4" w:color="475569"/></w:tblBorders>';
-    const cellMar = '<w:tblCellMar><w:top w:w="30" w:type="dxa"/><w:bottom w:w="30" w:type="dxa"/><w:left w:w="55" w:type="dxa"/><w:right w:w="55" w:type="dxa"/></w:tblCellMar>';
-
-    const wCell = (txt, w, opts = {}) => {
-      const sz = opts.sz || 15;
-      const bold = opts.bold ? '<w:b/>' : '';
-      const color = opts.color ? `<w:color w:val="${opts.color}"/>` : '';
-      const align = opts.align ? `<w:jc w:val="${opts.align}"/>` : '';
-      const shd = opts.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${opts.fill}"/>` : '';
-      const span = opts.span ? `<w:gridSpan w:val="${opts.span}"/>` : '';
-      const vMerge = opts.vMerge === 'restart' ? '<w:vMerge w:val="restart"/>' : (opts.vMerge === 'cont' ? '<w:vMerge/>' : '');
-      const vAlign = `<w:vAlign w:val="${opts.vAlign || 'center'}"/>`;
-      const lines = String(txt ?? '').split('\n').map(l =>
-        `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="210" w:lineRule="auto"/>${align}</w:pPr><w:r><w:rPr>${bold}${color}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${escXml(l)}</w:t></w:r></w:p>`
-      ).join('');
-      return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${span}${vMerge}${shd}${vAlign}</w:tcPr>${lines}</w:tc>`;
-    };
-
-    const criteriaRowsXml = z.criteria.map((c, idx) => {
-      const isNewCat = idx === 0 || z.criteria[idx - 1].cat !== c.cat;
-      const catCell = wCell(isNewCat ? c.cat : '', wCat, {
-        bold: true, sz: 14, align: 'center', fill: 'F8FAFC', color: '1E1B4B',
-        vMerge: isNewCat ? 'restart' : 'cont'
-      });
-      const exigCell = wCell(c.label, wExig, { sz: 15 });
-      const noteCell = wCell('/' + c.max, wNote, { bold: true, sz: 15, align: 'center', fill: 'F8FAFC' });
-      const machCells = z.machines.map(m => {
-        const mr = byMachine[m];
-        if (!mr) {
-          const isStaticNA = c.naOn && c.naOn.includes(m);
-          return wCell(isStaticNA ? 'N.A.' : '', wMach, { sz: 14, align: 'center', fill: isStaticNA ? 'E2E8F0' : '', color: isStaticNA ? '64748B' : '' });
-        }
-        const val = effByMachine[m].scores[c.id];
-        if (val === 'NA') return wCell('N.A.', wMach, { sz: 14, align: 'center', fill: 'E2E8F0', color: '64748B' });
-        const num = Number(val ?? c.max);
-        if (num < c.max) {
-          return wCell('(' + num + ')', wMach, { bold: true, sz: 16, align: 'center', fill: 'FEE2E2', color: 'DC2626' });
-        }
-        return wCell(String(num), wMach, { bold: true, sz: 15, align: 'center' });
-      }).join('');
-      return `<w:tr>${catCell}${exigCell}${noteCell}${machCells}</w:tr>`;
-    }).join('');
-
-    const baseMaxSum = z.criteria.reduce((s, c) =>s + c.max, 0);
-    const totalCellsXml = z.machines.map(m => {
-      const mr = byMachine[m];
-      if (!mr) {
-        const mMax = z.criteria.reduce((s, c) =>s + ((c.naOn && c.naOn.includes(m)) ? 0 : c.max), 0);
-        return wCell('___/' + mMax, wMach, { bold: true, sz: 14, align: 'center', fill: 'EEF2FF', color: '64748B' });
-      }
-      return wCell(`${mr.score}/${mr.max}`, wMach, { bold: true, sz: 15, align: 'center', fill: 'EEF2FF', color: '1E1B4B' });
-    }).join('');
-
-    const filledRecs = z.machines.map(m =>byMachine[m]).filter(Boolean);
-    const moyPct = filledRecs.length ? (filledRecs.reduce((s, x) =>s + Number(x.pct || 0), 0) / filledRecs.length).toFixed(2) : '—';
-    const pctCellsXml = z.machines.map(m => {
-      const mr = byMachine[m];
-      if (!mr) return wCell('___ %', wMach, { sz: 14, align: 'center', fill: 'F8FAFC', color: '64748B' });
-      const ok = Number(mr.pct) >= (z.obj || 90);
-      return wCell(mr.pct + '%', wMach, { bold: true, sz: 15, align: 'center', fill: ok ? 'ECFDF5' : 'FEF2F2', color: ok ? '059669' : 'DC2626' });
-    }).join('');
-
-    const obsLines = z.machines.map(m => {
-      const mr = byMachine[m];
-      const parts = getChecklistPlanifObsForMachine(m, d, mr);
-      return parts.length ? `${m} : ${parts.join(' • ')}` : '';
-    }).filter(Boolean).join('\n') || 'RAS';
-
-    const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
-<w:body>
-  <w:tbl>
-    <w:tblPr><w:tblW w:w="${totalW}" w:type="dxa"/>${tblBorders}${cellMar}</w:tblPr>
-    <w:tblGrid><w:gridCol w:w="2200"/><w:gridCol w:w="6300"/><w:gridCol w:w="2400"/></w:tblGrid>
-    <w:tr>
-      <w:tc><w:tcPr><w:tcW w:w="2200" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0"/></w:pPr><w:r>${logoDrawingXml}</w:r></w:p></w:tc>
-      ${wCell(`Check-list de la tournée SST\n« ${z.name} »\nFilière Énergie`, 6300, { bold: true, sz: 20, align: 'center', fill: 'F1F5F9', color: '0F172A' })}
-      ${wCell(`${codeBase}\nVersion : ${verStr}\nDate de màj : ${majStr}\nPage : 1/1`, 2400, { sz: 15, align: 'left' })}
-    </w:tr>
-  </w:tbl>
-
-  <w:tbl>
-    <w:tblPr><w:tblW w:w="${totalW}" w:type="dxa"/>${tblBorders}${cellMar}</w:tblPr>
-    <w:tblGrid><w:gridCol w:w="3200"/><w:gridCol w:w="3700"/><w:gridCol w:w="4000"/></w:tblGrid>
-    <w:tr>
-      ${wCell('Date : ' + fmtFrDate(d), 3200, { bold: true, sz: 15 })}
-      ${wCell("Chef d'équipe : " + chef, 3700, { bold: true, sz: 15 })}
-      ${wCell('Animateur SST : ' + anim, 4000, { bold: true, sz: 15 })}
-    </w:tr>
-    <w:tr>
-      ${wCell('Poste : ' + poste, 3200, { sz: 15 })}
-      ${wCell('Objectif : ' + (z.obj || 90) + '%', 3700, { sz: 15 })}
-      ${wCell('Agent technique : ' + agTechDisplay, 4000, { sz: 15 })}
-    </w:tr>
-  </w:tbl>
-
-  <w:tbl>
-    <w:tblPr><w:tblW w:w="${totalW}" w:type="dxa"/>${tblBorders}${cellMar}</w:tblPr>
-    <w:tblGrid><w:gridCol w:w="${wCat}"/><w:gridCol w:w="${wExig}"/><w:gridCol w:w="${wNote}"/>${z.machines.map(() => `<w:gridCol w:w="${wMach}"/>`).join('')}</w:tblGrid>
-    <w:tr>
-      ${wCell('Catégorie', wCat, { bold: true, sz: 15, align: 'center', fill: 'F1F5F9', vMerge: 'restart' })}
-      ${wCell('Exigences', wExig, { bold: true, sz: 15, align: 'center', fill: 'F1F5F9', vMerge: 'restart' })}
-      ${wCell('Note', wNote, { bold: true, sz: 15, align: 'center', fill: 'F1F5F9', vMerge: 'restart' })}
-      ${wCell('machines & opérateurs', wMach * mCount, { bold: true, sz: 15, align: 'center', fill: 'F1F5F9', span: mCount })}
-    </w:tr>
-    <w:tr>
-      ${wCell('', wCat, { fill: 'F1F5F9', vMerge: 'cont' })}
-      ${wCell('', wExig, { fill: 'F1F5F9', vMerge: 'cont' })}
-      ${wCell('', wNote, { fill: 'F1F5F9', vMerge: 'cont' })}
-      ${z.machines.map(m =>wCell(m, wMach, { bold: true, sz: 14, align: 'center', fill: m === rec.machine ? 'E0E7FF' : 'F8FAFC', color: '1E1B4B' })).join('')}
-    </w:tr>
-    <w:tr>
-      ${wCell('Opérateur :', wCat + wExig + wNote, { bold: true, sz: 14, align: 'right', fill: 'F8FAFC', span: 3 })}
-      ${z.machines.map(m =>wCell(byMachine[m] ? (byMachine[m].operateur || '—') : '', wMach, { bold: true, sz: 14, align: 'center', color: '1E3A8A', fill: 'F8FAFC' })).join('')}
-    </w:tr>
-    ${criteriaRowsXml}
-    <w:tr>
-      ${wCell('TOTAL', wCat + wExig, { bold: true, sz: 16, align: 'center', fill: 'EEF2FF', span: 2 })}
-      ${wCell(String(baseMaxSum), wNote, { bold: true, sz: 15, align: 'center', fill: 'EEF2FF' })}
-      ${totalCellsXml}
-    </w:tr>
-    <w:tr>
-      ${wCell('Objectif = ' + (z.obj || 90) + '%', wCat, { bold: true, sz: 14, align: 'center', fill: 'F8FAFC' })}
-      ${wCell('Moy = ' + moyPct + '%', wExig, { bold: true, sz: 15, align: 'center', fill: 'F8FAFC', color: '1E1B4B' })}
-      ${wCell('%', wNote, { bold: true, sz: 14, align: 'center', fill: 'F8FAFC' })}
-      ${pctCellsXml}
-    </w:tr>
-  </w:tbl>
-
-  <w:tbl>
-    <w:tblPr><w:tblW w:w="${totalW}" w:type="dxa"/>${tblBorders}${cellMar}</w:tblPr>
-    <w:tblGrid><w:gridCol w:w="${Math.floor(totalW / 2)}"/><w:gridCol w:w="${totalW - Math.floor(totalW / 2)}"/></w:tblGrid>
-    <w:tr>${wCell('Observations :\n' + obsLines, totalW, { sz: 15, span: 2 })}</w:tr>
-    <w:tr>
-      ${wCell('Visa animateur SST : ' + anim, Math.floor(totalW / 2), { bold: true, sz: 15 })}
-      ${wCell('Visa responsable SST :', totalW - Math.floor(totalW / 2), { bold: true, sz: 15 })}
-    </w:tr>
-  </w:tbl>
-
-  <w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="420" w:right="450" w:bottom="420" w:left="450" w:header="200" w:footer="200" w:gutter="0"/></w:sectPr>
-</w:body></w:document>`;
-
-    const files = [{ name: 'word/document.xml', content: docXml }];
-    Object.keys(FO02_DOCX_BUNDLE.files).forEach(fname => {
-      if (fname === 'word/_rels/document.xml.rels' && typeof OFFICIAL_MEDIA_B64 !== 'undefined' && OFFICIAL_MEDIA_B64.logo) {
-        let relsXml = new TextDecoder().decode(b64ToUint8(FO02_DOCX_BUNDLE.files[fname]));
-        if (!relsXml.includes('rIdOfflogo')) {
-          relsXml = relsXml.replace('</Relationships>', '<Relationship Id="rIdOfflogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/off_logo.png"/></Relationships>');
-        }
-        files.push({ name: fname, content: relsXml });
-      } else {
-        files.push({ name: fname, bytes: b64ToUint8(FO02_DOCX_BUNDLE.files[fname]) });
-      }
-    });
-    if (typeof OFFICIAL_MEDIA_B64 !== 'undefined' && OFFICIAL_MEDIA_B64.logo) {
-      files.push({ name: 'word/media/off_logo.png', bytes: b64ToUint8(OFFICIAL_MEDIA_B64.logo) });
-    }
-    return buildZip(files, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+function feuilleHtml(o) {
+    if (!o) return '<p>Feuille introuvable.</p>';
+    const px = x => (x / 15).toFixed(1), logo = logoSrc(), br = t => escXml(t).replace(/\n/g, '<br>');
+    const cel = (c, w, rs) => `<td${c.span > 1 ? ` colspan="${c.span}"` : ''}${rs > 1 ? ` rowspan="${rs}"` : ''} style="text-align:${c.al || 'left'};vertical-align:${c.va || 'middle'};font-size:${(c.sz || 18) / 2}pt;${c.b ? 'font-weight:700;' : ''}${c.fill ? `background:#${c.fill};` : ''}${c.ft ? `font-family:'${c.ft}',serif;` : ''}"><div${c.vert ? ' class="v"' : ''}${c.u ? ' style="text-decoration:underline"' : ''}>${br(c.t || '')}</div>${(c.suite || []).map(x => `<div class="s">${escXml(x)}</div>`).join('')}</td>`;
+    const table = (W, rows) => `<table style="width:${px(W.reduce((a, b) => a + b, 0))}px"><colgroup>${W.map(w => `<col style="width:${px(w)}px">`).join('')}</colgroup>${rows.map((r, i) => { let g = 0; return `<tr style="height:${px(r.h || 300)}px">${r.c.map(c => { const at = g, s = c.span || 1; g += s; if (c.vm === 2) return ''; let n = 1; if (c.vm === 1) for (let k = i + 1; k < rows.length; k++) { let q = 0; const x = rows[k].c.find(y => { const ok = q === at; q += y.span || 1; return ok; }); if (!x || x.vm !== 2) break; n++; } return cel(c, 0, n); }).join('')}</tr>`; }).join('')}</table>`;
+    return `<div class="fo"><style media="print">@page{size:A4 ${o.paysage ? 'landscape' : 'portrait'};margin:0}</style><style>.fo{color:#000;background:#fff;font-family:${o.police},sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.fo .p{width:${o.paysage ? 1047 : 718}px;margin:0 auto;padding:${o.paysage ? '26px 0 0' : '28px 0 0'};break-after:page}.fo .p:last-child{break-after:auto}.fo table{border-collapse:collapse;table-layout:fixed;margin:0;float:none}.fo td{border:1px solid #000;padding:1px 4px;line-height:1.15;overflow:hidden;color:#000}.fo .v{writing-mode:vertical-rl;transform:rotate(180deg);margin:0 auto;white-space:nowrap}.fo .h td{border-width:2px}.fo .c td{border:0;font:700 10pt 'Times New Roman',serif;padding:2px 0;white-space:nowrap;text-align:left!important}.fo .s{font:400 8pt Arial,sans-serif;margin-top:5px;text-decoration:none}.fo .h img{max-width:140px;max-height:58px}</style>${o.pages.map(p => { const H = p.L / 15; return `<div class="p"><table class="h" style="width:${H}px"><tr><td style="width:21%;text-align:center">${logo ? `<img src="${logo}" alt="imacab">` : '<b>imacab</b>'}</td><td style="text-align:center">${p.titre.filter(Boolean).map((t, i) => `<div style="font-weight:700;font-size:${i ? 13 : 17}pt;${i && !p.droit ? 'font-style:italic;' : ''}font-family:${p.droit ? "'Times New Roman',serif" : 'Arial,sans-serif'}">${escXml(t)}</div>`).join('')}</td><td style="width:25%;font:10.5pt 'Times New Roman',serif">${p.meta.map(escXml).join('<br>')}</td></tr></table><table class="c" style="width:${H}px;margin:10px 0 8px">${p.champs.map(r => `<tr>${r.map((x, i) => `<td style="width:${[30, 34, 36][i]}%">${escXml(x)}</td>`).join('')}</tr>`).join('')}</table>${table(p.W, p.rows)}</div>`; }).join('')}</div>`;
   }
+function feuilleDocx(o) {
+    if (!o) throw new Error('Feuille introuvable');
+    const logo = typeof OFFICIAL_MEDIA_B64 !== 'undefined' && OFFICIAL_MEDIA_B64.logo;
+    const run = (t, c) => `<w:r><w:rPr><w:rFonts w:ascii="${c.ft || o.police}" w:hAnsi="${c.ft || o.police}" w:cs="${c.ft || o.police}"/>${c.b ? '<w:b/>' : ''}${c.i ? '<w:i/>' : ''}<w:color w:val="000000"/><w:sz w:val="${c.sz || 18}"/><w:szCs w:val="${c.sz || 18}"/>${c.u ? '<w:u w:val="single"/>' : ''}</w:rPr><w:t xml:space="preserve">${escXml(t)}</w:t></w:r>`;
+    const para = (t, c) => `<w:p><w:pPr><w:spacing w:before="${c.av || 0}" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="${c.al || 'left'}"/></w:pPr>${t ? run(t, c) : `<w:r><w:rPr><w:sz w:val="${c.sz || 12}"/></w:rPr></w:r>`}</w:p>`;
+    const cel = (c, w) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${c.span > 1 ? `<w:gridSpan w:val="${c.span}"/>` : ''}${c.vm ? `<w:vMerge${c.vm === 1 ? ' w:val="restart"' : ''}/>` : ''}${c.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${c.fill}"/>` : ''}${c.vert ? '<w:textDirection w:val="btLr"/>' : ''}<w:vAlign w:val="${c.va || 'center'}"/></w:tcPr>${c.xml || (Array.isArray(c.t) ? c.t.map(x => para(x.t, x)).join('') : String(c.t || '').split('\n').map(t => para(t, c)).join(''))}${(c.suite || []).map(x => para(x, { sz: 16, av: 80, ft: 'Arial' })).join('')}</w:tc>`;
+    const table = (W, rows, ep) => `<w:tbl><w:tblPr><w:tblW w:w="${W.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(b => `<w:${b} w:val="${ep ? 'single' : 'nil'}" w:sz="${ep || 0}" w:space="0" w:color="000000"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${W.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map(r => { let g = 0; return `<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${r.h || 300}" w:hRule="atLeast"/></w:trPr>${r.c.map(c => { const s = c.span || 1, w = W.slice(g, g + s).reduce((a, b) => a + b, 0); g += s; return cel(c, w); }).join('')}</w:tr>`; }).join('')}</w:tbl>`;
+    const fin = (x = '') => `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="120" w:lineRule="exact"/></w:pPr>${x}</w:p>`;
+    const corps = o.pages.map((p, k) => { const a = Math.round(p.L * .21), b = Math.round(p.L * .25), T = 'Times New Roman';
+      return table([a, p.L - a - b, b], [{ h: 1000, c: [logo ? { xml: `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr><w:r>${makeInlinePngXml('rId9', 401 + k, 'imacab', 1260000, 419000)}</w:r></w:p>` } : { t: 'imacab', b: 1, al: 'center' }, { t: p.titre.filter(Boolean).map((t, i) => ({ t, b: 1, i: i && !p.droit, sz: i ? 26 : 34, al: 'center', ft: p.droit ? T : 'Arial' })) }, { t: p.meta.join('\n'), sz: 21, ft: T }] }], 12) + fin() + table([Math.round(p.L * .30), Math.round(p.L * .34), p.L - Math.round(p.L * .30) - Math.round(p.L * .34)], p.champs.map(r => ({ h: 280, c: r.map(t => ({ t, b: 1, sz: 20, ft: T })) })), 0) + fin() + table(p.W, p.rows, 4) + (k < o.pages.length - 1 ? fin('<w:r><w:br w:type="page"/></w:r>') : fin()); }).join('');
+    const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${corps}<w:sectPr><w:pgSz ${o.paysage ? 'w:w="16838" w:h="11906" w:orient="landscape"' : 'w:w="11906" w:h="16838"'}/><w:pgMar w:top="420" w:right="560" w:bottom="300" w:left="560" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+    const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', P = 'http://schemas.openxmlformats.org/package/2006/';
+    const fs = [{ name: '[Content_Types].xml', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>` },
+      { name: '_rels/.rels', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="word/document.xml"/></Relationships>` },
+      { name: 'word/document.xml', content: doc }, { name: 'word/_rels/document.xml.rels', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${P}relationships">${logo ? `<Relationship Id="rId9" Type="${R}/image" Target="media/logo.png"/>` : ''}</Relationships>` }];
+    if (logo) fs.push({ name: 'word/media/logo.png', bytes: b64ToUint8(logo) });
+    return buildZip(fs, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  }
+const buildOfficialZoneChecklistHtml = rec => feuilleHtml(modeleChecklist(rec)), buildTourneeZoneDocxBlob = rec => feuilleDocx(modeleChecklist(rec)), buildPalansChecklistHtml = mois => feuilleHtml(modelePalans(mois)), buildPalansDocxBlob = mois => feuilleDocx(modelePalans(mois));
 
 function normPlainTxt(t) {
     return (t || '').toLowerCase()
@@ -1200,7 +942,22 @@ function normPlainTxt(t) {
       .replace(/interupteur/g, 'interrupteur');
   }
 
+/* Critère d'un palan → élément défectueux correspondant. */
+const PALAN_ELEMENT = l => { const t = normPlainTxt(l), r = [[/arret d ?.?urgence/, "Arrêt d'urgence"], [/cable d.?.?alimentation de la boite/, "Câble d'alimentation de la boîte à commande"], [/maintien de la boite/, 'Câble ou chaîne de maintien de la boîte à commande'], [/boite a commande/, 'Boîte à commande'], [/crochets de manutention/, 'Crochets de manutention'], [/chaine de manutention/, 'Chaîne de manutention'], [/anneaux/, 'Anneaux de manutention'], [/crochet de levage/, 'Crochet de levage'], [/linguet/, 'Linguet de sécurité'], [/poulie/, 'Support de la poulie de renvoi'], [/bac a chaine/, 'Bac à chaîne'], [/chaine de levage/, 'Chaîne de levage'], [/cable de levage/, 'Câble de levage'], [/moteur/, 'Moteur'], [/freinage/, 'Système de freinage'], [/cable d.?.?alimentation/, "Câble d'alimentation"], [/potence/, 'Potence du palan'], [/fer de roulement/, 'Fer de roulement'], [/chariot/, 'Chariot de déplacement']].find(([x]) => x.test(t)); return r ? r[1] : l; };
+/* Un écart de palan touche seulement son critère. Sans critère noté, il touche ceux du même élément (hors huile et bruit, mineurs). */
+const estPalan = l => PALANS_CRITERIA.some(c => critItemLabel(c) === l);
+function ecartPalan(ec, l) {
+    const el = PALAN_ELEMENT(ec.emplacement || ''), meme = el === PALAN_ELEMENT(l);
+    if (ec.critere && (PALAN_ELEMENT(ec.critere) === el || ec.critere === ec.emplacement || !PALANS_EMPLACEMENTS.includes(el))) return ec.critere === l;
+    return ec.emplacement === l || (meme && (/huile|bruit/i.test(l) ? /huile|bruit|moteur/i.test(ec.emplacement || '') : !/huile|bruit/i.test(ec.emplacement || '')));
+  }
+/* Vrai si l'on sait exactement quel critère est touché. */
+const palanSur = (ec, l) => ec.critere === l || ec.emplacement === l || PALANS_CRITERIA.map(critItemLabel).filter(x => ecartPalan(ec, x)).length === 1;
 function ecartMatchesChecklistItem(ec, itemLabel) {
+    if (ec.critCat === 'Palan / Levage' && estPalan(itemLabel)) return ecartPalan(ec, itemLabel);
+    /* Organe choisi dans la liste de la zone : il ne touche que sa propre ligne. */
+    const n0 = normPlainTxt(itemLabel), e0 = normPlainTxt(ec.emplacement || '').trim();
+    if (e0 && ORGANES_ZONES.some(z => { const l = z.items.map(x => normPlainTxt(critItemLabel(x)).trim()); return l.includes(n0.trim()) && l.includes(e0); })) return n0.trim() === e0;
     const lbl = normPlainTxt(itemLabel);
     const specificTxt = normPlainTxt([ec.emplacement, ec.desc].filter(Boolean).join(' ; '));
     const full = specificTxt || normPlainTxt(ec.organe || '');
@@ -2320,7 +2077,7 @@ function buildBilanPptx() {
           `• Écarts clôturés : ${m.ecClose.length} | Écarts ouverts : ${m.ecOpen.length} (Taux : ${m.tauxClot}%)`,
           `• Écarts MAJ ouverts : ${m.majOpen.length} | MIN ouverts : ${m.minOpen.length}`,
           `• Moyenne Tournées SST : ${m.avgT}% (${m.tour.length} fiche(s))`,
-          `• Organes Sécurité (FC-60..64) : ${m.avgO}% | Palans (FC-10) : ${m.avgP}%`
+          `• Organes de sécurité : ${m.avgO}% | Palans : ${m.avgP}%`
         ]
       },
       {
@@ -4145,5 +3902,5 @@ const DP_ITEMS = [
     { key: 'habilitations', short: 'Habilitations', label: 'Autorisations de conduite & Habilitations électriques (BT)' },
     { key: 'conformite', short: 'Conformité engins', label: 'Certificats de conformité / contrôle des engins & matériel' }
   ];
-return{titreOrgane:t=>t?grand(lierOrgane(String(t).trim())):'',strictTxt,risqueDe,lignesTxt,avecLieu,decrireGroupe,texteOrgane,bind(d){db=d},liens(v){liensSurs=!!v},today(t){TODAY=t},settings(s){S=Object.assign(S,s)},bilan(o,dl){Object.assign(bilanState,o);_dl=dl;buildBilanPptx()},getAgentTechniqueForMachine,formatCanalTech,matchCritCat,isTechCanal,critItemMax,parsePipeRows,ecartMatchesChecklistItem,normPlainTxt,getFo21ActionSource,findLinkedEnqueteForEcart,normMach,getFo21ActionEtat,formatEcartTitle,cleanZoneLabel,findZoneForTournee,ZONES_TOURNEE,getEffectiveTourneeScores,fmtFrDate,buildZip,u16,u32,crc32,buildSheetXml,escXml,colName,normEmp,machinesMatchCross,PALAN_TO_MACHINES,findLinkedEcartsForEnquete,findLinkedEcartForEnquete,getFo21MajActionsForReport,inferGravite,inferActionNature,buildProHseActionFromCrit,IMACAB_SMART_STATES,IMACAB_SMART_CATS,PERMIS_SVG,PERMIS_META,CONSIGNATION_OPTS,CHIMIQUE_OPTS,FEU_OPTS,HAUTEUR_OPTS,ORGANES_ZONES,ORGANES_ZONES_HIST,zoneForRecord,buildWhatsAppEcartMessage,buildBilanPptx,getBilanMetrics,isGraveBonCriterion,PALANS_EMPLACEMENTS,PALANS_EQUIP,PALANS_CRITERIA,PALANS_NA,DP_ITEMS,STAGE_PRESETS,FO02_TYPE_PRESETS,getOrganesItemsForMachine,getOrganesItemsForZone,critItemLabel,matchSmartTemplates,SST_TEMPLATES,normSmartStr,resolveSmartVariant,SMART_VARIANT_DESCS,classifyNcTypologie,buildOfficialZoneChecklistHtml,buildPalansChecklistHtml,getChecklistPlanifObsForMachine,buildPpPaperHtml,__splitRiskPairs,__normalizePpRiskRows,buildPermisPaperHtml,renderPermisPictosBar,permisHasVal,buildTourneeZoneDocxBlob,b64ToUint8,makeInlinePngXml,buildPreuveAvantApresDocxBlob,makeDocxDrawingXml,dataUrlToUint8,formatPreuveCanalInfo,buildFlashSstDocxBlob,cleanFlashLieu,buildPpDocxBlob,renderBundleDocx,parsePeopleLines,buildPermisDocxBlob,buildOfficialDocxFromBody,buildFo04DocxBlob,buildFo21DocxBlob,buildFo02DocxBlob};
+return{titreOrgane:t=>t?grand(lierOrgane(String(t).trim())):'',strictTxt,risqueDe,lignesTxt,avecLieu,decrireGroupe,texteOrgane,bind(d){db=d},liens(v){liensSurs=!!v},today(t){TODAY=t},settings(s){S=Object.assign(S,s)},bilan(o,dl){Object.assign(bilanState,o);_dl=dl;buildBilanPptx()},getAgentTechniqueForMachine,formatCanalTech,matchCritCat,isTechCanal,critItemMax,parsePipeRows,ecartMatchesChecklistItem,normPlainTxt,getFo21ActionSource,findLinkedEnqueteForEcart,normMach,getFo21ActionEtat,formatEcartTitle,cleanZoneLabel,findZoneForTournee,ZONES_TOURNEE,getEffectiveTourneeScores,fmtFrDate,buildZip,u16,u32,crc32,buildSheetXml,escXml,colName,normEmp,machinesMatchCross,PALAN_TO_MACHINES,findLinkedEcartsForEnquete,findLinkedEcartForEnquete,getFo21MajActionsForReport,inferGravite,inferActionNature,buildProHseActionFromCrit,IMACAB_SMART_STATES,IMACAB_SMART_CATS,PERMIS_SVG,PERMIS_META,CONSIGNATION_OPTS,CHIMIQUE_OPTS,FEU_OPTS,HAUTEUR_OPTS,ORGANES_ZONES,ORGANES_ZONES_HIST,zoneForRecord,buildWhatsAppEcartMessage,buildBilanPptx,getBilanMetrics,isGraveBonCriterion,PALANS_EMPLACEMENTS,PALANS_EQUIP,PALANS_CRITERIA,PALANS_NA,DP_ITEMS,STAGE_PRESETS,FO02_TYPE_PRESETS,getOrganesItemsForMachine,getOrganesItemsForZone,critItemLabel,matchSmartTemplates,SST_TEMPLATES,normSmartStr,resolveSmartVariant,SMART_VARIANT_DESCS,classifyNcTypologie,buildOfficialZoneChecklistHtml,buildPalansChecklistHtml,buildPalansDocxBlob,ZONES_ARCHIVE,PALAN_ELEMENT,palanSur,getChecklistPlanifObsForMachine,buildPpPaperHtml,__splitRiskPairs,__normalizePpRiskRows,buildPermisPaperHtml,renderPermisPictosBar,permisHasVal,buildTourneeZoneDocxBlob,b64ToUint8,makeInlinePngXml,buildPreuveAvantApresDocxBlob,makeDocxDrawingXml,dataUrlToUint8,formatPreuveCanalInfo,buildFlashSstDocxBlob,cleanFlashLieu,buildPpDocxBlob,renderBundleDocx,parsePeopleLines,buildPermisDocxBlob,buildOfficialDocxFromBody,buildFo04DocxBlob,buildFo21DocxBlob,buildFo02DocxBlob};
 })();

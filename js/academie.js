@@ -727,7 +727,7 @@ const SECOURS_BOOKLET = [
         steps: [
           'Avant l’accident : Repérer les dangers et personnes exposées, supprimer ou faire supprimer les risques, relayer l’information HSE.',
           'Pendant l’accident : Protéger, Examiner la victime, Faire Alerter / Alerter, Secourir jusqu’à la relève par les secours.',
-          'Après l’accident : Transmettre les informations aux secours et participer au retour d’expérience (arbre des causes / FO-02).',
+          'Après l’accident : Transmettre les informations aux secours et participer au retour d’expérience (arbre des causes / fiche d’enquête).',
           'Acteurs Internes : Employeur, CHSCT, ACMO, Infirmerie/Médecin du travail, SST, Opérateurs, SSIAP, Agent de sécurité. Acteurs Externes : Médecine du travail, Inspection du travail, Pompiers, SAMU, Gendarmerie/Police, INRS.'
         ],
         warn: 'Le SST agit toujours dans le cadre des gestes de premiers secours et de la prévention en entreprise.'
@@ -737,7 +737,7 @@ const SECOURS_BOOKLET = [
         steps: [
           'قبل الحادث : رصد المخاطر والأشخاص المعرضين لها، إزالة الخطر أو التبليغ عنه للمصلحة المعنية.',
           'أثناء الحادث : الحماية، فحص المصاب، التبليغ، وتقديم الإسعاف الأولي حتى وصول النجدة.',
-          'بعد الحادث : تسليم المعطيات لفرق الإسعاف والمشاركة في تحليل أسباب الحادث (FO-02).',
+          'بعد الحادث : تسليم المعطيات لفرق الإسعاف والمشاركة في تحليل أسباب الحادث (Fiche d’enquête).',
           'الفاعلون الداخليون : المشغّل، لجنة CHSCT، التمريض/طبيب الشغل، المسعفون SST، الأمن الصناعي. الخارجيون : طب الشغل، مفتشية الشغل، الوقاية المدنية، SAMU، الدرك/الشرطة.'
         ],
         warn: 'يعمل المسعف SST دائماً في إطار إسعافات الأولية والوقاية داخل المؤسسة.'
@@ -1350,15 +1350,15 @@ const LAW_CARDS = [
       id: 'law_281',
       fr: { code: 'Loi 65-99 • Art. 281–284', title: 'Hygiène, Aération, Éclairage & Machines', summary: 'Obligation générale de sécurité de l\'employeur et protection des machines.' },
       ar: { code: 'مدونة الشغل • المواد 281–284', title: 'النظافة، التهوية، الإضاءة وحماية الآلات', summary: 'الالتزام العام للمشغل بتأمين بيئة العمل وحماية الأجراء من الآلات.' },
-      appFr: ['Art. 281 : Locaux propres, ventilés (extraction Silane/Solvants), éclairage conforme.', 'Art. 282 : Interdiction absolue d\'utiliser une machine sans ses carters, capteurs ou arrêts d\'urgence.', 'Preuve IMACAB : Check-lists Tournées SST (FC-45 à FC-115) & Organes de sécurité (FC-60..64).'],
-      appAr: ['المادة 281 : نظافة الورشة، التهوية والشفط (السيلان/المذيبات)، والإضاءة الكافية.', 'المادة 282 : منع تشغيل أي آلة بدون أغطية الحماية أو بأزرار توقف استعجالي معطلة.', 'الدليل في IMACAB : قوائم الفحص اليومية (FC-45..115) والشهرية (FC-60..64).']
+      appFr: ['Art. 281 : Locaux propres, ventilés (extraction Silane/Solvants), éclairage conforme.', 'Art. 282 : Interdiction absolue d\'utiliser une machine sans ses carters, capteurs ou arrêts d\'urgence.', 'Preuve IMACAB : Check-lists Tournées SST & Organes de sécurité.'],
+      appAr: ['المادة 281 : نظافة الورشة، التهوية والشفط (السيلان/المذيبات)، والإضاءة الكافية.', 'المادة 282 : منع تشغيل أي آلة بدون أغطية الحماية أو بأزرار توقف استعجالي معطلة.', 'الدليل في IMACAB : قوائم الفحص اليومية والشهرية.']
     },
     {
       id: 'law_289',
       fr: { code: 'Loi 65-99 • Art. 289–293', title: 'Formation, Information & Obligation EPI', summary: 'Informer/former les salariés sur les risques et obligation du port des EPI.' },
       ar: { code: 'مدونة الشغل • المواد 289–293', title: 'التكوين، الإخبار وإلزامية الـ EPI', summary: 'تكوين العمال حول المخاطر وواجب ارتداء معدات الوقاية الفردية.' },
-      appFr: ['Art. 289 : Sensibilisation semestrielle obligatoire (FO-26, FO-29, FO-30) + affichage FDS & consignes.', 'Art. 293 : Le salarié doit respecter les consignes SST et porter les EPI remis (chaussures, gants, bouchons, harnais).', 'Preuve IMACAB : Fiches sensibilisation signées + Suivi EPI + Permis de travail.'],
-      appAr: ['المادة 289 : التوعية الدورية كل 6 أشهر (FO-26, FO-29, FO-30) وتعليق بطاقات FDS.', 'المادة 293 : التزام الأجير بارتداء معدات الوقاية المسلمة له واحترام تعليمات السلامة.', 'الدليل في IMACAB : بطاقات التوعية الموقعة + تتبع الـ EPI + رخص العمل.']
+      appFr: ['Art. 289 : Sensibilisation semestrielle obligatoire (dangers chimiques, palans, port des EPI) + affichage FDS & consignes.', 'Art. 293 : Le salarié doit respecter les consignes SST et porter les EPI remis (chaussures, gants, bouchons, harnais).', 'Preuve IMACAB : Fiches sensibilisation signées + Suivi EPI + Permis de travail.'],
+      appAr: ['المادة 289 : التوعية الدورية كل 6 أشهر (المخاطر الكيميائية، أدوات الرفع، الوقاية الفردية) وتعليق بطاقات FDS.', 'المادة 293 : التزام الأجير بارتداء معدات الوقاية المسلمة له واحترام تعليمات السلامة.', 'الدليل في IMACAB : بطاقات التوعية الموقعة + تتبع الـ EPI + رخص العمل.']
     },
     {
       id: 'arr_93_08_feu',
@@ -1371,8 +1371,8 @@ const LAW_CARDS = [
       id: 'arr_93_08_ctrl',
       fr: { code: 'Arrêté 93-08 & Décret 2-22-630', title: 'Contrôles périodiques obligatoires', summary: 'Échéances légales : Bruit, Cuves corrosifs, Levage & Électricité.' },
       ar: { code: 'القرار 93-08 والمرسوم 2-22-630', title: 'الفحوصات الدورية الإجبارية', summary: 'آجال الفحص القانونية: الضجيج، الخزانات، الرافعات والكهرباء.' },
-      appFr: ['Extincteurs : 1 fois / an (étiquette + registre de sécurité).', 'Cuves / bacs produits corrosifs (Art. 35) : 1 fois / an par personne qualifiée.', 'Mesurage du bruit (Art. 16) : au moins tous les 3 ans (seuils 80 / 85 / 87 dB(A)).', 'Appareils de levage (Ponts, Palans, Chariots) : contrôle périodique réglementaire + Check-list mensuelle FC-70.'],
-      appAr: ['المطافئ : مرة كل سنة (ملصق + سجل السلامة).', 'خزانات وأحواض المواد الأكالة (المادة 35) : مرة كل سنة.', 'قياس الضجيج (المادة 16) : على الأقل كل 3 سنوات (80 / 85 / 87 dB).', 'آلات الرفع (Palans / Chariots) : فحص تنظيمي دوري + فحص شهري FC-70.']
+      appFr: ['Extincteurs : 1 fois / an (étiquette + registre de sécurité).', 'Cuves / bacs produits corrosifs (Art. 35) : 1 fois / an par personne qualifiée.', 'Mesurage du bruit (Art. 16) : au moins tous les 3 ans (seuils 80 / 85 / 87 dB(A)).', 'Appareils de levage (Ponts, Palans, Chariots) : contrôle périodique réglementaire + Check-list mensuelle des palans.'],
+      appAr: ['المطافئ : مرة كل سنة (ملصق + سجل السلامة).', 'خزانات وأحواض المواد الأكالة (المادة 35) : مرة كل سنة.', 'قياس الضجيج (المادة 16) : على الأقل كل 3 سنوات (80 / 85 / 87 dB).', 'آلات الرفع (Palans / Chariots) : فحص تنظيمي دوري + فحص شهري (Check-list des palans).']
     }
   ];
 const ISO_CARDS = [
@@ -1380,29 +1380,29 @@ const ISO_CARDS = [
       id: 'iso45_4_5',
       fr: { std: 'ISO 45001', title: 'Clauses 4 & 5 : Contexte & Leadership', sub: 'Participation des travailleurs & politique SST' },
       ar: { std: 'ISO 45001', title: 'البندان 4 و 5 : السياق والقيادة', sub: 'إشراك العمال وسياسة السلامة' },
-      itemsFr: ['Clause 4 : Identifier les enjeux internes/externes et parties intéressées (salariés, sous-traitants, inspection du travail).', 'Clause 5.4 : Consultation et participation des opérateurs (remontée des écarts terrain, causeries).', 'Preuve Audit IMACAB : Registre des écarts terrain + Fiches d\'enquête FO-02 + Plans de prévention FO-06/FO-18.'],
-      itemsAr: ['البند 4 : تحديد السياق والأطراف المعنية (العمال، المناولين، مفتشية الشغل).', 'البند 5.4 : استشارة وإشراك العمال في رصد المخاطر.', 'دليل الأوديت في IMACAB : سجل الملاحظات Écarts + تحقيقات FO-02 + خطط الوقاية.']
+      itemsFr: ['Clause 4 : Identifier les enjeux internes/externes et parties intéressées (salariés, sous-traitants, inspection du travail).', 'Clause 5.4 : Consultation et participation des opérateurs (remontée des écarts terrain, causeries).', 'Preuve Audit IMACAB : Registre des écarts terrain + Fiches d\'enquête + Plans de prévention.'],
+      itemsAr: ['البند 4 : تحديد السياق والأطراف المعنية (العمال، المناولين، مفتشية الشغل).', 'البند 5.4 : استشارة وإشراك العمال في رصد المخاطر.', 'دليل الأوديت في IMACAB : سجل الملاحظات Écarts + Fiches d’enquête + خطط الوقاية.']
     },
     {
       id: 'iso45_6_8',
       fr: { std: 'ISO 45001', title: 'Clauses 6 & 8 : Risques (IDER) & Maîtrise', sub: 'Hiérarchie des contrôles & situations d\'urgence' },
       ar: { std: 'ISO 45001', title: 'البندان 6 و 8 : تقييم المخاطر والضبط', sub: 'هرم الوقاية وحالات الطوارئ' },
-      itemsFr: ['Clause 6.1.2 : Identification des dangers et évaluation des risques (IDER PS-01/FO-10).', 'Clause 8.1.2 Hiérarchie des mesures : 1) Éliminer, 2) Substituer, 3) Ingénierie/Carters, 4) Consignes/Permis, 5) EPI en dernier recours.', 'Clause 8.2 : Préparation aux situations d\'urgence (PRQ-02, exercices d\'évacuation, RIA/PIA).'],
-      itemsAr: ['البند 6.1.2 : جرد وتقييم المخاطر لكل آلة (IDER PS-01/FO-10).', 'البند 8.1.2 هرم الوقاية : 1) الإزالة، 2) التعويض، 3) الحماية التقنية، 4) التنظيم والرخص، 5) الـ EPI كآخر حل.', 'البند 8.2 : الاستعداد للطوارئ (PRQ-02، تمارين الإخلاء، RIA/PIA).']
+      itemsFr: ['Clause 6.1.2 : Identification des dangers et évaluation des risques (IDER).', 'Clause 8.1.2 Hiérarchie des mesures : 1) Éliminer, 2) Substituer, 3) Ingénierie/Carters, 4) Consignes/Permis, 5) EPI en dernier recours.', 'Clause 8.2 : Préparation aux situations d\'urgence (PRQ-02, exercices d\'évacuation, RIA/PIA).'],
+      itemsAr: ['البند 6.1.2 : جرد وتقييم المخاطر لكل آلة (IDER).', 'البند 8.1.2 هرم الوقاية : 1) الإزالة، 2) التعويض، 3) الحماية التقنية، 4) التنظيم والرخص، 5) الـ EPI كآخر حل.', 'البند 8.2 : الاستعداد للطوارئ (PRQ-02، تمارين الإخلاء، RIA/PIA).']
     },
     {
       id: 'iso45_9_10',
       fr: { std: 'ISO 45001', title: 'Clauses 9 & 10 : Évaluation & Amélioration', sub: 'KPI, Audits, NC & Actions correctives' },
       ar: { std: 'ISO 45001', title: 'البندان 9 و 10 : التقييم والتحسين المستمر', sub: 'المؤشرات، التفتيش، وعدم المطابقة' },
-      itemsFr: ['Clause 9.1 : Suivi des indicateurs (% conformité check-lists, taux de clôture des bons, AT/Presque AT).', 'Clause 10.2 : Traitement des incidents & non-conformités (analyse causes racines + actions correctives).', 'Preuve Audit IMACAB : Rapport journalier FO-21 + Dashboard KPI + Preuves Avant/Après.'],
-      itemsAr: ['البند 9.1 : تتبع المؤشرات (نسبة مطابقة التشيك ليست، إنجاز البونات، الحوادث).', 'البند 10.2 : معالجة الحوادث وعدم المطابقة وتحليل الأسباب الجذرية.', 'دليل الأوديت في IMACAB : التقرير اليومي FO-21 + لوحة المؤشرات + صور قبل/بعد.']
+      itemsFr: ['Clause 9.1 : Suivi des indicateurs (% conformité check-lists, taux de clôture des bons, AT/Presque AT).', 'Clause 10.2 : Traitement des incidents & non-conformités (analyse causes racines + actions correctives).', 'Preuve Audit IMACAB : Rapport journalier de tournée + Dashboard KPI + Preuves Avant/Après.'],
+      itemsAr: ['البند 9.1 : تتبع المؤشرات (نسبة مطابقة التشيك ليست، إنجاز البونات، الحوادث).', 'البند 10.2 : معالجة الحوادث وعدم المطابقة وتحليل الأسباب الجذرية.', 'دليل الأوديت في IMACAB : التقرير اليومي للجولة + لوحة المؤشرات + صور قبل/بعد.']
     },
     {
       id: 'iso14_aspects',
       fr: { std: 'ISO 14001', title: 'Clause 6.1.2 : Aspects & Impacts Environnementaux', sub: 'Eau, Sol, Air, Énergie & Déchets IMACAB' },
       ar: { std: 'ISO 14001', title: 'البند 6.1.2 : الجوانب والتأثيرات البيئية', sub: 'الماء، التربة، الهواء، الطاقة والنفايات' },
-      itemsFr: ['Identifier ce qui interagit avec l\'environnement : rejets COV (peinture/solvants), huiles usées, déchets cuivre/plastique, déchets Silane.', 'Prévention pollution sols/eaux : Bacs de rétention étanches (capacité 100% du plus grand fût ou 50% du total), zéro rejet à l\'égout.', 'Preuve Audit IMACAB : Check-list Atelier Déchets (FC-27) + Zones Silane (FC-115).'],
-      itemsAr: ['تحديد مصادر التأثير البيئي : أبخرة الصباغة/المذيبات، الزيوت المستعملة، نفايات النحاس والبلاستيك، بقايا السيلان.', 'حماية التربة والمياه : أحواض الاحتواء (Bacs de rétention) ومنع أي تسرب للصرف الصحي.', 'دليل الأوديت في IMACAB : تشيك ليست ورشة النفايات (FC-27) ومناطق السيلان (FC-115).']
+      itemsFr: ['Identifier ce qui interagit avec l\'environnement : rejets COV (peinture/solvants), huiles usées, déchets cuivre/plastique, déchets Silane.', 'Prévention pollution sols/eaux : Bacs de rétention étanches (capacité 100% du plus grand fût ou 50% du total), zéro rejet à l\'égout.', 'Preuve Audit IMACAB : Check-list Atelier Déchets + Zones Silane.'],
+      itemsAr: ['تحديد مصادر التأثير البيئي : أبخرة الصباغة/المذيبات، الزيوت المستعملة، نفايات النحاس والبلاستيك، بقايا السيلان.', 'حماية التربة والمياه : أحواض الاحتواء (Bacs de rétention) ومنع أي تسرب للصرف الصحي.', 'دليل الأوديت في IMACAB : تشيك ليست ورشة النفايات ومناطق السيلان.']
     },
     {
       id: 'iso14_dechets_urg',
@@ -1418,16 +1418,16 @@ const PRODUCTS_IMACAB = [
       fr: { name: 'Silane / Polythysilane (VTMS)', cas: 'CAS 2768-02-7' },
       ar: { name: 'السيلان / بولي ثيسيلان (VTMS)', cas: 'CAS 2768-02-7' },
       specsFr: [
-        'Zone IMACAB : Zones Silane (FC-115) & MONOSIL 1 / 2.',
+        'Zone IMACAB : Zones Silane & MONOSIL 1 / 2.',
         'Point d\'éclair : ~23 °C (liquide inflammable).',
         'Réactivité : Au contact de l\'eau/humidité, se polymérise (cristallise) et libère du MÉTHANOL (vapeurs toxiques et inflammables).',
-        'Procédure IMACAB (FC-115) : Fût fermé avec Silica-gel (intérieur sec), posé sur Bac de rétention REMPLI D\'EAU pour cristalliser toute fuite liquide + ventilation locale + gants nitrile, lunettes étanches, masque A2.'
+        'Procédure IMACAB : Fût fermé avec Silica-gel (intérieur sec), posé sur Bac de rétention REMPLI D\'EAU pour cristalliser toute fuite liquide + ventilation locale + gants nitrile, lunettes étanches, masque A2.'
       ],
       specsAr: [
-        'المكان في IMACAB : مناطق السيلان (FC-115) وآلات MONOSIL 1 و 2.',
+        'المكان في IMACAB : مناطق السيلان وآلات MONOSIL 1 و 2.',
         'نقطة الوميض : حوالي 23 °C (سائل قابل للاشتعال).',
         'التفاعل : عند ملامسة الماء يتصلب (يتبلور) ويطلق بخار الميثانول (سام وقابل للاشتعال).',
-        'إجراء IMACAB (FC-115) : البرميل مسدود بـ Silica-gel (الداخل جاف)، فوق Bac de rétention عامر بالماء لتجميد أي تسرب سائل + تهوية لطرد الميثانول + قفازات نيتريل، نظارات محكمة، قناع A2.'
+        'إجراء IMACAB : البرميل مسدود بـ Silica-gel (الداخل جاف)، فوق Bac de rétention عامر بالماء لتجميد أي تسرب سائل + تهوية لطرد الميثانول + قفازات نيتريل، نظارات محكمة، قناع A2.'
       ]
     },
     {
@@ -1467,12 +1467,12 @@ const PRODUCTS_IMACAB = [
       fr: { name: 'Peintures & Diluants (Menuiserie)', cas: 'COV / Solvants' },
       ar: { name: 'الصباغة والمذيبات (ورشة النجارة)', cas: 'COV / Solvants' },
       specsFr: [
-        'Zone IMACAB : Atelier Menuiserie / Zone Peinture (FC-94).',
+        'Zone IMACAB : Atelier Menuiserie / Zone Peinture.',
         'Risques : Point d\'éclair < 23 °C, vapeurs COV (toxicité respiratoire & neurologique long terme).',
         'EPI & Sécurité : Masque demi-visage cartouche mixte A2P2, gants nitrile, extraction en marche, zéro point chaud à < 10 m.'
       ],
       specsAr: [
-        'المكان في IMACAB : ورشة النجارة ومنطقة الصباغة (FC-94).',
+        'المكان في IMACAB : ورشة النجارة ومنطقة الصباغة.',
         'المخاطر : نقطة وميض أقل من 23 °C، أبخرة عضوية تضر الجهاز التنفسي والأعصاب على المدى الطويل.',
         'الوقاية : قناع بفلتر مزدوج A2P2، قفازات نيتريل، تشغيل الشفط، ومنع أي شرارة أو لحام في محيط 10 أمتار.'
       ]
