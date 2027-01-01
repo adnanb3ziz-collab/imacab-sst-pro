@@ -1,7 +1,7 @@
 /* IMACAB SST PRO — Classeur : les registres en feuilles, comme dans Excel. Tout changement passe par la base de l'application, puis par le Google Sheet. */
 'use strict';
 const Classeur = (() => {
-  const GOUT = 46, L1 = 22, L2 = 36, $c = s => $(s, $('#cls')), ec2 = v => String(v == null ? '' : v);
+  const GOUT = 46, L1 = 22, L2 = 36, $c = s => { const r = $('#cls'); return r ? $(s, r) : null; }, ec2 = v => String(v == null ? '' : v);
   const lireLs = (k, d) => { try { return JSON.parse(localStorage.getItem('pro_cls_' + k)) ?? d; } catch { return d; } }, ecrireLs = (k, v) => { try { localStorage.setItem('pro_cls_' + k, JSON.stringify(v)); } catch { } };
   const TYPOS = ['Matériel non opérationnel / endommagé', 'Manque matériel / outil', 'Matériel non adapté', 'Manque consignes SST', 'Non-respect consignes SST', 'Manque formation', '5S', 'Non port des EPI', 'EPI non adapté', 'Manque EPI'];
   /* Mêmes règles que le Google Sheet, pour obtenir les mêmes chiffres. */

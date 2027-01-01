@@ -18,15 +18,15 @@ function rendre() {
   if (document.body.dataset.etat !== 'app') return; let { v, p, q } = route(); if (!Object.hasOwn(Vues, v) || /^[tk]_|^(mensuel|machine)$/.test(v) || (Base.role === 'chef' && (!VUES_CHEF.includes(v) || (v === 'machines' && !p[0])))) { v = Base.role === 'chef' ? 'kpi' : 'accueil'; p = []; }
   if (v !== Etat.page) { Etat.page = v; Etat.fil = {}; Etat.fz = ''; for (const k in Etat.pf) Etat.pf[k] = ''; }
   const c = location.hash, mem = c === derniere; if (!mem) { Etat.n = 30; Etat.rech = ''; } derniere = c; const y = scrollY;
-  document.body.dataset.vue = v; if (v === 'classeur' && $('#cls')) return Classeur.maj();
-  Etat.dets = []; $('#vue').innerHTML = (Base.role === 'chef' ? String(bascule(v)) : '') + String(Vues[v](p, q)) + listes(); Photos.brancher($('#vue')); if (!mem) { scrollTo(0, 0); $('#vue').classList.remove('entre'); void $('#vue').offsetWidth; $('#vue').classList.add('entre'); } else { $('#vue').classList.remove('entre'); scrollTo(0, y); } $$('#vue .chips .on').forEach(x => { const c = x.parentNode; if (c.scrollWidth > c.clientWidth) c.scrollLeft = x.offsetLeft - c.offsetLeft - 40; }); if (v === 'classeur') Classeur.monter();
+  document.body.dataset.vue = v; if (v === 'classeur' && $('#cls')) return Classeur.maj(); if (v === 'vuechef' && $('#vc-f')) { const w = $('#vc-f').contentWindow; if (w && w.apercuMaj) w.apercuMaj(); return; }
+  Etat.dets = []; $('#vue').innerHTML = (Base.role === 'chef' ? String(bascule(v)) : '') + String(Vues[v](p, q)) + listes(); Photos.brancher($('#vue')); if (!mem) { scrollTo(0, 0); $('#vue').classList.remove('entre'); void $('#vue').offsetWidth; $('#vue').classList.add('entre'); } else { $('#vue').classList.remove('entre'); scrollTo(0, y); } $$('#vue .chips .on').forEach(x => { const c = x.parentNode; if (c.scrollWidth > c.clientWidth) c.scrollLeft = x.offsetLeft - c.offsetLeft - 40; }); if (v === 'classeur') Classeur.monter(); if (v === 'vuechef') VueChef.monter(p[0]);
   $$('#nav a').forEach(a => { const on = a.dataset.v === v || (a.dataset.v === 'accueil' && Base.role === 'chef' && v === 'machines'); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const og = $('#vue .ong .on'); if (og) og.parentNode.scrollLeft = og.offsetLeft - 60;
   if (v === 'kpi' && !mem && !matchMedia('(prefers-reduced-motion: reduce)').matches) $$('.pupitre b').forEach(compter);
   $('#retour').hidden = CHEF || v === 'accueil';
   const b = D().ecarts.filter(ouvert).length, bd = $('#nav [data-v=ecarts] i'); if (bd) { bd.textContent = b || ''; bd.hidden = !b; }
 }
-function etatSync() { const e = Base.etat, n = Base.enAttente(), b = $('#sync'); if (!b) return; const t = Base.demo ? ['Découverte', 'off', 'info'] : { ok: ['À jour', 'ok', ''], attente: ['En attente', 'sync', 'att'], envoi: ['Envoi', 'sync', 'env'], hors: [n ? `${n} à envoyer` : 'Hors ligne', 'off', 'att'], session: ['Reconnexion', 'lock', 'ko'] }[e]; b.className = 'sync ' + t[2]; b.innerHTML = H`${ic(t[1])}<span>${t[0]}</span>`; }
+function etatSync() { const e = Base.etat, n = Base.enAttente(), b = $('#sync'); if (!b) return; const t = Base.demo && CHEF ? ['À jour', 'ok', ''] : Base.demo ? ['Découverte', 'off', 'info'] : { ok: ['À jour', 'ok', ''], attente: ['En attente', 'sync', 'att'], envoi: ['Envoi', 'sync', 'env'], hors: [n ? `${n} à envoyer` : 'Hors ligne', 'off', 'att'], session: ['Reconnexion', 'lock', 'ko'] }[e]; b.className = 'sync ' + t[2]; b.innerHTML = H`${ic(t[1])}<span>${t[0]}</span>`; }
 Base.surChange(t => { if (t === 'etat') { if (Base.etat === 'ok' && typeof corrigerGroupes === 'function') { corrigerGroupes(); corrigerPhotos(); fixerLiens(); corrigerBons(); corrigerDoubles(); } return etatSync(); } if (t === 'session') return reconnecter(); if (t === 'distant' && ((document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) && !Feuille.n())) return; rendre(); });
 
 /* ── Navigation et événements ── */
@@ -45,7 +45,7 @@ function retour() {
 }
 let vueH = ''; const arriver = () => { if (vueH !== pageDe(location.href)) dispatchEvent(new Event('hashchange')); };
 document.addEventListener('click', e => {
-  const a = e.target.closest('a[href^="#/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button || CHEF) return; const h = a.getAttribute('href'), ici = pageDe(location.href);
+  const a = e.target.closest('a[href^="#/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; if (CHEF) { if (Base.demo) { e.preventDefault(); location.replace(a.getAttribute('href')); } return; } const h = a.getAttribute('href'), ici = pageDe(location.href);
   if (a.closest('#nav')) { e.preventDefault(); allerA(h); } else if (ici !== '#/' && (a.closest('.ong, .chips, .cpts') || h.split('?')[0] === ici.split('?')[0])) { e.preventDefault(); if (h !== ici) location.replace(h); }
 });
 // L'icône touchée glisse jusqu'au titre de la page ouverte (View Transitions), puis joue. Sinon : affichage direct.
@@ -106,7 +106,7 @@ async function voirSignee(ref, m, o = {}) {
     const i = new Image(); i.src = src; i.alt = `${nom}, ${m}, page ${k + 1}`; c.replaceChildren(i); i.onclick = e => { const r = i.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, g = c.classList.toggle('g'); if (g) { c.scrollLeft = x * i.offsetWidth - c.clientWidth / 2; c.scrollTop = y * i.offsetHeight - c.clientHeight / 2; } }; return true;
   };
   z.addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b) page(+b.dataset.pg); }); if (!await page(o.page || 0)) return;
-  if (CHEF) Api.appel({ a: 'vue', s: Base.jeton, m: `Fiche d’enquête signée, ${m}` });
+  if (CHEF && !Base.demo) Api.appel({ a: 'vue', s: Base.jeton, m: `Fiche d’enquête signée, ${m}` });
 }
 function compter(b) { const n = +b.dataset.n, d = n % 1 ? 1 : 0, t0 = performance.now(), pas = t => { const x = Math.min(1, (t - t0) / 700), y = n * (1 - (1 - x) ** 3); b.textContent = (x < 1 ? y.toFixed(d) : n) + b.dataset.u; if (x < 1 && b.isConnected) requestAnimationFrame(pas); }; requestAnimationFrame(pas); }
 function fermerDet() { $('#detail')?.remove(); $$('#vue .sel').forEach(x => x.classList.remove('sel')); $$('#vue .donut').forEach(x => { x.classList.remove('actif'); $('b', x).textContent = x.dataset.h; $('small', x).textContent = x.dataset.b; }); Etat.det = null; }
@@ -176,7 +176,7 @@ async function reconnecter() { if ($('.choix.rec')) return; const c = document.c
 function entrer() {
   document.body.dataset.etat = 'app'; $('#porte').innerHTML = ''; const n = NAV[Base.role];
   $('#nav').innerHTML = H`${n.map(x => x ? H`<a href="${x[2]}" data-v="${x[0]}">${ic(x[0])}<span>${x[1]}</span>${x[0] === 'ecarts' ? H`<i hidden></i>` : ''}</a>` : H`<button class="fab" data-a="rapide" aria-label="Ajouter">${ic('plus')}</button>`)}`; document.body.classList.toggle('chef', Base.role === 'chef');
-  if (CHEF) Api.appel({ a: 'vue', s: Base.jeton, m: `${Etat.mq || 'KPI Général'} (${/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'téléphone' : 'PC'})` }); else setTimeout(visites, 2500);
+  if (CHEF && Base.demo) { /* aperçu : pas de trace dans le journal */ } else if (CHEF) Api.appel({ a: 'vue', s: Base.jeton, m: `${Etat.mq || 'KPI Général'} (${/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'téléphone' : 'PC'})` }); else setTimeout(visites, 2500);
   if (history.state) history.replaceState(null, ''); vueH = pageDe(location.href); etatSync(); rendre();
 }
 /* Bannière persistante : consultations du Chef du jour, fermée à la main, réapparaît à une nouvelle consultation. */
@@ -220,7 +220,10 @@ function exemples() {
 (async () => {
   themer(); const qs = new URLSearchParams(location.search);
   if (!CHEF && (qs.has('m') || qs.has('chef'))) return location.replace('chef.html' + location.search);
-  if (CHEF) { const m = qs.get('m'), x = m && machines().find(y => memeM(y.m, m)); Etat.mq = x ? x.m : ''; if (location.hash) history.replaceState(null, '', location.pathname + location.search); return porte(); }
+  if (CHEF) { const m = qs.get('m'), x = m && machines().find(y => memeM(y.m, m)); Etat.mq = x ? x.m : ''; if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    /* Aperçu demandé par l'application ouverte en admin, même site : elle prête ses données. Sans elle, la page demande le code comme toujours. */
+    if (qs.has('apercu') && parent !== window) { let A = null; try { A = parent.apercuChef && parent.apercuChef(); } catch { } if (A) { Photos.lire = A.photo; window.apercuMaj = () => { try { const B = parent.apercuChef(); if (B) Base.modeApercu(B.cols); } catch { } }; Base.modeApercu(A.cols); return entrer(); } }
+    return porte(); }
   if ('serviceWorker' in navigator && location.protocol === 'https:') { // nouvelle version : on recharge une seule fois, jamais pendant une saisie
     const avant = !!navigator.serviceWorker.controller; let fait = 0; const neuf = () => { if (!avant || fait) return; if (Feuille.n() || $('.choix') || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return setTimeout(neuf, 4000); fait = 1; location.reload(); };
     navigator.serviceWorker.addEventListener('controllerchange', neuf); navigator.serviceWorker.register('sw.js').catch(() => { });

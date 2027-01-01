@@ -57,6 +57,8 @@ const Api = {
 const Base = (() => {
   const vide = () => { const c = {}; COLS.forEach(k => c[k] = {}); return { jeton: '', role: 'admin', rev: 0, cols: c, file: {}, brouillons: {} }; };
   let E = vide(), DB = {}, tSauve, tSync, enCours = false, etat = 'ok', demo = false; const ecoute = [];
+  /* Un écran qui échoue ne doit jamais empêcher l'enregistrement ni l'envoi. */
+  const prevenir = t => ecoute.forEach(f => { try { f(t); } catch (e) { console.error(e); } });
   const cleOp = (c, id) => c + '|' + id;
   const tri = (a, b) => String(b.date || b.dateDebut || b.accDate || '').localeCompare(String(a.date || a.dateDebut || a.accDate || '')) || String(b.id).localeCompare(String(a.id));
   function rebatir() {
@@ -67,7 +69,7 @@ const Base = (() => {
     const r = E.cols.config.reglages; if (r) Moteur.settings(r); Listes.appliquer(E.cols.config.listes);
   }
   const sauver = () => { if (demo) return; clearTimeout(tSauve); tSauve = setTimeout(() => Coffre.set('coffre', E).catch(() => dire('Mémoire du téléphone pleine : synchronisez puis libérez de l’espace.', 'ko')), 250); };
-  const mettreEtat = s => { etat = s; ecoute.forEach(f => f('etat')); };
+  const mettreEtat = s => { etat = s; prevenir('etat'); };
   const appliquer = (r, o) => { if (o.d) return null; r = r ? clone(r) : { id: o.id }; for (const k in o.p) if (o.p[k] === null) delete r[k]; else r[k] = clone(o.p[k]); return r; };
   function op(c, id, p, d, neuf) {
     const k = cleOp(c, id), x = E.file[k]; const o = x && !x.d ? x : { c, id, p: {} };
@@ -81,6 +83,8 @@ const Base = (() => {
     charger(x) { E = Object.assign(vide(), x); COLS.forEach(k => E.cols[k] = E.cols[k] || {}); rebatir(); },
     demarrer(jeton, role) { E = vide(); E.jeton = jeton; E.role = role; rebatir(); },
     nouveauJeton(j) { E.jeton = j; sauver(); },
+    /* Vue du chef ouverte depuis l'application : données prêtées par la page admin, rien n'est gardé ni envoyé. */
+    modeApercu(cols) { demo = true; E = vide(); E.role = 'chef'; E.cols = Object.assign(E.cols, clone(cols)); rebatir(); prevenir('distant'); },
     modeDemo(cols) { demo = true; E = vide(); for (const c in cols) cols[c].forEach(r => E.cols[c][r.id] = r); rebatir(); },
     enregistrer(c, r, silence) {
       if (E.role !== 'admin') return null;
@@ -90,10 +94,10 @@ const Base = (() => {
       for (const k in r) if (r[k] === undefined) delete r[k]; else if (k !== 'id' && JSON.stringify(r[k]) !== JSON.stringify(av[k])) p[k] = r[k];
       for (const k in av) if (k !== 'id' && !(k in r)) p[k] = null;
       if (!Object.keys(p).length && E.cols[c][r.id]) return r;
-      E.cols[c][r.id] = r; op(c, r.id, p, 0, neuf); rebatir(); sauver(); if (!silence) ecoute.forEach(f => f('donnees')); api.planifier(); return r;
+      E.cols[c][r.id] = r; op(c, r.id, p, 0, neuf); rebatir(); sauver(); if (!silence) prevenir('donnees'); api.planifier(); return r;
     },
     modifier(c, id, p) { const r = api.trouver(c, id); return r && api.enregistrer(c, Object.assign(clone(r), p)); },
-    supprimer(c, id) { if (E.role !== 'admin') return; const r = E.cols[c][id]; delete E.cols[c][id]; op(c, id, {}, 1); rebatir(); sauver(); ecoute.forEach(f => f('donnees')); api.planifier(); return r; },
+    supprimer(c, id) { if (E.role !== 'admin') return; const r = E.cols[c][id]; delete E.cols[c][id]; op(c, id, {}, 1); rebatir(); sauver(); prevenir('donnees'); api.planifier(); return r; },
     brouillon(k, v) { if (v === undefined) return clone(E.brouillons[k]); if (v === null) delete E.brouillons[k]; else E.brouillons[k] = clone(v); sauver(); },
     planifier(ms = 1200) { if (demo) return; clearTimeout(tSync); mettreEtat(navigator.onLine ? 'attente' : 'hors'); tSync = setTimeout(() => api.sync(), ms); },
     async sync() {
@@ -103,10 +107,10 @@ const Base = (() => {
         if (E.role === 'admin') await Photos.envoyer(E);
         const envoi = Object.values(E.file).filter(o => !JSON.stringify(o.p).includes('"loc:')).slice(0, 200).map(clone);
         const r = await Api.appel({ a: 'sync', s: E.jeton, since: E.rev, ops: envoi.map(({ c, id, p, d, rest }) => ({ c, id, p, d, rest })) });
-        if (!r.ok) { if (r.e === 'SESSION') { mettreEtat('session'); ecoute.forEach(f => f('session')); } else mettreEtat('hors'); return; }
+        if (!r.ok) { if (r.e === 'SESSION') { mettreEtat('session'); prevenir('session'); } else mettreEtat('hors'); return; }
         envoi.forEach(o => { const k = cleOp(o.c, o.id), x = E.file[k]; if (x && x.n === o.n) delete E.file[k]; });
         r.ch.forEach(([c, id, rec]) => { if (!E.cols[c]) return; const o = E.file[cleOp(c, id)]; if (o) rec = appliquer(rec, o); if (rec) E.cols[c][id] = rec; else delete E.cols[c][id]; });
-        E.rev = r.rev; if (r.ch.length) rebatir(); sauver(); mettreEtat('ok'); if (r.ch.length) ecoute.forEach(f => f('distant'));
+        E.rev = r.rev; if (r.ch.length) rebatir(); sauver(); mettreEtat('ok'); if (r.ch.length) prevenir('distant');
       } finally { enCours = false; }
       if (Object.keys(E.file).length && etat === 'ok') api.planifier(4000);
     }
