@@ -239,11 +239,11 @@ function rappelTexte_(cols, j) {
   const S = [], sec = (t, l) => { if (l.length) S.push({ t: t + ' (' + l.length + ')', l: l.slice(0, 15).concat(l.length > 15 ? ['et ' + (l.length - 15) + ' autres dans l’application'] : []) }); };
   sec('À faire aujourd’hui', O.filter(e => e.datePrevue === j).map(nom));
   sec('Date prévue dépassée', O.filter(e => e.datePrevue && e.datePrevue < j).sort((a, b) => a.datePrevue < b.datePrevue ? -1 : 1).map(e => nom(e) + ' : ' + jr(nb(e.datePrevue)) + ' de retard'));
+  sec('Sans date donnée, ouverts depuis plus de 30 jours', O.filter(e => num(e) && !e.datePrevue && nb(e.date) > 30).sort((a, b) => a.date < b.date ? -1 : 1).map(e => nom(e) + ' : ' + jr(nb(e.date))));
   sec('Attente de bon depuis 3 jours ou plus', O.filter(e => !num(e) && nb(e.date) >= 3).sort((a, b) => a.date < b.date ? -1 : 1).map(e => nom(e) + ' : ' + jr(nb(e.date))));
   const ech = c => L(c).filter(p => p.statut !== 'Clôturé' && (p.dateFin || p.dateDebut || '') && (p.dateFin || p.dateDebut) <= j);
   sec('Permis à clôturer', ech('permis').map(p => [p.lieu, 'du ' + fr(p.dateDebut)].filter(Boolean).join(', ')));
   sec('Plans de prévention échus', ech('plansPrev').map(p => [p.entreprise, p.lieu].filter(Boolean).join(', ')));
-  const sd = O.filter(e => num(e) && !e.datePrevue).length; if (sd) S.push({ t: 'Écarts planifiés sans date prévue', l: [sd + ' à dater dans l’application, page Écarts'] });
   return S;
 }
 function rappelMatin() {
