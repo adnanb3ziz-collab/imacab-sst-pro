@@ -193,7 +193,7 @@ const Classeur = (() => {
   const ouvrirControle = (c, r) => { Etat.mois = ec2(r.date).slice(0, 7); const z = c === 'organes' ? M.zoneForRecord(r) || M.ORGANES_ZONES.find(x => x.machines.some(m => memeM(m, r.machine))) : null; Act.controle({ c, z: z ? z.id : 'P', m: c === 'organes' ? r.machine : r.equip }); };
 
   /* ═════════ Filtre de colonne ═════════ */
-  function fermerMenu() { if (menu) { menu.remove(); menu = null; } }
+  function fermerMenu() { if (menu) { Calques.oublier(menu); menu.remove(); menu = null; } }
   function ouvrirMenu(i, b) {
     const ex = menu && menu.dataset.i === String(i); fermerMenu(); if (ex) return; const c = cols[i], s = et(), f = feuille(E.f), N = new Map(); lignes(f, s, c.h).forEach(r => { const k = cleF(c, r); N.set(k, (N.get(k) || 0) + 1); });
     const nbv = t => parseFloat(t.replace(',', '.')), V = [...N.keys()].sort((a, b) => a === '' ? 1 : b === '' ? -1 : c.t === 'nb' || c.t === 'pct' ? nbv(a) - nbv(b) : c.t === 'date' ? b.localeCompare(a) : a.localeCompare(b, 'fr', { numeric: true })), on = new Set(s.filtres[c.h] || V);
@@ -205,7 +205,7 @@ const Classeur = (() => {
     const appl = () => { if (!on.size) return dire('Cochez au moins une valeur.', 'info'); if (on.size === V.length) delete s.filtres[c.h]; else s.filtres[c.h] = new Set(on); s.r = s.r2 = 0; $c('#cl-g').scrollTop = 0; fermerMenu(); dessiner(); focus(); };
     L.onchange = e => { const t = e.target; if ('tous' in t.dataset) l.forEach(v => t.checked ? on.add(v) : on.delete(v)); else t.checked ? on.add(t.dataset.v) : on.delete(t.dataset.v); if ('tous' in t.dataset) montrer(); else $('[data-tous]', L).checked = l.every(v => on.has(v)); };
     m.onclick = e => { e.stopPropagation(); const x = e.target.closest('button'); if (!x) return; if (x.dataset.t) { s.tri = { h: c.h, d: +x.dataset.t }; fermerMenu(); dessiner(); focus(); } else if (x.dataset.f === 'x') { delete s.filtres[c.h]; if (s.tri && s.tri.h === c.h) s.tri = null; fermerMenu(); dessiner(); focus(); } else if (x.dataset.f === 'ok') appl(); };
-    $('#cls').append(m); menu = m; const a = b.getBoundingClientRect(), w = m.offsetWidth; m.style.left = Math.max(8, Math.min(a.right - w, innerWidth - w - 8)) + 'px'; m.style.top = a.bottom + 4 + 'px'; m.style.maxHeight = innerHeight - a.bottom - 16 + 'px'; if (matchMedia('(hover:hover)').matches) q.focus();
+    $('#cls').append(m); menu = m; m.surFermer = () => { fermerMenu(); focus(); }; Calques.suivre(m); const a = b.getBoundingClientRect(), w = m.offsetWidth; m.style.left = Math.max(8, Math.min(a.right - w, innerWidth - w - 8)) + 'px'; m.style.top = a.bottom + 4 + 'px'; m.style.maxHeight = innerHeight - a.bottom - 16 + 'px'; if (matchMedia('(hover:hover)').matches) q.focus();
   }
 
   /* ═════════ Tableau de bord ═════════ */

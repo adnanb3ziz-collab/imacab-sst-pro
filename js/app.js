@@ -30,13 +30,28 @@ function etatSync() { const e = Base.etat, n = Base.enAttente(), b = $('#sync');
 Base.surChange(t => { if (t === 'etat') { if (Base.etat === 'ok' && typeof corrigerGroupes === 'function') { corrigerGroupes(); corrigerPhotos(); fixerLiens(); corrigerBons(); corrigerDoubles(); } return etatSync(); } if (t === 'session') return reconnecter(); if (t === 'distant' && ((document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) && !Feuille.n())) return; rendre(); });
 
 /* ── Navigation et événements ── */
-/* Retour : même chemin que la touche du téléphone, utile sur PC. Échap ferme d’abord ce qui est ouvert. */
-const chemin = []; const suivre = () => { const h = location.hash || '#/'; if (chemin[chemin.length - 2] === h) chemin.pop(); else if (chemin[chemin.length - 1] !== h) chemin.push(h); };
-function retour() { if (chemin.length > 1) history.back(); else location.hash = '#/'; }
+/* ── Navigation : une seule page ouverte au-dessus de l'Accueil ──
+   Passer d'une page à l'autre par la barre du bas ou le menu + remplace la page quittée ; changer d'onglet ou de filtre aussi. Retour ramène donc à l'Accueil, puis sort.
+   Ouvrir un détail depuis une page (une machine, une liste) s'empile : Retour revient à cette page. */
+const pageDe = u => { const i = u.indexOf('#'), h = i < 0 ? '' : u.slice(i); return h.length < 3 ? '#/' : h; }, NAVI = window.navigation && navigation.entries ? navigation : null; window.enTransit = false;
+async function voyager(cle) { window.enTransit = true; try { await NAVI.traverseTo(cle).finished; } catch { } window.enTransit = false; }
+async function allerA(h) {
+  const ici = pageDe(location.href); if (h === ici) return scrollTo({ top: 0, behavior: 'smooth' }); if (!NAVI) return ici === '#/' ? void (location.hash = h) : location.replace(h);
+  const L = NAVI.entries(), i = NAVI.currentEntry.index; let k = i; while (k >= 0 && pageDe(L[k].url) !== '#/') k--; while (k > 0 && pageDe(L[k - 1].url) === '#/') k--;
+  if (k < 0) return location.replace(h); if (h === '#/') { await voyager(L[k].key); return arriver(); } if (ici === '#/') return void (location.hash = h); if (i - k > 1) await voyager(L[k + 1].key); location.replace(h); if (pageDe(location.href) === h) arriver();
+}
+function retour() {
+  if (!NAVI) return history.length > 1 ? history.back() : void (location.hash = '#/'); const L = NAVI.entries(), ici = pageDe(location.href); let k = NAVI.currentEntry.index - 1; while (k >= 0 && pageDe(L[k].url) === ici) k--; if (k < 0) return allerA('#/'); while (k > 0 && pageDe(L[k - 1].url) === pageDe(L[k].url)) k--; voyager(L[k].key).then(arriver);
+}
+let vueH = ''; const arriver = () => { if (vueH !== pageDe(location.href)) dispatchEvent(new Event('hashchange')); };
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button || CHEF) return; const h = a.getAttribute('href'), ici = pageDe(location.href);
+  if (a.closest('#nav')) { e.preventDefault(); allerA(h); } else if (ici !== '#/' && (a.closest('.ong, .chips, .cpts') || h.split('?')[0] === ici.split('?')[0])) { e.preventDefault(); if (h !== ici) location.replace(h); }
+});
 // L'icône touchée glisse jusqu'au titre de la page ouverte (View Transitions), puis joue. Sinon : affichage direct.
 let depart = null; document.addEventListener('click', e => { const a = e.target.closest('a.mod'); depart = a && $('.i3', a); }, true);
 addEventListener('hashchange', () => {
-  suivre(); Feuille.toutFermer(); const s = depart; depart = null; const arrivee = () => $('#vue .ent .i3');
+  if (window.enTransit) return; vueH = pageDe(location.href); Calques.tout(); Feuille.toutFermer(); const s = depart; depart = null; const arrivee = () => $('#vue .ent .i3');
   if (!s || !s.isConnected || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { rendre(); return joueIcone(arrivee()); }
   s.classList.remove('joue'); s.style.viewTransitionName = 'icone'; let n = null;
   const t = document.startViewTransition(() => { s.style.viewTransitionName = ''; rendre(); n = arrivee(); if (n) n.style.viewTransitionName = 'icone'; });
@@ -115,7 +130,7 @@ document.addEventListener('change', async e => {
 });
 let tR; document.addEventListener('input', e => { if (e.target.dataset.in === 'rech') { Etat.rech = e.target.value; clearTimeout(tR); tR = setTimeout(() => { const { v, p, q } = route(), d = document.createElement('div'); d.innerHTML = String(Vues[v](p, q)); const n = $('#liste', d); if (n && $('#liste')) { $('#liste').replaceWith(n); Photos.brancher(n); } }, 180); } });
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.ltzone')) { Etat.ltZoneOpen = e.target.open ? e.target.dataset.lz : (Etat.ltZoneOpen === e.target.dataset.lz ? '' : Etat.ltZoneOpen); return; } if (e.target.matches && e.target.matches('.zone') && e.target.open) Etat.zone = e.target.dataset.z; if (e.target.matches && e.target.matches('.filt')) Etat.fo = e.target.open; }, true);
-function menuRapide() { const f = document.createElement('div'); f.className = 'choix rap'; f.innerHTML = H`<div class="choix-c" role="dialog" aria-label="Ajouter"><b>Que voulez-vous ajouter ?</b><button class="b or plein lu-m" data-r="lecture">${ic('camera')} Photographier une feuille</button><div class="grille trois">${[['tournee', 'Check-list', 'go'], ['ecart', 'Écart', 'ecart'], ['ameliorations', 'Assistant', 'assistant'], ['fo02', 'Fiche d’enquête', 'enquete'], ['soins', 'Soin', 'soin'], ['permis', 'Permis', 'pm'], ['plans', 'Plan', 'plan'], ['fo21', 'Rapport de tournée', 'rapport'], ['fo04', 'Accident de travail', 'fo04'], ['preuves', 'Photo Après', 'pr'], ['qr', 'QR machine', 'scan'], ['machines', 'Machines', 'mc']].map(([i, l, a]) => H`<button class="mod" data-r="${a}">${i3(i)}<span>${l}</span></button>`)}</div></div>`; f.onclick = e => { const b = e.target.closest('[data-r]'); if (b) { f.remove(); const a = b.dataset.r; if (a === 'go') location.hash = '#/terrain'; else if (a === 'pm') location.hash = '#/permis'; else if (a === 'pr') location.hash = '#/preuves?f=sans'; else if (a === 'mc') location.hash = '#/machines'; else if (a === 'scan') scanner(); else Act[a]({}); } else if (e.target === f) f.remove(); }; document.body.append(f); }
+function menuRapide() { const f = document.createElement('div'); f.className = 'choix rap'; f.innerHTML = H`<div class="choix-c" role="dialog" aria-label="Ajouter"><header><b>Que voulez-vous ajouter ?</b><button class="ib" data-r="x" aria-label="Fermer">${ic('x')}</button></header><button class="b or plein lu-m" data-r="lecture">${ic('camera')} Photographier une feuille</button><div class="grille trois">${[['tournee', 'Check-list', 'go'], ['ecart', 'Écart', 'ecart'], ['ameliorations', 'Assistant', 'assistant'], ['fo02', 'Fiche d’enquête', 'enquete'], ['soins', 'Soin', 'soin'], ['permis', 'Permis', 'pm'], ['plans', 'Plan', 'plan'], ['fo21', 'Rapport de tournée', 'rapport'], ['fo04', 'Accident de travail', 'fo04'], ['preuves', 'Photo Après', 'pr'], ['qr', 'QR machine', 'scan'], ['machines', 'Machines', 'mc']].map(([i, l, a]) => H`<button class="mod" data-r="${a}">${i3(i)}<span>${l}</span></button>`)}</div></div>`; f.onclick = e => { const b = e.target.closest('[data-r]'); if (b) { f.remove(); const a = b.dataset.r; if (a === 'x') return; if (a === 'go') allerA('#/terrain'); else if (a === 'pm') allerA('#/permis'); else if (a === 'pr') allerA('#/preuves?f=sans'); else if (a === 'mc') allerA('#/machines'); else if (a === 'scan') scanner(); else Act[a]({}); } else if (e.target === f) f.remove(); }; document.body.append(f); }
 
 /* ── Scanner intégré : ouvre la fiche modifiable, sans passer par la page Chef ── */
 function lireQr(t) { let u; try { u = new URL(t); } catch { u = null; } const n = u ? u.searchParams.get('m') || u.searchParams.get('machine') : t; const x = n && machines().find(y => memeM(y.m, n)); return x ? x.m : ''; }
@@ -162,7 +177,7 @@ function entrer() {
   document.body.dataset.etat = 'app'; $('#porte').innerHTML = ''; const n = NAV[Base.role];
   $('#nav').innerHTML = H`${n.map(x => x ? H`<a href="${x[2]}" data-v="${x[0]}">${ic(x[0])}<span>${x[1]}</span>${x[0] === 'ecarts' ? H`<i hidden></i>` : ''}</a>` : H`<button class="fab" data-a="rapide" aria-label="Ajouter">${ic('plus')}</button>`)}`; document.body.classList.toggle('chef', Base.role === 'chef');
   if (CHEF) Api.appel({ a: 'vue', s: Base.jeton, m: `${Etat.mq || 'KPI Général'} (${/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'téléphone' : 'PC'})` }); else setTimeout(visites, 2500);
-  suivre(); etatSync(); rendre();
+  if (history.state) history.replaceState(null, ''); vueH = pageDe(location.href); etatSync(); rendre();
 }
 /* Bannière persistante : consultations du Chef du jour, fermée à la main, réapparaît à une nouvelle consultation. */
 const visVu = () => localStorage.getItem('pro_vis_vu') || '';
