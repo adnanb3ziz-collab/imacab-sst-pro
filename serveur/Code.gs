@@ -156,7 +156,7 @@ function api_(q) {
     case 'vue': journal_(s.r, 'Consultation', String(q.m || 'KPI').slice(0, 80)); return { ok: true };
     case 'logout': props_().deleteProperty('SESS_' + sha_(q.s)); return { ok: true };
   }
-  if (!admin) return { ok: false, e: 'ACCES' };
+  if (!admin) return { ok: false, e: 'ACCES' }; const z = bilanApi_(q); if (z) return z;
   switch (q.a) {
     case 'photoAjout': return ajouterPhoto_(q.d);
     case 'tableaux': ecrireTableaux(); return { ok: true };
