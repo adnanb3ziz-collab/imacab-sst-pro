@@ -122,6 +122,20 @@ function journal_(qui, quoi, detail) {
   } catch (e) {}
 }
 
+/* Vide le journal : 'tout' = tout effacer ; sinon nettoyage = enlève seulement les Connexion/Consultation (garde créations, modifications, imports). */
+function viderJournal_(tout) {
+  try {
+    const sh = SpreadsheetApp.openById(props_().getProperty('SHEET')).getSheetByName('Journal');
+    if (!sh || sh.getLastRow() < 2) return { ok: true, n: 0 };
+    const v = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues();
+    if (tout) { sh.deleteRows(2, v.length); journal_('admin', 'Journal réinitialisé'); return { ok: true, n: v.length }; }
+    const garder = v.filter(r => !/^(Connexion|Consultation|CODES ERRON)/i.test(String(r[2] || '')));
+    const n = v.length - garder.length;
+    if (n) { sh.deleteRows(2, v.length); if (garder.length) sh.getRange(2, 1, garder.length, 4).setValues(garder); journal_('admin', 'Journal nettoyé', n + ' lignes'); }
+    return { ok: true, n: n };
+  } catch (e) { return { ok: false, e: 'ERREUR' }; }
+}
+
 /* ───────────── API ───────────── */
 function doGet() { return ContentService.createTextOutput('IMACAB SST PRO : serveur actif.'); }
 function doPost(e) {
@@ -147,6 +161,7 @@ function api_(q) {
     case 'photoAjout': return ajouterPhoto_(q.d);
     case 'tableaux': ecrireTableaux(); return { ok: true };
     case 'journal': return lireJournal_();
+    case 'journalVider': return viderJournal_(q.tout);
     case 'code': if (q.role !== 'admin' && q.role !== 'chef' || String(q.code || '').length < 8) return { ok: false, e: 'CODE_COURT' }; enregistrerCode_(q.role, String(q.code)); journal_('admin', 'Changement du code ' + q.role); return { ok: true };
     case 'ia': return ia_(q); case 'cleIA': return cleIA_(q.c);
   }
