@@ -165,24 +165,6 @@ const ZONES_TOURNEE = [
       ]
     },
     {
-      id: 'CHARIOTS', name: 'Chariots Élév.', code: 'PS-01/FC-105 v01', obj: 90,
-      machines: ['Atelier réparation chariots'],
-      criteria: [
-        { id: 'epi1', cat: 'EPI', label: 'Les opérateurs ont-ils des EPI ?', max: 3, arretNA: true },
-        { id: 'epi2', cat: 'EPI', label: 'Les EPI sont-ils convenables aux activités ?', max: 3, arretNA: true },
-        { id: 'm1', cat: 'Machine / Matériels', label: 'Armoires électriques fermées et nettoyées ?', max: 2 },
-        { id: 'm2', cat: 'Machine / Matériels', label: 'Câbles alimentation et prises en bon état ?', max: 2 },
-        { id: 'm3', cat: 'Machine / Matériels', label: 'Outillage convenable aux activités ?', max: 3, arretNA: true },
-        { id: 'a1', cat: "L'aire de travail", label: 'Zones travail et stockage aménagées ?', max: 3 },
-        { id: 'a2', cat: "L'aire de travail", label: 'Bacs à déchets (huiles, chiffons) et poubelle en place ?', max: 2 },
-        { id: 'a3', cat: "L'aire de travail", label: 'Voies de déplacement aménagées ?', max: 2 },
-        { id: 'a4', cat: "L'aire de travail", label: 'Éclairage suffisant ?', max: 2 },
-        { id: 'a5', cat: "L'aire de travail", label: 'Absence produits inflammables non maîtrisés ?', max: 1 },
-        { id: 'inc', cat: 'Incendie', label: "Matériels lutte contre l'incendie en place ?", max: 4 },
-        { id: 'f1', cat: 'Formation', label: 'Formation module commun (sécurité) ?', max: 2, arretNA: true }
-      ]
-    },
-    {
       id: 'DECHETS', name: 'Déchets', code: 'PS-01/FC-27 v02', obj: 90,
       machines: ['Compacteuse', 'Broyeur', 'Dépouilleuse Câble', 'Dégaineuse'],
       criteria: [
@@ -207,31 +189,6 @@ const ZONES_TOURNEE = [
         { id: 'f2', cat: 'Formation', label: 'Formé sur la machine ?', max: 1, arretNA: true }
       ]
     },
-    {
-      id: 'MENUISERIE', name: 'Menuiserie N°1', code: 'PS-01/FC-94 v01', obj: 90,
-      machines: ['Zone peinture'],
-      criteria: [
-        { id: 'epi1', cat: 'EPI', label: 'EPI disponibles ?', max: 3, arretNA: true },
-        { id: 'epi2', cat: 'EPI', label: 'EPI convenables ?', max: 3, arretNA: true },
-        { id: 'm1', cat: 'Machine / Matériels', label: 'Parties tournantes protégées ?', max: 4, naOn: ['Zone peinture'] },
-        { id: 'm2', cat: 'Machine / Matériels', label: 'Armoires électriques fermées ?', max: 4, naOn: ['Zone peinture'] },
-        { id: 'm3', cat: 'Machine / Matériels', label: 'Organes de sécurité en bon état ?', max: 4, naOn: ['Zone peinture'] },
-        { id: 'm4', cat: 'Machine / Matériels', label: 'Appareils tronçonnage (meule/sauteuse/toupie) OK ?', max: 3, naOn: ['Zone peinture'] },
-        { id: 'm5', cat: 'Machine / Matériels', label: 'Câbles et prises en bon état ?', max: 3 },
-        { id: 'm6', cat: 'Machine / Matériels', label: 'Outillage convenable ?', max: 3, arretNA: true },
-        { id: 'm7', cat: 'Machine / Matériels', label: 'Palan et accessoires en bon état ?', max: 3, naOn: ['Zone peinture'] },
-        { id: 'm8', cat: 'Machine / Matériels', label: 'Appareil de peinture en bon état ?', max: 2 },
-        { id: 'a1', cat: "L'aire de travail", label: 'Zones travail et stockage aménagées ?', max: 3 },
-        { id: 'a2', cat: "L'aire de travail", label: 'Bacs à déchets et poubelle en place ?', max: 2 },
-        { id: 'a3', cat: "L'aire de travail", label: 'Appareils de pression en bon état ?', max: 3 },
-        { id: 'a4', cat: "L'aire de travail", label: 'Voies de déplacement aménagées ?', max: 2 },
-        { id: 'a5', cat: "L'aire de travail", label: 'Éclairage suffisant ?', max: 2 },
-        { id: 'a6', cat: "L'aire de travail", label: 'Absence traces peinture et solvant sur sol', max: 3 },
-        { id: 'inc', cat: 'Incendie', label: "Matériels lutte contre l'incendie ?", max: 4 },
-        { id: 'f1', cat: 'Formation', label: 'Formation module commun ?', max: 1, arretNA: true },
-        { id: 'f2', cat: 'Formation', label: 'Formé sur la machine ?', max: 1, arretNA: true }
-      ]
-    }
   ];
 
 const ORGANES_ZONES = [

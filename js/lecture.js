@@ -27,7 +27,7 @@ FAÇON D'ÉCRIRE : risque = « Exposition des opérateurs à un risque de ... »
     fo21: ['Rapport FO-21', 'fo21', 'PS-01/FO-21, rapport journalier d’activité SST, indicateurs, typologie des NC'],
     permis: ['Permis de travail', 'permis', 'permis de travail en hauteur FO-03, permis de feu FO-07, vérification de harnais FO-34, consignation FO-36, produits chimiques FO-37, nettoyage FO-20'],
     plan: ['Plan de prévention', 'plans', 'PS-01/FO-18, plan de prévention, entreprise extérieure, sous-traitant'],
-    tournee: ['Check-list machine', 'tournee', 'PS-01/FC-45, FC-46, FC-48, FC-49, FC-113, FC-115, FC-105, FC-27, FC-94 : check-list de tournée avec notes par critère'],
+    tournee: ['Check-list machine', 'tournee', 'PS-01/FC-45, FC-46, FC-48, FC-49, FC-113, FC-115, FC-27 : check-list de tournée avec notes par critère'],
     organes: ['Contrôle des organes', 'organes', 'PS-01/FC-60 à FC-64 : contrôle mensuel des arrêts d’urgence et interrupteurs'],
     palans: ['Contrôle d’un palan', 'palans', 'PS-01/FC-70 : contrôle mensuel d’un palan'],
     fo04: ['Rapport d’accident FO-04', 'fo04', 'PS-01/FO-04, rapport d’accident du travail ou de maladie professionnelle, comité de sécurité'],
