@@ -918,38 +918,18 @@ function buildPalansChecklistHtml(mois) {
     const byE = {}; equips.forEach(e => { byE[e] = (db.palans || []).find(x => x.equip === e && String(x.date || '').startsWith(m)); });
     const mLabel = (() => { try { return new Date(m + '-01T12:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); } catch (e) { return m; } })();
     const anim = (equips.map(e => byE[e]).find(Boolean) || {}).animateur || S.animateur || '';
-    const head = equips.map(e => { const p = String(e).split('—'); const cap = p[0].trim(); const nm = p.slice(1).join('—').trim() || e; return `<th><span class="cap">${escXml(cap)}</span>${escXml(nm)}</th>`; }).join('');
-    const rows = crits.map((c, i) => {
-      const cells = equips.map(e => { const r = byE[e]; if (!r) return '<td></td>'; const v = r.scores ? r.scores[i] : undefined; if (v === 'NA') return '<td class="na"></td>'; if (v == null) return '<td></td>'; return `<td class="v">${escXml(String(v))}</td>`; }).join('');
-      return `<tr><td class="nn">${i + 1}</td><td class="ex">${escXml(c)}</td>${cells}</tr>`;
-    }).join('');
-    const totals = equips.map(e => { const r = byE[e]; return `<td class="tot">${r ? escXml(String(r.ok)) : ''}<span class="sl">/${r ? r.total : crits.length}</span></td>`; }).join('');
-    const pcts = equips.map(e => { const r = byE[e]; return `<td class="pct">${r ? escXml(String(Math.round(r.pct))) : ''}<span class="sl">%</span></td>`; }).join('');
-    const nM = equips.length;
-    return `<div class="clz clzp">
-<style>
-@media print{@page{size:A4 landscape;margin:7mm}}
-.clzp{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:10px;max-width:1040px;margin:0 auto}
-.clzp table{border-collapse:collapse;width:100%}
-.clzp td,.clzp th{border:1px solid #000;padding:2px 4px;vertical-align:middle}
-.clzp .logo{width:140px;text-align:center}.clzp .logo img{max-height:40px}
-.clzp .ttl{text-align:center}.clzp .ttl .t1{font-size:16px;font-weight:800}.clzp .ttl .t3{font-size:12px;font-weight:700;font-style:italic}
-.clzp .meta{width:150px;font-size:10px;line-height:1.5}
-.clzp .fields td{border:0;padding:3px 2px;font-size:10px}.clzp .fields .u{display:inline-block;min-width:110px;border-bottom:1px dotted #000}
-.clzp thead th{text-align:center;font-weight:800}
-.clzp th .cap{display:block;font-size:8px;font-weight:400}
-.clzp .nn{width:18px;text-align:center;font-weight:700}
-.clzp .ex{text-align:left;width:auto}
-.clzp td.v,.clzp td.na,.clzp .tot,.clzp .pct{text-align:center;font-weight:700}
-.clzp td.na{background:#b9b9b9}
-.clzp .trow td{font-weight:800;background:#ededed;text-align:center}
-.clzp .sl{font-weight:700;margin-left:1px}
-.clzp .visa td{height:44px;vertical-align:top;font-weight:700}
-</style>
+    const pages = [equips.slice(0, 6), equips.slice(6)].filter(g => g.length);
+    const cell = (e, i) => { const r = byE[e]; if (!r) return '<td></td>'; const v = r.scores ? r.scores[i] : undefined; if (v == null || v === 'NA') return '<td></td>'; return `<td class="v">${escXml(String(v))}</td>`; };
+    const page = (grp, no) => {
+      const head = grp.map(e => { const p = String(e).split('—'); const cap = p[0].trim(); const nm = p.slice(1).join('—').trim() || e; return `<th><span class="cap">${escXml(cap)}</span>${escXml(nm)}</th>`; }).join('');
+      const rows = crits.map((c, i) => `<tr><td class="nn">${i + 1}</td><td class="ex">${escXml(c)}</td>${grp.map(e => cell(e, i)).join('')}</tr>`).join('');
+      const totals = grp.map(e => { const r = byE[e]; return `<td class="tot">${r ? escXml(String(r.ok)) : ''}<span class="sl">/${r ? r.total : crits.length}</span></td>`; }).join('');
+      const pcts = grp.map(e => { const r = byE[e]; return `<td class="pct">${r ? escXml(String(Math.round(r.pct))) : ''}<span class="sl">%</span></td>`; }).join('');
+      return `<div class="pg${no < pages.length ? ' pgbrk' : ''}">
 <table style="margin-bottom:5px"><tr>
 <td class="logo">${logo ? `<img src="${logo}" alt="IMACAB">` : '<b>imacab</b>'}<div style="font-size:8px">Usine câbles</div></td>
 <td class="ttl"><div class="t1">Check-list de vérification des palans</div><div class="t3">« Filière Energie »</div></td>
-<td class="meta">PS-01/FC-10<br>Version : 06<br>Date de màj : 01/01/2027<br>Page : 1/1</td>
+<td class="meta">PS-01/FC-10<br>Version : 06<br>Date de màj : 01/01/2027<br>Page : ${no}/${pages.length}</td>
 </tr></table>
 <table class="fields" style="margin-bottom:5px"><tr>
 <td>Mois : <span class="u">${escXml(mLabel)}</span></td>
@@ -958,7 +938,7 @@ function buildPalansChecklistHtml(mois) {
 <tr><td colspan="3">Note : 1 = conforme et 0 = non-conforme</td></tr></table>
 <table>
 <thead>
-<tr><th colspan="2" style="border:0"></th><th colspan="${nM}">Capacité et Zone</th></tr>
+<tr><th colspan="2" style="border:0"></th><th colspan="${grp.length}">Capacité et Zone</th></tr>
 <tr><th class="nn">N°</th><th class="ex">Exigences</th>${head}</tr>
 </thead>
 <tbody>
@@ -968,6 +948,29 @@ ${rows}
 </tbody>
 </table>
 <table style="margin-top:5px"><tr class="visa"><td>Visa animateur SST</td></tr></table>
+</div>`;
+    };
+    return `<div class="clz clzp">
+<style>
+@media print{@page{size:A4 landscape;margin:7mm}.pgbrk{page-break-after:always}}
+.clzp{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:10px;max-width:900px;margin:0 auto}
+.clzp .pg+.pg{margin-top:18px}
+.clzp table{border-collapse:collapse;width:100%}
+.clzp td,.clzp th{border:1px solid #000;padding:2px 4px;vertical-align:middle}
+.clzp .logo{width:140px;text-align:center}.clzp .logo img{max-height:40px}
+.clzp .ttl{text-align:center}.clzp .ttl .t1{font-size:16px;font-weight:800}.clzp .ttl .t3{font-size:12px;font-weight:700;font-style:italic}
+.clzp .meta{width:150px;font-size:10px;line-height:1.5}
+.clzp .fields td{border:0;padding:3px 2px;font-size:10px}.clzp .fields .u{display:inline-block;min-width:110px;border-bottom:1px dotted #000}
+.clzp thead th{text-align:center;font-weight:800}
+.clzp th .cap{display:block;font-size:8px;font-weight:400}
+.clzp .nn{width:20px;text-align:center;font-weight:700}
+.clzp .ex{text-align:left;width:auto}
+.clzp td.v,.clzp .tot,.clzp .pct{text-align:center;font-weight:700}
+.clzp .trow td{font-weight:800;background:#ededed;text-align:center}
+.clzp .sl{font-weight:700;margin-left:1px}
+.clzp .visa td{height:44px;vertical-align:top;font-weight:700}
+</style>
+${pages.map((g, k) => page(g, k + 1)).join('')}
 </div>`;
   }
 
