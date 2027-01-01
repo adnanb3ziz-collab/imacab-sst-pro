@@ -267,3 +267,12 @@ summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;
 .cyg-t{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 8px;font-size:.92rem}
 .cyg-t b{font-weight:700}
 .cyg-t small{color:var(--gris)}
+
+/* ── Check-lists enregistrées : sessions par date ── */
+.lt-sess-w{display:grid;gap:12px;padding-top:6px}
+.lt-sess{border-top:1px solid var(--trait);padding-top:11px}
+.lt-sess:first-child{border-top:0}
+.lt-sess-t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lt-sess-t small{display:block;color:var(--gris);font-size:.82rem}
+.lt-sess-t em{font-style:normal;font-weight:750;font-variant-numeric:tabular-nums}
+.lt-mch{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}
