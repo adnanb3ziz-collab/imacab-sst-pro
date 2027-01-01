@@ -610,6 +610,8 @@ function inferGravite(critCat, organe) {
     const s = (c + ' ' + o).trim();
     // Améliorations are never NC Majeures
     if (inferActionNature(o) === 'Amélioration') return 'MIN';
+    // Palans : seuls « présence d'huile sur la chaîne de levage » et « bruit du moteur » sont Mineurs (pas de FO-02 forcée) ; le reste est Majeur
+    if ((c.includes('palan') || c.includes('levage')) && /\bhuile\b|\bbruit\b/i.test(o)) return 'MIN';
     // 5S (traçage, peinture, rangement, propreté, déchets, fuites mineures) -> always Mineure
     if (c.includes('traçage') || c.includes('5s') || c.includes('fuites') || c.includes('propreté')) {
       if (!s.includes('silane') && !s.includes('gaz') && !s.includes('incendie')) return 'MIN';
@@ -919,7 +921,7 @@ function buildPalansChecklistHtml(mois) {
     const mLabel = (() => { try { return new Date(m + '-01T12:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); } catch (e) { return m; } })();
     const anim = (equips.map(e => byE[e]).find(Boolean) || {}).animateur || S.animateur || '';
     const pages = [equips.slice(0, 6), equips.slice(6)].filter(g => g.length);
-    const cell = (e, i) => { const r = byE[e]; if (!r) return '<td></td>'; const v = r.scores ? r.scores[i] : undefined; if (v == null || v === 'NA') return '<td></td>'; return `<td class="v">${escXml(String(v))}</td>`; };
+    const cell = (e, i) => { const r = byE[e]; if (!r) return '<td></td>'; const v = r.scores ? r.scores[i] : undefined; if (v === 'NA') return '<td class="na"></td>'; if (v == null) return '<td></td>'; return `<td class="v">${escXml(String(v))}</td>`; };
     const page = (grp, no) => {
       const head = grp.map(e => { const p = String(e).split('—'); const cap = p[0].trim(); const nm = p.slice(1).join('—').trim() || e; return `<th><span class="cap">${escXml(cap)}</span>${escXml(nm)}</th>`; }).join('');
       const rows = crits.map((c, i) => `<tr><td class="nn">${i + 1}</td><td class="ex">${escXml(c)}</td>${grp.map(e => cell(e, i)).join('')}</tr>`).join('');
@@ -966,6 +968,7 @@ ${rows}
 .clzp .nn{width:20px;text-align:center;font-weight:700}
 .clzp .ex{text-align:left;width:auto}
 .clzp td.v,.clzp .tot,.clzp .pct{text-align:center;font-weight:700}
+.clzp td.na{background:#b9b9b9}
 .clzp .trow td{font-weight:800;background:#ededed;text-align:center}
 .clzp .sl{font-weight:700;margin-left:1px}
 .clzp .visa td{height:44px;vertical-align:top;font-weight:700}
