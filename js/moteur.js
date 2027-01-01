@@ -453,6 +453,21 @@ const PALANS_CRITERIA = [
     'Le chariot de déplacement est en bon état'
   ];
 
+// Critères non applicables (N.A., grisés) par palan — index 0-based dans PALANS_CRITERIA
+const PALANS_NA = {
+    '5T — RL 1600': [4, 5, 12, 13, 14],
+    '5T — ARMURE': [12, 13, 14],
+    '5T — DRUM TWISTER': [4, 5, 12, 13, 14],
+    '0.5T — GAINEUSE 1': [6, 7, 11, 12],
+    '2T — GAINEUSE 3': [0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 16, 17],
+    '2T — TRO 1': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 17, 19, 20],
+    '0.5T — ARMEUSE 1/2': [7, 8, 11, 13],
+    '0.5T — ARMEUSE 3': [7, 8, 11, 13],
+    '0.5T — ARMEUSE 4': [7, 8, 11, 13],
+    '0.5T — ARMEUSE 5': [7, 8, 11, 13],
+    '0.5T — NICOLETTI 1': [7, 8, 11, 13]
+  };
+
 const PALANS_EMPLACEMENTS = [
     'Boîte à commande',
     "Arrêt d'urgence",
@@ -921,11 +936,11 @@ function buildPalansChecklistHtml(mois) {
     const mLabel = (() => { try { return new Date(m + '-01T12:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); } catch (e) { return m; } })();
     const anim = (equips.map(e => byE[e]).find(Boolean) || {}).animateur || S.animateur || '';
     const pages = [equips.slice(0, 6), equips.slice(6)].filter(g => g.length);
-    const cell = (e, i) => { const r = byE[e]; if (!r) return '<td></td>'; const v = r.scores ? r.scores[i] : undefined; if (v === 'NA') return '<td class="na"></td>'; if (v == null) return '<td></td>'; return `<td class="v">${escXml(String(v))}</td>`; };
+    const cell = (e, i) => { if ((PALANS_NA[e] || []).includes(i)) return '<td class="na"></td>'; const r = byE[e]; if (!r) return '<td></td>'; const v = r.scores ? r.scores[i] : undefined; if (v === 'NA') return '<td class="na"></td>'; if (v == null) return '<td></td>'; return `<td class="v">${escXml(String(v))}</td>`; };
     const page = (grp, no) => {
       const head = grp.map(e => { const p = String(e).split('—'); const cap = p[0].trim(); const nm = p.slice(1).join('—').trim() || e; return `<th><span class="cap">${escXml(cap)}</span>${escXml(nm)}</th>`; }).join('');
       const rows = crits.map((c, i) => `<tr><td class="nn">${i + 1}</td><td class="ex">${escXml(c)}</td>${grp.map(e => cell(e, i)).join('')}</tr>`).join('');
-      const totals = grp.map(e => { const r = byE[e]; return `<td class="tot">${r ? escXml(String(r.ok)) : ''}<span class="sl">/${r ? r.total : crits.length}</span></td>`; }).join('');
+      const totals = grp.map(e => { const mMax = crits.length - (PALANS_NA[e] || []).length; const r = byE[e]; return `<td class="tot">${r ? escXml(String(r.ok)) : ''}<span class="sl">/${r ? (r.total || mMax) : mMax}</span></td>`; }).join('');
       const pcts = grp.map(e => { const r = byE[e]; return `<td class="pct">${r ? escXml(String(Math.round(r.pct))) : ''}<span class="sl">%</span></td>`; }).join('');
       return `<div class="pg${no < pages.length ? ' pgbrk' : ''}">
 <table style="margin-bottom:5px"><tr>
@@ -4130,5 +4145,5 @@ const DP_ITEMS = [
     { key: 'habilitations', short: 'Habilitations', label: 'Autorisations de conduite & Habilitations électriques (BT)' },
     { key: 'conformite', short: 'Conformité engins', label: 'Certificats de conformité / contrôle des engins & matériel' }
   ];
-return{titreOrgane:t=>t?grand(lierOrgane(String(t).trim())):'',strictTxt,risqueDe,lignesTxt,avecLieu,decrireGroupe,texteOrgane,bind(d){db=d},liens(v){liensSurs=!!v},today(t){TODAY=t},settings(s){S=Object.assign(S,s)},bilan(o,dl){Object.assign(bilanState,o);_dl=dl;buildBilanPptx()},getAgentTechniqueForMachine,formatCanalTech,matchCritCat,isTechCanal,critItemMax,parsePipeRows,ecartMatchesChecklistItem,normPlainTxt,getFo21ActionSource,findLinkedEnqueteForEcart,normMach,getFo21ActionEtat,formatEcartTitle,cleanZoneLabel,findZoneForTournee,ZONES_TOURNEE,getEffectiveTourneeScores,fmtFrDate,buildZip,u16,u32,crc32,buildSheetXml,escXml,colName,normEmp,machinesMatchCross,PALAN_TO_MACHINES,findLinkedEcartsForEnquete,findLinkedEcartForEnquete,getFo21MajActionsForReport,inferGravite,inferActionNature,buildProHseActionFromCrit,IMACAB_SMART_STATES,IMACAB_SMART_CATS,PERMIS_SVG,PERMIS_META,CONSIGNATION_OPTS,CHIMIQUE_OPTS,FEU_OPTS,HAUTEUR_OPTS,ORGANES_ZONES,ORGANES_ZONES_HIST,zoneForRecord,buildWhatsAppEcartMessage,buildBilanPptx,getBilanMetrics,isGraveBonCriterion,PALANS_EMPLACEMENTS,PALANS_EQUIP,PALANS_CRITERIA,DP_ITEMS,STAGE_PRESETS,FO02_TYPE_PRESETS,getOrganesItemsForMachine,getOrganesItemsForZone,critItemLabel,matchSmartTemplates,SST_TEMPLATES,normSmartStr,resolveSmartVariant,SMART_VARIANT_DESCS,classifyNcTypologie,buildOfficialZoneChecklistHtml,buildPalansChecklistHtml,getChecklistPlanifObsForMachine,buildPpPaperHtml,__splitRiskPairs,__normalizePpRiskRows,buildPermisPaperHtml,renderPermisPictosBar,permisHasVal,buildTourneeZoneDocxBlob,b64ToUint8,makeInlinePngXml,buildPreuveAvantApresDocxBlob,makeDocxDrawingXml,dataUrlToUint8,formatPreuveCanalInfo,buildFlashSstDocxBlob,cleanFlashLieu,buildPpDocxBlob,renderBundleDocx,parsePeopleLines,buildPermisDocxBlob,buildOfficialDocxFromBody,buildFo04DocxBlob,buildFo21DocxBlob,buildFo02DocxBlob};
+return{titreOrgane:t=>t?grand(lierOrgane(String(t).trim())):'',strictTxt,risqueDe,lignesTxt,avecLieu,decrireGroupe,texteOrgane,bind(d){db=d},liens(v){liensSurs=!!v},today(t){TODAY=t},settings(s){S=Object.assign(S,s)},bilan(o,dl){Object.assign(bilanState,o);_dl=dl;buildBilanPptx()},getAgentTechniqueForMachine,formatCanalTech,matchCritCat,isTechCanal,critItemMax,parsePipeRows,ecartMatchesChecklistItem,normPlainTxt,getFo21ActionSource,findLinkedEnqueteForEcart,normMach,getFo21ActionEtat,formatEcartTitle,cleanZoneLabel,findZoneForTournee,ZONES_TOURNEE,getEffectiveTourneeScores,fmtFrDate,buildZip,u16,u32,crc32,buildSheetXml,escXml,colName,normEmp,machinesMatchCross,PALAN_TO_MACHINES,findLinkedEcartsForEnquete,findLinkedEcartForEnquete,getFo21MajActionsForReport,inferGravite,inferActionNature,buildProHseActionFromCrit,IMACAB_SMART_STATES,IMACAB_SMART_CATS,PERMIS_SVG,PERMIS_META,CONSIGNATION_OPTS,CHIMIQUE_OPTS,FEU_OPTS,HAUTEUR_OPTS,ORGANES_ZONES,ORGANES_ZONES_HIST,zoneForRecord,buildWhatsAppEcartMessage,buildBilanPptx,getBilanMetrics,isGraveBonCriterion,PALANS_EMPLACEMENTS,PALANS_EQUIP,PALANS_CRITERIA,PALANS_NA,DP_ITEMS,STAGE_PRESETS,FO02_TYPE_PRESETS,getOrganesItemsForMachine,getOrganesItemsForZone,critItemLabel,matchSmartTemplates,SST_TEMPLATES,normSmartStr,resolveSmartVariant,SMART_VARIANT_DESCS,classifyNcTypologie,buildOfficialZoneChecklistHtml,buildPalansChecklistHtml,getChecklistPlanifObsForMachine,buildPpPaperHtml,__splitRiskPairs,__normalizePpRiskRows,buildPermisPaperHtml,renderPermisPictosBar,permisHasVal,buildTourneeZoneDocxBlob,b64ToUint8,makeInlinePngXml,buildPreuveAvantApresDocxBlob,makeDocxDrawingXml,dataUrlToUint8,formatPreuveCanalInfo,buildFlashSstDocxBlob,cleanFlashLieu,buildPpDocxBlob,renderBundleDocx,parsePeopleLines,buildPermisDocxBlob,buildOfficialDocxFromBody,buildFo04DocxBlob,buildFo21DocxBlob,buildFo02DocxBlob};
 })();
