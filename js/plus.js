@@ -3,9 +3,9 @@
 /* Rappels du jour : zones restantes, permis et plans échus, bons qui tardent, contrôles du mois. */
 function rappels() {
   if (!admin()) return ''; const j = jour(), k = 'pro_rap_' + j; try { if (localStorage.getItem(k)) return ''; } catch { }
-  const fo = D().rapports.some(r => r.date === j), t = faits(), z = fo ? [] : zonesJour(j).map(i => M.ZONES_TOURNEE.find(x => x.id === i)).filter(x => x && !x.machines.some(m => t.some(y => memeM(y.machine, m)))), ech = c => D()[c].filter(p => p.statut !== 'Clôturé' && (p.dateFin || p.dateDebut || '') <= j), pm = ech('permis'), pl = ech('plansPrev'), at = D().ecarts.filter(e => attente(e) && age(e) >= 3), rt = D().ecarts.filter(e => ouvert(e) && e.datePrevue && e.datePrevue < j), mo = j.slice(0, 7), or = +j.slice(8) >= 20 ? M.ORGANES_ZONES.flatMap(x => x.machines).filter(m => !D().organes.some(x => memeM(x.machine, m) && (x.date || '').startsWith(mo))).length : 0;
-  const s = (n, a, b) => `${n} ${n > 1 ? b : a}`, l = [z.length && ['#/terrain', 'tournee', `Check-lists restantes : ${z.map(x => x.name).join(', ')}`], pm.length && ['#/permis', 'permis', `${s(pm.length, 'permis à clôturer', 'permis à clôturer')} : ${pm.slice(0, 2).map(p => p.lieu).join(', ')}`], pl.length && ['#/plans', 'plans', s(pl.length, 'plan de prévention échu', 'plans de prévention échus')], at.length && ['#/ecarts?f=bon', 'ecart', s(at.length, 'écart attend son bon depuis 3 jours ou plus', 'écarts attendent leur bon depuis 3 jours ou plus')], rt.length && ['#/ecarts', 'historique', s(rt.length, 'action a dépassé sa date prévue', 'actions ont dépassé leur date prévue')], or && ['#/terrain/organes', 'organes', s(or, 'machine sans contrôle des organes ce mois', 'machines sans contrôle des organes ce mois')]].filter(Boolean);
-  return l.length ? H`<section class="carte rapl"><div class="ct"><h2>À faire aujourd’hui</h2><button class="lien" data-a="rapFin">Masquer</button></div>${l.map(([h, i, x]) => H`<button class="ligne" data-a="go" data-h="${h}">${i3(i)}<span><b>${x}</b></span>${ic('next')}</button>`)}</section>` : '';
+  const fo = D().rapports.some(r => r.date === j), t = faits(), z = fo ? [] : zonesJour(j).map(i => M.ZONES_TOURNEE.find(x => x.id === i)).filter(x => x && !x.machines.some(m => t.some(y => memeM(y.machine, m)))), ech = c => D()[c].filter(p => p.statut !== 'Clôturé' && (p.dateFin || p.dateDebut || '') <= j), pm = ech('permis'), pl = ech('plansPrev'), at = D().ecarts.filter(e => attente(e) && age(e) >= 3), rt = D().ecarts.filter(e => ouvert(e) && e.datePrevue && e.datePrevue < j), sd = D().ecarts.filter(sansDate), mo = j.slice(0, 7), or = +j.slice(8) >= 20 ? M.ORGANES_ZONES.flatMap(x => x.machines).filter(m => !D().organes.some(x => memeM(x.machine, m) && (x.date || '').startsWith(mo))).length : 0;
+  const s = (n, a, b) => `${n} ${n > 1 ? b : a}`, l = [z.length && ['#/terrain', 'tournee', `Check-lists restantes : ${z.map(x => x.name).join(', ')}`], pm.length && ['#/permis', 'permis', `${s(pm.length, 'permis à clôturer', 'permis à clôturer')} : ${pm.slice(0, 2).map(p => p.lieu).join(', ')}`], pl.length && ['#/plans', 'plans', s(pl.length, 'plan de prévention échu', 'plans de prévention échus')], at.length && ['#/ecarts?f=bon', 'ecart', s(at.length, 'écart attend son bon depuis 3 jours ou plus', 'écarts attendent leur bon depuis 3 jours ou plus')], sd.length && ['!datesPrev', 'ecart', s(sd.length, 'écart planifié sans date prévue', 'écarts planifiés sans date prévue')], rt.length && ['!relances', 'historique', s(rt.length, 'action a dépassé sa date prévue', 'actions ont dépassé leur date prévue')], or && ['#/terrain/organes', 'organes', s(or, 'machine sans contrôle des organes ce mois', 'machines sans contrôle des organes ce mois')]].filter(Boolean);
+  return l.length ? H`<section class="carte rapl"><div class="ct"><h2>À faire aujourd’hui</h2><button class="lien" data-a="rapFin">Masquer</button></div>${l.map(([h, i, x]) => H`<button class="ligne" data-a="${h[0] === '!' ? h.slice(1) : 'go'}" data-h="${h}">${i3(i)}<span><b>${x}</b></span>${ic('next')}</button>`)}</section>` : '';
 }
 Act.rapFin = () => { try { localStorage.setItem('pro_rap_' + jour(), 1); } catch { } rendre(); };
 
@@ -138,3 +138,50 @@ function corrigerDoubles() {
   });
   Base.enregistrer('config', { id: 'corr_doubles', le: jour() });
 }
+
+/* ───── Dates prévues, relances par agent, récidives ───── */
+const plusJours = n => jour(new Date(Date.now() + n * 864e5));
+const minDate = ids => ids.map(i => (Base.trouver('ecarts', i) || {}).date || '').sort().at(-1) || '';
+async function quandPrevu(t, min) {
+  let d = await choisir(t, [{ l: `Dans 3 jours, le ${frDate(plusJours(3))}`, v: plusJours(3) }, { l: `Dans 1 semaine, le ${frDate(plusJours(7))}`, v: plusJours(7) }, { l: `Dans 2 semaines, le ${frDate(plusJours(14))}`, v: plusJours(14) }, { l: `Dans 1 mois, le ${frDate(plusJours(30))}`, v: plusJours(30) }, { l: 'Autre date…', v: 'x' }]);
+  if (d === 'x') { d = await demander('Date prévue', '', 'date'); if (!/^\d{4}-\d\d-\d\d$/.test(d || '')) return ''; }
+  if (d && min && d < min) { dire(`Impossible : l’écart a été détecté le ${frDate(min)}.`, 'ko'); return ''; } return d || '';
+}
+Act.datePrev = async ds => { const e = Base.trouver('ecarts', ds.id), d = e && await quandPrevu('Prévu pour quand ?', e.date); if (!d) return; lierFo02(Base.modifier('ecarts', e.id, { datePrevue: d })); dire(`Prévu le ${frDate(d)}.`); revoir(Act.ecartVoir, ds); };
+/* Tous les écarts planifiés sans date, un groupe par bon : une date par groupe, ou la même pour tout. Rien n'est écrit avant « Enregistrer ». */
+Act.datesPrev = () => {
+  const l = D().ecarts.filter(sansDate).sort((a, b) => a.date.localeCompare(b.date)), g = new Map(); if (!l.length) return dire('Tous les écarts planifiés ont une date.', 'info');
+  l.forEach(e => { const k = M.normMach(e.machine) + '|' + (numBon(e) || e.id); g.set(k, [...(g.get(k) || []), e]); }); const G = [...g.values()];
+  Feuille.ouvrir({ titre: 'Dates prévues', sous: `${l.length} écarts planifiés sans date`, icone: 'ecart', protege: true, corps: H`<section class="carte"><h2>La même date pour tous</h2><div class="chips">${[[7, '1 semaine'], [14, '2 semaines'], [30, '1 mois'], [60, '2 mois']].map(([n, t]) => H`<button type="button" class="chip" data-tous="${plusJours(n)}">${t}</button>`)}<button type="button" class="chip" data-tous="">Vider</button></div><p class="muet">Puis changez ceux que vous voulez. Une ligne laissée vide ne change pas.</p></section>${G.map((x, i) => H`<section class="carte dp"><b>${x[0].machine}</b><small>${numBon(x[0]) ? motBon(x[0].bon) + ', ' : ''}ouvert depuis ${Math.max(...x.map(age))} jours</small><p>${x.map(nomComposant).join(', ')}</p><input type="date" data-dp="${i}" min="${minDate(x.map(e => e.id))}" aria-label="Date prévue, ${x[0].machine}"></section>`)}`, pied: H`<button class="b or plein" data-x="poser">Enregistrer les dates</button>`, pret(f) {
+    f.el.addEventListener('click', ev => {
+      const t = ev.target.closest('[data-tous]'); if (t) { $$('[data-dp]', f.el).forEach(i => i.value = t.dataset.tous); $$('[data-tous]', f.el).forEach(b => b.classList.toggle('on', b === t && !!t.dataset.tous)); f.sale = true; return; }
+      if (!ev.target.closest('[data-x=poser]')) return; const v = $$('[data-dp]', f.el).filter(i => i.value).map(i => [G[i.dataset.dp], i.value, i]); if (!v.length) return dire('Choisissez au moins une date.', 'ko');
+      const ko = v.find(([x, d]) => d < minDate(x.map(e => e.id))); if (ko) { ko[2].scrollIntoView({ block: 'center' }); return dire(`${ko[0][0].machine} : la date est avant la détection.`, 'ko'); }
+      const n = v.reduce((a, x) => a + x[0].length, 0); avecRetour(() => v.forEach(([x, d]) => x.forEach(e => lierFo02(Base.modifier('ecarts', e.id, { datePrevue: d })))), `${n} écart${n > 1 ? 's' : ''} : date prévue enregistrée.`); Feuille.fermer(true); setTimeout(rendre, 300);
+    });
+  } });
+};
+/* En retard = date prévue dépassée, ou sans date depuis plus de 30 jours, ou bon attendu depuis 3 jours. */
+const enRetard = e => ouvert(e) && (e.datePrevue ? e.datePrevue < jour() : attente(e) ? age(e) >= 3 : age(e) > 30);
+const agentDe = e => e.canal === 'Agent 5S' ? agent5s(e.machine) || 'Agent 5S' : (n => n === 'Agent Technique' ? (/^Agent Technique \((.+)\)$/.exec(e.canal || '') || [])[1] || n : n)(M.getAgentTechniqueForMachine(e.machine));
+function texteRelance(nom, l) {
+  const jr = d => Math.floor((new Date(jour()) - new Date(d)) / 864e5), g = new Map(); l.forEach(e => { const k = M.normMach(e.machine); g.set(k, [...(g.get(k) || []), e]); });
+  const etat = e => [e.bon ? motBon(e.bon) : 'bon à établir', e.datePrevue ? (e.datePrevue < jour() ? `prévu le ${frDate(e.datePrevue)}, ${jr(e.datePrevue)} jour${jr(e.datePrevue) > 1 ? 's' : ''} de retard` : `prévu le ${frDate(e.datePrevue)}`) : `ouvert depuis ${age(e)} jours`, recidives(e).length ? 'récidive' : ''].filter(Boolean).join(', ');
+  return `*Relance SST du ${frDate(jour())}*\nBonjour${/^Agent/.test(nom) ? '' : ' ' + nom},\n${l.length > 1 ? `${l.length} écarts attendent` : 'Un écart attend'} votre intervention :\n\n` + [...g.values()].map(x => `*${x[0].machine}*\n` + x.sort((a, b) => a.date.localeCompare(b.date)).map(e => `- ${nomComposant(e)}${amelio(e) ? ', amélioration' : ''} : ${etat(e)}`).join('\n')).join('\n\n') + '\n\nMerci de me donner la date d’intervention pour chacun.';
+}
+Act.relances = () => {
+  let q = 'r'; const G = () => { const g = new Map(); D().ecarts.filter(q === 'r' ? enRetard : ouvert).forEach(e => { const k = agentDe(e); g.set(k, [...(g.get(k) || []), e]); }); return [...g].sort((a, b) => b[1].length - a[1].length); };
+  const corps = () => { const l = G(); return H`${l.length ? l.map(([n, x]) => H`<section class="carte rl"><div class="ct"><h2>${n}</h2>${pill(`${x.length} écart${x.length > 1 ? 's' : ''}`, 'rouge')}</div><textarea rows="9" aria-label="Message pour ${n}">${texteRelance(n, x)}</textarea><div class="acts"><button type="button" class="b fin" data-x="cp">${ic('copy')} Copier</button><button type="button" class="b vertb" data-x="wa">${ic('wa')} WhatsApp</button></div></section>`) : vide('cloture', 'Aucun retard', 'Aucun écart à relancer aujourd’hui.')}`; };
+  Feuille.ouvrir({ titre: 'Relancer les agents', sous: 'Un message par agent', icone: 'historique', corps: H`<div class="seg"><button type="button" data-q="r" class="on">En retard</button><button type="button" data-q="t">Tous les ouverts</button></div><div id="rl">${corps()}</div>`, pret(f) {
+    f.el.addEventListener('click', async e => {
+      const s = e.target.closest('[data-q]'), x = e.target.closest('[data-x=cp],[data-x=wa]'); if (s) { q = s.dataset.q; $$('[data-q]', f.el).forEach(b => b.classList.toggle('on', b === s)); $('#rl', f.el).innerHTML = H`${brut(String(corps()))}`; return; }
+      if (!x) return; const t = $('textarea', x.closest('.rl')).value; if (x.dataset.x === 'cp') { await navigator.clipboard.writeText(t); dire('Texte copié.'); } else partager(t);
+    });
+  } });
+};
+function motRecid(l) { const r = l.filter(e => recidives(e).length); if (r.length) setTimeout(() => dire(`Récidive sur ${r[0].machine} : ${nomEc(r[0])} déjà réparé le ${frDate(recidives(r[0])[0].dateReal)}.`, 'ko', ['Voir', () => Act.ecartVoir({ id: r[0].id })]), 1600); }
+/* Correction demandée le 01/01/2027 : bon 1039455, détecté le 05/11/2026 et réalisé le 11/11/2026. Ne touche que l'ancienne saisie inversée, une seule fois. */
+Base.surChange(() => {
+  if (Base.role !== 'admin' || Base.etat !== 'ok') return; const e = Base.trouver('ecarts', 'ec10');
+  if (e && e.bon === '1039455' && e.date === '2026-10-18' && e.dateReal === '2026-10-11') { Base.modifier('ecarts', 'ec10', { date: '2026-11-05', dateReal: '2026-11-11' }); dire('Gaineuse 2, bon 1039455 : dates corrigées.'); }
+});
