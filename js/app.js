@@ -17,7 +17,8 @@ let derniere = '';
 function rendre() {
   if (document.body.dataset.etat !== 'app') return; let { v, p, q } = route(); if (!Object.hasOwn(Vues, v) || /^[tk]_|^(mensuel|machine)$/.test(v) || (Base.role === 'chef' && (!VUES_CHEF.includes(v) || (v === 'machines' && !p[0])))) { v = Base.role === 'chef' ? 'kpi' : 'accueil'; p = []; }
   const c = location.hash, mem = c === derniere; if (!mem) { Etat.n = 30; Etat.rech = ''; } derniere = c; const y = scrollY;
-  Etat.dets = []; $('#vue').innerHTML = (Base.role === 'chef' ? String(bascule(v)) : '') + String(Vues[v](p, q)) + listes(); Photos.brancher($('#vue')); if (!mem) { scrollTo(0, 0); $('#vue').classList.remove('entre'); void $('#vue').offsetWidth; $('#vue').classList.add('entre'); } else scrollTo(0, y);
+  document.body.dataset.vue = v; if (v === 'classeur' && $('#cls')) return Classeur.maj();
+  Etat.dets = []; $('#vue').innerHTML = (Base.role === 'chef' ? String(bascule(v)) : '') + String(Vues[v](p, q)) + listes(); Photos.brancher($('#vue')); if (!mem) { scrollTo(0, 0); $('#vue').classList.remove('entre'); void $('#vue').offsetWidth; $('#vue').classList.add('entre'); } else scrollTo(0, y); if (v === 'classeur') Classeur.monter();
   $$('#nav a').forEach(a => { const on = a.dataset.v === v || (a.dataset.v === 'accueil' && Base.role === 'chef' && v === 'machines'); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const og = $('#vue .ong .on'); if (og) og.parentNode.scrollLeft = og.offsetLeft - 60;
   if (v === 'kpi' && !mem && !matchMedia('(prefers-reduced-motion: reduce)').matches) $$('.pupitre b').forEach(compter);

@@ -69,9 +69,9 @@ const Base = (() => {
   const sauver = () => { if (demo) return; clearTimeout(tSauve); tSauve = setTimeout(() => Coffre.set('coffre', E).catch(() => dire('Mémoire du téléphone pleine : synchronisez puis libérez de l’espace.', 'ko')), 250); };
   const mettreEtat = s => { etat = s; ecoute.forEach(f => f('etat')); };
   const appliquer = (r, o) => { if (o.d) return null; r = r ? clone(r) : { id: o.id }; for (const k in o.p) if (o.p[k] === null) delete r[k]; else r[k] = clone(o.p[k]); return r; };
-  function op(c, id, p, d) {
+  function op(c, id, p, d, neuf) {
     const k = cleOp(c, id), x = E.file[k]; const o = x && !x.d ? x : { c, id, p: {} };
-    if (d) { o.d = 1; o.p = {}; } else { delete o.d; Object.assign(o.p, p); if (x && x.d) o.rest = 1; }
+    if (d) { o.d = 1; o.p = {}; } else { delete o.d; Object.assign(o.p, p); if (neuf || (x && x.d)) o.rest = 1; }
     o.n = (o.n || 0) + 1; E.file[k] = o;
   }
   const api = {
@@ -84,13 +84,13 @@ const Base = (() => {
     modeDemo(cols) { demo = true; E = vide(); for (const c in cols) cols[c].forEach(r => E.cols[c][r.id] = r); rebatir(); },
     enregistrer(c, r, silence) {
       if (E.role !== 'admin') return null;
-      const av = E.cols[c][r.id] || {}, p = {}; r = clone(r);
+      const neuf = !E.cols[c][r.id], av = E.cols[c][r.id] || {}, p = {}; r = clone(r);
       // Règle de l'usine : sans numéro, on attend le bon. « Sans bon » = réparé directement, donc toujours réalisé.
       if (c === 'ecarts') { const b = String(r.bon || '').trim(), num = b && !/^(sans|trait|cl[oô]tur)/i.test(b); if (r.statut === 'Réalisé') { if (!num) { r.sansBon = true; r.bon = 'Clôturé sans bon'; } else if (r.sansBon) r.sansBon = false; } else { r.statut = num ? 'Planifié' : 'Attente Bon'; if (!num && b) r.bon = ''; if (r.sansBon) r.sansBon = false; } }
       for (const k in r) if (r[k] === undefined) delete r[k]; else if (k !== 'id' && JSON.stringify(r[k]) !== JSON.stringify(av[k])) p[k] = r[k];
       for (const k in av) if (k !== 'id' && !(k in r)) p[k] = null;
       if (!Object.keys(p).length && E.cols[c][r.id]) return r;
-      E.cols[c][r.id] = r; op(c, r.id, p); rebatir(); sauver(); if (!silence) ecoute.forEach(f => f('donnees')); api.planifier(); return r;
+      E.cols[c][r.id] = r; op(c, r.id, p, 0, neuf); rebatir(); sauver(); if (!silence) ecoute.forEach(f => f('donnees')); api.planifier(); return r;
     },
     modifier(c, id, p) { const r = api.trouver(c, id); return r && api.enregistrer(c, Object.assign(clone(r), p)); },
     supprimer(c, id) { if (E.role !== 'admin') return; const r = E.cols[c][id]; delete E.cols[c][id]; op(c, id, {}, 1); rebatir(); sauver(); ecoute.forEach(f => f('donnees')); api.planifier(); return r; },
