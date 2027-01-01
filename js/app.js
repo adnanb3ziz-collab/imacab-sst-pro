@@ -1,6 +1,6 @@
 /* IMACAB SST PRO — démarrage, connexion, navigation */
 'use strict';
-const Etat = { date: jour(), poste: posteActuel(), mois: jour().slice(0, 7), annee: '', zone: '', rech: '', fz: '', tri: '', n: 30, qz: '', k: { an: '', mo: '', z: '', m: '', g: '', c: '', n: '', s: '', st: '', cat: '', du: '', au: '' }, fo: false, dets: [], og: new Set(), sel: null, se: 'statut', mq: '', vis: [] };
+const Etat = { date: jour(), poste: posteActuel(), mois: jour().slice(0, 7), annee: '', zone: '', rech: '', fz: '', tri: '', n: 30, qz: '', k: { an: '', mo: '', z: '', m: '', g: '', c: '', n: '', s: '', st: '', cat: '', du: '', au: '' }, fo: false, pf: { t: '', s: '', p: '', e: '', m: '' }, dets: [], og: new Set(), sel: null, se: 'statut', mq: '', vis: [] };
 const NAV = { admin: [['accueil', 'Accueil', '#/'], ['terrain', 'Terrain', '#/terrain'], null, ['ecarts', 'Écarts', '#/ecarts'], ['kpi', 'Pilotage', '#/kpi'], ['reglages', 'Réglages', '#/reglages']], chef: [] };
 /* Le chef a sa propre page : la machine scannée et le KPI Général, rien d’autre. */
 const VUES_CHEF = ['kpi', 'machines'];
@@ -103,6 +103,7 @@ function montrerDet(b, i) {
 }
 document.addEventListener('change', async e => {
   const t = e.target; if (t.dataset.ch) { Etat[t.dataset.ch] = t.value; rendre(); }
+  if (t.dataset.pf) { Etat.pf[t.dataset.pf] = t.value; rendre(); }
   if (t.dataset.kf) { Etat.k[t.dataset.kf] = t.value; Etat.fo = true; rendre(); }
   if ('phi' in t.dataset && t.files[0]) { const p = t.closest('.ph'); try { const r = await Photos.ajouter(t.files[0]); p.dataset.v = r; p.innerHTML = H`${F.photo(r)}`; Photos.brancher(p); p.dispatchEvent(new Event('input', { bubbles: true })); } catch { dire('Photo illisible.', 'ko'); } }
   if (t.dataset.signee && t.files[0]) { const p2 = t.dataset.pg === '2'; let r; try { r = await Photos.ajouter(t.files[0], 2000); } catch { return dire('Photo illisible.', 'ko'); } Base.modifier('enquetes', t.dataset.signee, p2 ? { photoFo02Signee2: r } : { photoFo02Signee: r, photoFo02SigneeDate: jour() }); dire(p2 ? 'Page 2 ajoutée.' : 'Fiche signée ajoutée. Le chef peut la consulter.'); const h = Feuille.haut(); if (h && h.refaire) h.refaire(); else if (!Feuille.n()) rendre(); }
