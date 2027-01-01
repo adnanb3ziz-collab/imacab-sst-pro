@@ -1059,9 +1059,9 @@ function classifyNcTypologie(ec) {
   }
 
 function getFo21ActionEtat(ec) {
-    if (ec.statut === 'Réalisé') return 'Soldé';
-    if (ec.bon || ec.statut === 'Bon en cours') return 'En cours';
-    return 'Planifié';
+    // Trois états seulement : soldé, planifié (un N° de bon existe), attente bon.
+    if (ec.statut === 'Réalisé' || ec.statut === 'Soldé') return 'Soldé';
+    return /\d{3,}/.test(String(ec.bon || '')) ? 'Planifié' : 'Attente bon';
   }
 
 function getFo21ActionSource(ec) {
@@ -1090,10 +1090,12 @@ function getFo21MajActionsForReport(r) {
           const proTxt = buildProHseActionFromCrit(c.label, tr.obs);
           seenMachCat.add(normMach(tr.machine) + '|' + cat);
           const linked = ecRows.find(e => normMach(e.machine) === normMach(tr.machine) && e.critCat === cat)
-            || allEcarts.find(e => normMach(e.machine) === normMach(tr.machine) && e.critCat === cat && e.statut !== 'Réalisé');
+            || allEcarts.find(e => normMach(e.machine) === normMach(tr.machine) && e.critCat === cat && e.statut !== 'Réalisé')
+            // Pas d'écart correctif : le point perdu vient d'une amélioration encore ouverte.
+            || (db.ecarts || []).find(e => normMach(e.machine) === normMach(tr.machine) && e.critCat === cat && e.statut !== 'Réalisé');
           const effGrav = (cat === 'Traçage / 5S' || cat === 'Fuites / Propreté')
             ? 'MIN'
-            : inferGravite(cat, linked ? (linked.organe || c.label) : c.label);
+            : inferGravite(cat, linked && inferActionNature(linked) !== 'Amélioration' ? (linked.organe || c.label) : c.label);
           if (effGrav === 'MAJ') {
             dayNcs.push({
               machine: tr.machine,
@@ -1101,7 +1103,8 @@ function getFo21MajActionsForReport(r) {
               desc: linked ? linked.desc : proTxt.desc,
               bon: linked ? linked.bon : '',
               resp: linked ? linked.resp : 'À affecter (Maintenance)',
-              statut: linked ? linked.statut : 'Planifié',
+              statut: linked ? linked.statut : 'Attente Bon',
+              nature: linked && inferActionNature(linked) === 'Amélioration' ? 'Amélioration' : 'Corrective',
               datePrevue: linked ? linked.datePrevue : '',
               source: linked ? linked.source : 'Tournée SST'
             });
@@ -1905,12 +1908,12 @@ function buildFo21DocxBlob(r) {
     const actList = ecRows.length ? ecRows.map(ec => [
       `${ec.machine} : ${ec.action || ec.desc}`,
       getFo21ActionSource(ec),
-      'Corrective',
+      ec.nature === 'Amélioration' ? 'Amélioration' : 'Corrective',
       ec.bon || 'Attente',
       ec.resp || '—',
       ec.datePrevue ? fmtFrDate(ec.datePrevue) : '—',
       getFo21ActionEtat(ec)
-    ]) : [[r.action || '—', r.source || 'Tournée SST', 'Corrective', r.bon || '—', r.resp || '—', '—', r.etat || 'Planifié']];
+    ]) : [[r.action || '—', r.source || 'Tournée SST', 'Corrective', r.bon || '—', r.resp || '—', '—', getFo21ActionEtat({ statut: r.etat, bon: r.bon })]];
 
     const scList = (r.scores || '').split(',').map(s => s.trim()).filter(Boolean);
     const repl = {
@@ -2293,7 +2296,7 @@ function buildPreuveAvantApresDocxBlob(enq, numLabel) {
       <w:p><w:pPr><w:spacing w:before="80" w:after="60"/></w:pPr>
         <w:r><w:rPr><w:b/><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">N° Fiche : </w:t></w:r><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">${escXml(numLabel || 'FO02')}   |   </w:t></w:r>
         <w:r><w:rPr><w:b/><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">N° Bon : </w:t></w:r><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">${escXml(bons.join(' / ') || 'Attente Bon')}   |   </w:t></w:r>
-        <w:r><w:rPr><w:b/><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">Statut : </w:t></w:r><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t>${escXml(isSolde ? 'Réalisé / Soldé' : multi ? `${lignes.filter(o => o.solde).length} sur ${lignes.length} réalisés` : 'En cours')}</w:t></w:r>
+        <w:r><w:rPr><w:b/><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">Statut : </w:t></w:r><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t>${escXml(isSolde ? 'Réalisé / Soldé' : multi ? `${lignes.filter(o => o.solde).length} sur ${lignes.length} réalisés` : /\d{3,}/.test(bons.join(' ')) ? 'Planifié' : 'Attente bon')}</w:t></w:r>
       </w:p>
       <w:p><w:pPr><w:spacing w:after="100"/></w:pPr>
         <w:r><w:rPr><w:b/><w:sz w:val="19"/></w:rPr><w:t xml:space="preserve">${escXml(canalInfo.label)} </w:t></w:r><w:r><w:rPr><w:sz w:val="19"/></w:rPr><w:t>${escXml(canalInfo.value)}</w:t></w:r>

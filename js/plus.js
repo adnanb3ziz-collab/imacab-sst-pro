@@ -210,3 +210,9 @@ Base.surChange(() => {
   Base.enregistrer('ecarts', { ...clone(e), ...t(2), id: 'am_2_b', statut: 'Réalisé', dateReal: '', remarqueTerrain: 'Fait. Date de réalisation à compléter.' }, true);
   Base.modifier('ecarts', 'am_2', { ...t(1), statut: 'Planifié', dateNC: !e.datePrevue, remarqueTerrain: 'Pas encore fait.' }); dire('Gaineuse 2 : enrouleurs 1 et 2 séparés.');
 });
+
+/* Trois états seulement dans les rapports : les anciens « En cours » sont remis selon le N° de bon. Une seule fois. */
+Base.surChange(() => {
+  if (Base.role !== 'admin' || Base.etat !== 'ok' || Base.demo || Base.trouver('config', 'corr_etats') || !D().rapports.length) return;
+  Base.enregistrer('config', { id: 'corr_etats', le: jour() }, true); D().rapports.forEach(r => { const x = r.etat && M.getFo21ActionEtat({ statut: r.etat, bon: r.bon }); if (x && x !== r.etat) Base.modifier('rapports', r.id, { etat: x }); });
+});
