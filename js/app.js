@@ -1,6 +1,6 @@
 /* IMACAB SST PRO — démarrage, connexion, navigation */
 'use strict';
-const Etat = { date: jour(), poste: posteActuel(), mois: jour().slice(0, 7), annee: '', zone: '', rech: '', fz: '', tri: '', n: 30, qz: '', k: { an: '', mo: '', z: '', m: '', g: '', c: '', n: '', s: '', st: '', cat: '', du: '', au: '' }, fo: false, pf: { t: '', s: '', p: '', e: '', m: '' }, dets: [], og: new Set(), sel: null, se: 'statut', mq: '', vis: [] };
+const Etat = { date: jour(), poste: posteActuel(), mois: jour().slice(0, 7), annee: '', zone: '', rech: '', fz: '', tri: '', n: 30, qz: '', k: { an: '', mo: '', z: '', m: '', g: '', c: '', n: '', s: '', st: '', cat: '', du: '', au: '' }, fo: false, pf: { t: '', s: '', p: '', e: '', m: '' }, fil: {}, page: '', dets: [], og: new Set(), sel: null, se: 'statut', mq: '', vis: [] };
 const NAV = { admin: [['accueil', 'Accueil', '#/'], ['terrain', 'Terrain', '#/terrain'], null, ['ecarts', 'Écarts', '#/ecarts'], ['kpi', 'Pilotage', '#/kpi'], ['reglages', 'Réglages', '#/reglages']], chef: [] };
 /* Le chef a sa propre page : la machine scannée et le KPI Général, rien d’autre. */
 const VUES_CHEF = ['kpi', 'machines'];
@@ -16,9 +16,10 @@ function route() { const [p, q] = (location.hash.replace(/^#\/?/, '') || (Base.r
 let derniere = '';
 function rendre() {
   if (document.body.dataset.etat !== 'app') return; let { v, p, q } = route(); if (!Object.hasOwn(Vues, v) || /^[tk]_|^(mensuel|machine)$/.test(v) || (Base.role === 'chef' && (!VUES_CHEF.includes(v) || (v === 'machines' && !p[0])))) { v = Base.role === 'chef' ? 'kpi' : 'accueil'; p = []; }
+  if (v !== Etat.page) { Etat.page = v; Etat.fil = {}; Etat.fz = ''; for (const k in Etat.pf) Etat.pf[k] = ''; }
   const c = location.hash, mem = c === derniere; if (!mem) { Etat.n = 30; Etat.rech = ''; } derniere = c; const y = scrollY;
   document.body.dataset.vue = v; if (v === 'classeur' && $('#cls')) return Classeur.maj();
-  Etat.dets = []; $('#vue').innerHTML = (Base.role === 'chef' ? String(bascule(v)) : '') + String(Vues[v](p, q)) + listes(); Photos.brancher($('#vue')); if (!mem) { scrollTo(0, 0); $('#vue').classList.remove('entre'); void $('#vue').offsetWidth; $('#vue').classList.add('entre'); } else scrollTo(0, y); if (v === 'classeur') Classeur.monter();
+  Etat.dets = []; $('#vue').innerHTML = (Base.role === 'chef' ? String(bascule(v)) : '') + String(Vues[v](p, q)) + listes(); Photos.brancher($('#vue')); if (!mem) { scrollTo(0, 0); $('#vue').classList.remove('entre'); void $('#vue').offsetWidth; $('#vue').classList.add('entre'); } else { $('#vue').classList.remove('entre'); scrollTo(0, y); } $$('#vue .chips .on').forEach(x => { const c = x.parentNode; if (c.scrollWidth > c.clientWidth) c.scrollLeft = x.offsetLeft - c.offsetLeft - 40; }); if (v === 'classeur') Classeur.monter();
   $$('#nav a').forEach(a => { const on = a.dataset.v === v || (a.dataset.v === 'accueil' && Base.role === 'chef' && v === 'machines'); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const og = $('#vue .ong .on'); if (og) og.parentNode.scrollLeft = og.offsetLeft - 60;
   if (v === 'kpi' && !mem && !matchMedia('(prefers-reduced-motion: reduce)').matches) $$('.pupitre b').forEach(compter);
@@ -102,7 +103,8 @@ function montrerDet(b, i) {
   requestAnimationFrame(() => p.scrollIntoView({ behavior: 'smooth', block: 'nearest' })); if (p.offsetHeight > innerHeight * .6) scrollBy({ top: Math.max(0, p.getBoundingClientRect().top - innerHeight * .42), behavior: 'smooth' });
 }
 document.addEventListener('change', async e => {
-  const t = e.target; if (t.dataset.ch) { Etat[t.dataset.ch] = t.value; rendre(); }
+  const t = e.target; if (t.dataset.ch) { Etat[t.dataset.ch] = t.value; if (t.dataset.ch === 'fz' && Etat.fil.ecarts) Etat.fil.ecarts.q = ''; rendre(); }
+  if (t.dataset.fil) { const [p, k] = t.dataset.fil.split('|'), P = Etat.fil[p] = Etat.fil[p] || {}; P[k] = t.value; if (k === 'z') P.q = ''; rendre(); }
   if (t.dataset.pf) { Etat.pf[t.dataset.pf] = t.value; rendre(); }
   if (t.dataset.kf) { Etat.k[t.dataset.kf] = t.value; Etat.fo = true; rendre(); }
   if ('phi' in t.dataset && t.files[0]) { const p = t.closest('.ph'); try { const r = await Photos.ajouter(t.files[0]); p.dataset.v = r; p.innerHTML = H`${F.photo(r)}`; Photos.brancher(p); p.dispatchEvent(new Event('input', { bubbles: true })); } catch { dire('Photo illisible.', 'ko'); } }
@@ -111,7 +113,7 @@ document.addEventListener('change', async e => {
   if (t.dataset.phec && t.files[0]) { const [id, k] = t.dataset.phec.split('|'); let r; try { r = await Photos.ajouter(t.files[0]); } catch { return dire('Photo illisible.', 'ko'); } Base.modifier('ecarts', id, { [k]: r, [k.replace('2', '') + 'Date']: datePhoto(t.files[0]) }); dire(k === 'photoAvant' ? 'Photo Avant ajoutée.' : 'Photo Après ajoutée.'); const h = Feuille.haut(); if (h && h.refaire) h.refaire(); return; }
   if (t.dataset.apres && t.files[0]) { const [c, id] = t.dataset.apres.split('|'), r = await Photos.ajouter(t.files[0]); Base.modifier(c, id, { photoApres: r, photoApresDate: datePhoto(t.files[0]) }); dire('Photo Après ajoutée.'); }
 });
-let tR; document.addEventListener('input', e => { if (e.target.dataset.in === 'rech') { Etat.rech = e.target.value; clearTimeout(tR); tR = setTimeout(() => { const { v, p, q } = route(), d = document.createElement('div'); d.innerHTML = String(Vues[v](p, q)); const n = $('#liste', d); if (n && $('#liste')) $('#liste').replaceWith(n); }, 180); } });
+let tR; document.addEventListener('input', e => { if (e.target.dataset.in === 'rech') { Etat.rech = e.target.value; clearTimeout(tR); tR = setTimeout(() => { const { v, p, q } = route(), d = document.createElement('div'); d.innerHTML = String(Vues[v](p, q)); const n = $('#liste', d); if (n && $('#liste')) { $('#liste').replaceWith(n); Photos.brancher(n); } }, 180); } });
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.ltzone')) { Etat.ltZoneOpen = e.target.open ? e.target.dataset.lz : (Etat.ltZoneOpen === e.target.dataset.lz ? '' : Etat.ltZoneOpen); return; } if (e.target.matches && e.target.matches('.zone') && e.target.open) Etat.zone = e.target.dataset.z; if (e.target.matches && e.target.matches('.filt')) Etat.fo = e.target.open; }, true);
 function menuRapide() { const f = document.createElement('div'); f.className = 'choix rap'; f.innerHTML = H`<div class="choix-c" role="dialog" aria-label="Ajouter"><b>Que voulez-vous ajouter ?</b><button class="b or plein lu-m" data-r="lecture">${ic('camera')} Photographier une feuille</button><div class="grille trois">${[['tournee', 'Check-list', 'go'], ['ecart', 'Écart', 'ecart'], ['ameliorations', 'Assistant', 'assistant'], ['fo02', 'Fiche d’enquête', 'enquete'], ['soins', 'Soin', 'soin'], ['permis', 'Permis', 'pm'], ['plans', 'Plan', 'plan'], ['fo21', 'Rapport de tournée', 'rapport'], ['fo04', 'Accident de travail', 'fo04'], ['preuves', 'Photo Après', 'pr'], ['qr', 'QR machine', 'scan'], ['machines', 'Machines', 'mc']].map(([i, l, a]) => H`<button class="mod" data-r="${a}">${i3(i)}<span>${l}</span></button>`)}</div></div>`; f.onclick = e => { const b = e.target.closest('[data-r]'); if (b) { f.remove(); const a = b.dataset.r; if (a === 'go') location.hash = '#/terrain'; else if (a === 'pm') location.hash = '#/permis'; else if (a === 'pr') location.hash = '#/preuves?f=sans'; else if (a === 'mc') location.hash = '#/machines'; else if (a === 'scan') scanner(); else Act[a]({}); } else if (e.target === f) f.remove(); }; document.body.append(f); }
 
