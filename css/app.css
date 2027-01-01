@@ -276,3 +276,15 @@ summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;
 .lt-sess-t small{display:block;color:var(--gris);font-size:.82rem}
 .lt-sess-t em{font-style:normal;font-weight:750;font-variant-numeric:tabular-nums}
 .lt-mch{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}
+
+/* ── Filtre année global ── */
+.anbar{display:flex;align-items:center;gap:10px}
+.anbar .anlbl{display:flex;align-items:center;gap:6px;font-weight:650;font-size:.9rem;color:var(--gris);white-space:nowrap}
+.anbar .anlbl .ic{width:18px;height:18px}
+.anbar select{flex:1}
+
+/* ── Prochaine tournée (suggestion compacte) ── */
+.sugg-sub{color:var(--gris);font-size:.88rem;margin:2px 0 10px}
+.sugg-next{display:flex;align-items:center;gap:8px;font-size:1.04rem;margin-bottom:9px}
+.sugg-next b{font-weight:750}
+.sugg .lt-mch{margin:0 0 12px}

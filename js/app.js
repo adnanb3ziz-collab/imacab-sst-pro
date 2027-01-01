@@ -1,6 +1,6 @@
 /* IMACAB SST PRO — démarrage, connexion, navigation */
 'use strict';
-const Etat = { date: jour(), poste: posteActuel(), mois: jour().slice(0, 7), zone: '', rech: '', fz: '', tri: '', n: 30, qz: '', k: { an: '', mo: '', z: '', m: '', g: '', c: '', n: '', s: '', st: '', cat: '', du: '', au: '' }, fo: false, dets: [], og: new Set(), sel: null, se: 'statut', mq: '', vis: [] };
+const Etat = { date: jour(), poste: posteActuel(), mois: jour().slice(0, 7), annee: '', zone: '', rech: '', fz: '', tri: '', n: 30, qz: '', k: { an: '', mo: '', z: '', m: '', g: '', c: '', n: '', s: '', st: '', cat: '', du: '', au: '' }, fo: false, dets: [], og: new Set(), sel: null, se: 'statut', mq: '', vis: [] };
 const NAV = { admin: [['accueil', 'Accueil', '#/'], ['terrain', 'Terrain', '#/terrain'], null, ['ecarts', 'Écarts', '#/ecarts'], ['kpi', 'Pilotage', '#/kpi'], ['reglages', 'Réglages', '#/reglages']], chef: [] };
 /* Le chef a sa propre page : la machine scannée et le KPI Général, rien d’autre. */
 const VUES_CHEF = ['kpi', 'machines'];

@@ -34,6 +34,13 @@ function faits(d = jour()) { const n = new Date(), post = d === jour() && n.getH
 /* Cycle séquentiel des tournées (postes tournants) : l'ordre se suit tout seul, sans jour imposé. */
 const CYCLE = [['ISOLATION', 'GAINAGE'], ['ARMURE', 'ASSEMBLAGE'], ['DEVIDAGE', 'SILANE', 'DECHETS']];
 function zonesJour() { return M.ZONES_TOURNEE.map(z => z.id); }
+/* Filtre d'année global : commande tout l'affichage (check-lists, écarts…). '' = toutes les années. */
+const parAn = x => !Etat.annee || String((x && (x.date || x.dateDebut || x.accDate)) || '').startsWith(Etat.annee);
+function selAnnee() {
+  const ans = [...new Set([...D().tournees, ...D().ecarts, ...D().permis, ...D().organes, ...D().palans].map(x => String(x.date || x.dateDebut || '').slice(0, 4)).filter(Boolean))].sort().reverse();
+  if (!ans.length) return '';
+  return H`<div class="barre anbar"><span class="anlbl">${ic('time')} Année</span><select data-ch="annee" aria-label="Année">${F.sel(ans, Etat.annee, 'Toutes les années')}</select></div>`;
+}
 const MODULES = [['tournee', 'Check-lists', '#/terrain'], ['ecart', 'Écarts', '#/ecarts'], ['fo02', 'Enquêtes FO-02', '#/fo02'], ['fo21', 'Rapport FO-21', '#/terrain/fo21'], ['permis', 'Permis', '#/permis'], ['plans', 'Prévention', '#/plans'], ['soins', 'Soins', '#/soins'], ['kpi', 'Pilotage', '#/kpi'], ['organes', 'Organes', '#/terrain/organes'], ['palans', 'Palans', '#/terrain/palans'], ['preuves', 'Avant / Après', '#/preuves'], ['machines', 'Machines', '#/machines'], ['fo04', 'Accidents FO-04', '#/fo04'], ['academie', 'Guide HSE', '#/guide'], ['qr', 'QR machines', '#/qr'], ['excel', 'Excel & bilan', '#/exports'], ['historique', 'Dossier du jour', '#/journal'], ['reglages', 'Réglages', '#/reglages']];
 const Vues = {
   accueil() {
@@ -44,10 +51,17 @@ const Vues = {
     const grZones = g => g.map(id => M.ZONES_TOURNEE.find(z => z.id === id)).filter(Boolean);
     const grLast = g => { let d = ''; grZones(g).forEach(zz => zz.machines.forEach(m => { const r = D().tournees.filter(x => memeM(x.machine, m)).reduce((a, x) => String(x.date) > a ? String(x.date) : a, ''); if (r > d) d = r; })); return d; };
     const lasts = CYCLE.map(grLast); let sug = 0; for (let i = 1; i < CYCLE.length; i++) if (lasts[i] < lasts[sug]) sug = i;
+    let prev = 0; for (let i = 1; i < CYCLE.length; i++) if (lasts[i] > lasts[prev]) prev = i;
+    const nomZ = g => grZones(g).map(z => z.name).join(' + ');
     const nbs = { ecart: o.length, organes: om, palans: pm, permis: D().permis.filter(x => x.statut !== 'Clôturé').length };
-    return H`<section class="hero"><div><small>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</small><h1>${h >= 5 && h < 18 ? 'Bonjour' : 'Bonsoir'}${nom ? ' ' + nom : ''}</h1><p>${maj.length ? `${maj.length} écart${maj.length > 1 ? 's' : ''} majeur${maj.length > 1 ? 's' : ''} à traiter en priorité.` : 'Aucun écart majeur ouvert.'}</p><button class="b or" data-a="go" data-h="#/terrain">${t.length ? 'Continuer la tournée' : 'Démarrer la tournée'} ${ic('next')}</button></div>${i3('casque', 'grand')}</section>${rappels()}
+    return H`${selAnnee()}<section class="hero"><div><small>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</small><h1>${h >= 5 && h < 18 ? 'Bonjour' : 'Bonsoir'}${nom ? ' ' + nom : ''}</h1><p>${maj.length ? `${maj.length} écart${maj.length > 1 ? 's' : ''} majeur${maj.length > 1 ? 's' : ''} à traiter en priorité.` : 'Aucun écart majeur ouvert.'}</p><button class="b or" data-a="go" data-h="#/terrain">${t.length ? 'Continuer la tournée' : 'Démarrer la tournée'} ${ic('next')}</button></div>${i3('casque', 'grand')}</section>${rappels()}
     <div class="trio"><button data-a="go" data-h="#/ecarts?f=maj"><b class="${maj.length ? 'c-rouge' : 'c-vert'}">${maj.length}</b><span>MAJ ouverts</span></button><button data-a="go" data-h="#/ecarts?f=bon"><b class="${sb.length ? 'c-or' : 'c-vert'}">${sb.length}</b><span>Attente de bon</span></button><button data-a="go" data-h="#/kpi/tournees"><b>${s == null ? '—' : s + '%'}</b><span>Score 7 jours</span></button></div>
-    <section class="carte"><div class="ct"><h2>Tournée du jour</h2><a href="#/terrain">${t.length} machine${t.length > 1 ? 's' : ''}</a></div><div class="cycle">${CYCLE.map((g, gi) => H`<div class="cyg ${gi === sug ? 'on' : ''}"><div class="cyg-t"><b>${gi + 1}. ${grZones(g).map(z => z.name).join(' + ')}</b>${gi === sug ? pill('À faire', 'or') : lasts[gi] ? H`<small>Fait le ${frDate(lasts[gi])}</small>` : pill('Jamais', 'rouge')}</div><div class="zj">${grZones(g).map(z => { const n = z.machines.filter(doneBy).length; return H`<button data-a="zoneVue" data-z="${z.id}"><i style="--p:${pct(n, z.machines.length)}%"></i><span>${z.name}</span><b>${n}/${z.machines.length}</b></button>`; })}</div></div>`)}</div>${om + pm ? H`<button class="ligne" data-a="go" data-h="#/terrain/organes">${i3('organes')}<span><b>Contrôles du mois</b><small>${om} machines et ${pm} palans restants</small></span>${ic('next')}</button>` : ''}</section>
+    <section class="carte sugg"><div class="ct"><h2>Prochaine tournée</h2><a href="#/terrain">Tout voir</a></div>
+    <p class="sugg-sub">${lasts[prev] ? H`Dernière faite : <b>${nomZ(CYCLE[prev])}</b> le ${frDate(lasts[prev])}.` : 'Commencez le cycle des tournées.'}</p>
+    <div class="sugg-next">${pill('À faire', 'or')}<b>${nomZ(CYCLE[sug])}</b></div>
+    <div class="lt-mch">${grZones(CYCLE[sug]).map(z => { const n = z.machines.filter(doneBy).length; return H`<button class="chip" data-a="zoneVue" data-z="${z.id}">${z.name} <i>${n}/${z.machines.length}</i></button>`; })}</div>
+    <button class="b or plein" data-a="zoneVue" data-z="${CYCLE[sug][0]}">${ic('next')} Ouvrir la check-list</button>
+    ${om + pm ? H`<button class="ligne" data-a="go" data-h="#/terrain/organes">${i3('organes')}<span><b>Contrôles du mois</b><small>${om} machines et ${pm} palans restants</small></span>${ic('next')}</button>` : ''}</section>
     <button class="carte ligne scan-l" data-a="scan">${i3('qr')}<span><b>Scanner une machine</b><small>Ouvre sa fiche complète, modifiable</small></span>${ic('next')}</button>
     <button class="carte ligne scan-l" data-a="lecture">${i3('preuves')}<span><b>Lire une feuille</b><small>Photo d’une FO-02, d’un rapport, d’un permis, d’un plan : la fiche se remplit</small></span>${ic('next')}</button>
     <button class="carte ligne scan-l" data-a="assistant">${i3('ameliorations')}<span><b>Assistant SST</b><small>Dites le danger en darija, il rédige l’écart</small></span>${ic('next')}</button>
@@ -80,7 +94,7 @@ const Vues = {
 
   /* ═════════ ÉCARTS ═════════ */
   ecarts(p, q) {
-    const T = D().ecarts, f = q.f || 'ouvert', s = (Etat.rech || '').toLowerCase(), z = Etat.fz, nb = g => T.filter(g).length;
+    const T = D().ecarts.filter(parAn), f = q.f || 'ouvert', s = (Etat.rech || '').toLowerCase(), z = Etat.fz, nb = g => T.filter(g).length;
     const fl = { ouvert: ['Tous les ouverts', ouvert], bon: ['Attente bon', attente], plan: ['Planifiés', e => e.statut === 'Planifié'], maj: ['MAJ', e => ouvert(e) && grav(e) === 'MAJ'], tech: ['Technique', e => ouvert(e) && M.isTechCanal(e.canal)], '5s': ['Agent 5S', e => ouvert(e) && e.canal === 'Agent 5S'], am: ['Améliorations', e => ouvert(e) && amelio(e)], ...(T.some(reliquat) ? { rel: ['Reliquat', reliquat] } : {}), clos: ['Réalisés', clos] }, F0 = fl[f] ? f : 'ouvert';
     const l = T.filter(fl[F0][1]).filter(e => (!z || e.zone === z) && (!s || [e.machine, e.zone, e.bon, e.desc, e.risque, e.cause, e.action, e.emplacement, e.resp].join(' ').toLowerCase().includes(s)));
     const dbl = admin() ? nbDoublons() : 0, urg = e => (attente(e) ? 1e6 : sansBon(e) ? 5e5 : 0) + (grav(e) === 'MAJ' ? 1e4 : 0) + age(e), tri = Etat.tri || (F0 === 'clos' ? 'neuf' : 'urg');
@@ -89,7 +103,7 @@ const Vues = {
     const g = new Map(); l.forEach(e => { const k = M.normMach(e.machine); g.has(k) ? g.get(k).push(e) : g.set(k, [e]); }); const G = [...g.entries()];
     const tu = (k, n, t, c) => H`<a class="cpt ${c} ${F0 === k ? 'on' : ''}" href="#/ecarts?f=${k}"><b>${n}</b><span>${t}</span></a>`;
     return H`${entete('Écarts', `${T.length} au total : ${nb(ouvert)} ouverts, ${nb(clos)} réalisés`, 'ecart', admin() && H`<button class="b or" data-a="ecart">${ic('plus')} Nouvel écart</button><button class="b fin" data-a="assistant">${ic('spark')} Assistant</button><button class="b fin" data-a="bilanEquipes">${ic('wa')} Bilan Tech / 5S</button>`)}${admin() ? H`<button class="carte ligne" data-a="doublons">${i3('ecart')}<span><b>Vérifier les doublons</b><small>${dbl ? `${dbl} à vérifier : écarts, fiches FO-02 ou N° de bon` : 'Écarts, fiches FO-02 et N° de bon : rien en double'}</small></span>${dbl ? pill(dbl, 'rouge') : pill('OK', 'vert')}${ic('next')}</button>` : ''}
-    <div class="cpts">${tu('bon', nb(attente), 'Attente bon', 'c-r')}${tu('plan', nb(fl.plan[1]), 'Planifiés', 'c-o')}${tu('clos', nb(clos), 'Réalisés', 'c-v')}${tu('tech', `${nb(fl.tech[1])} / ${nb(fl['5s'][1])}`, 'Ouverts Tech / 5S', 'c-n')}</div>
+    ${selAnnee()}<div class="cpts">${tu('bon', nb(attente), 'Attente bon', 'c-r')}${tu('plan', nb(fl.plan[1]), 'Planifiés', 'c-o')}${tu('clos', nb(clos), 'Réalisés', 'c-v')}${tu('tech', `${nb(fl.tech[1])} / ${nb(fl['5s'][1])}`, 'Ouverts Tech / 5S', 'c-n')}</div>
     <div class="chips def">${Object.entries(fl).map(([k, [t, x]]) => H`<a class="chip ${k === F0 ? 'on' : ''}" href="#/ecarts?f=${k}">${t} <i>${nb(x)}</i></a>`)}</div>
     <div class="barre"><label class="rech">${ic('search')}<input type="search" placeholder="Machine, bon, défaut…" value="${Etat.rech}" data-in="rech"></label><select data-ch="fz" aria-label="Zone">${F.sel(uniq(T.map(e => e.zone)), z, 'Toutes zones')}</select><select data-ch="tri" aria-label="Tri">${F.sel([['', F0 === 'clos' ? 'Plus récents' : 'À traiter d’abord'], ['neuf', 'Plus récents'], ['vieux', 'Plus anciens'], ['mach', 'Par machine']], Etat.tri)}</select></div>
     <div id="liste">${l.length ? H`<div class="ct h2"><small>${l.length} écart${l.length > 1 ? 's' : ''} sur ${G.length} machine${G.length > 1 ? 's' : ''} ou zone${G.length > 1 ? 's' : ''}</small><button class="lien" data-a="grpTout" data-o="${G.some(([k]) => Etat.og.has(k)) ? 0 : 1}">${G.some(([k]) => Etat.og.has(k)) ? 'Tout replier' : 'Tout déplier'}</button></div>${G.slice(0, Etat.n).map(([k, x]) => groupeEc(k, x))}${plusLoin(G.length)}` : vide('cloture', 'Rien ici', s || z ? 'Aucun écart ne correspond à cette recherche.' : 'Aucun écart dans cette catégorie.')}</div>${barreSel()}`;
@@ -193,7 +207,7 @@ const Vues = {
     return H`${entete('Réglages', Base.demo ? 'Mode découverte : rien n’est enregistré.' : 'Application, accès et listes.', 'reglages')}
     <section class="carte"><h2>Apparence</h2><div class="seg">${[['auto', 'Auto'], ['clair', 'Clair'], ['sombre', 'Sombre']].map(([k, l]) => H`<button data-a="theme" data-v="${k}" class="${(localStorage.getItem('pro_theme') || 'auto') === k ? 'on' : ''}">${l}</button>`)}</div></section>
     ${admin() ? H`<button class="ligne carte" data-a="equipe">${i3('formation')}<span><b>Équipe et numéros</b><small>${r.animateur || 'À compléter'}, agents techniques, urgences</small></span>${ic('next')}</button><button class="ligne carte" data-a="criteres">${i3('tournee')}<span><b>Critères et machines</b><small>Check-lists, organes, palans</small></span>${ic('next')}</button><button class="ligne carte" data-a="naOrganes">${i3('organes')}<span><b>Organes par machine (N.A.)</b><small>Cocher les organes présents, griser les absents</small></span>${ic('next')}</button><button class="ligne carte" data-a="codes">${i3('cadenas')}<span><b>Codes d’accès</b><small>Changer le code Admin ou Chef</small></span>${ic('next')}</button><button class="ligne carte" data-a="cleIA">${i3('ameliorations')}<span><b>Assistant qui lit les feuilles</b><small>Mettre la clé Gemini, directement depuis le téléphone</small></span>${ic('next')}</button><button class="ligne carte" data-a="acces">${i3('historique')}<span><b>Journal des accès</b><small>Connexions et consultations du Chef</small></span>${ic('next')}</button>` : ''}
-    <section class="carte"><h2>Ce téléphone</h2><p class="muet">${Base.enAttente()} modification${Base.enAttente() > 1 ? 's' : ''} en attente d’envoi. Les données locales sont chiffrées.</p><div class="acts"><button class="b fin" data-a="verrou">${ic('lock')} Verrouiller</button><button class="b fin rouge" data-a="effacer">Effacer ce téléphone</button></div></section><p class="muet c">IMACAB SST PRO, version 2.9.4</p>`;
+    <section class="carte"><h2>Ce téléphone</h2><p class="muet">${Base.enAttente()} modification${Base.enAttente() > 1 ? 's' : ''} en attente d’envoi. Les données locales sont chiffrées.</p><div class="acts"><button class="b fin" data-a="verrou">${ic('lock')} Verrouiller</button><button class="b fin rouge" data-a="effacer">Effacer ce téléphone</button></div></section><p class="muet c">IMACAB SST PRO, version 2.9.5</p>`;
   },
   guide(p) { return typeof Academie === 'undefined' ? (charger('js/academie.js').then(rendre), H`<div class="vide">${i3('academie')}<b>Ouverture du guide…</b></div>`) : Guide.vue(p); }
 };
@@ -295,6 +309,7 @@ function listeTournees() {
     if (fz && t.zone !== fz) return false;
     if (fm && !memeM(t.machine, fm)) return false;
     if (fd && !(t.date || '').startsWith(fd)) return false;
+    if (!parAn(t)) return false;
     if (s && ![t.machine, t.zone, t.operateur, t.chef, frDate(t.date), t.poste].join(' ').toLowerCase().includes(s)) return false;
     return true;
   });
@@ -306,7 +321,7 @@ function listeTournees() {
   if (autres.length) groupes.push({ z: 'Autres', items: autres });
   const filtreActif = fz || fm || Etat.ltJour || Etat.ltMois || Etat.ltAnnee || Etat.rech;
   const barre = H`<div class="barre filtres"><label class="rech">${ic('search')}<input type="search" placeholder="Opérateur, chef…" value="${Etat.rech}" data-in="rech"></label><select data-ch="ltZone" aria-label="Zone">${F.sel(M.ZONES_TOURNEE.map(z => z.name), fz, 'Toutes les zones')}</select><select data-ch="ltMach" aria-label="Machine">${F.sel(machs, fm, 'Toutes les machines')}</select><input type="date" value="${Etat.ltJour || ''}" data-ch="ltJour" aria-label="Jour" max="${jour()}"><input type="month" value="${Etat.ltMois || ''}" data-ch="ltMois" aria-label="Mois"><select data-ch="ltAnnee" aria-label="Année">${F.sel(annees, Etat.ltAnnee, 'Année')}</select>${filtreActif ? H`<button class="b fin" data-a="ltReset">${ic('x')} Effacer les filtres</button>` : ''}</div>`;
-  return H`<div class="ct h2"><h2>Check-lists enregistrées</h2><small>${l.length}</small></div>${barre}<div id="liste">${groupes.length ? groupes.map(g => {
+  return H`<div class="ct h2"><h2>Check-lists enregistrées</h2><small>${l.length}</small></div>${selAnnee()}${barre}<div id="liste">${groupes.length ? groupes.map(g => {
     const my = moyen(g.items);
     const byK = {}; g.items.forEach(t => { const k = (t.date || '') + '|' + (t.poste || ''); (byK[k] = byK[k] || []).push(t); });
     const keys = Object.keys(byK).sort((a, b) => b.localeCompare(a));
