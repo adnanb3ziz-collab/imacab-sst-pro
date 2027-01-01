@@ -165,7 +165,7 @@ const ZONES_TOURNEE = [
       ]
     },
     {
-      id: 'DECHETS', name: 'Déchets', code: 'PS-01/FC-27 v02', obj: 90,
+      id: 'DECHETS', name: 'Déchets', code: 'PS-01/FC-27 v03', obj: 90,
       machines: ['Compacteuse', 'Broyeur', 'Dépouilleuse Câble', 'Dégaineuse'],
       criteria: [
         { id: 'epi1', cat: 'EPI', label: 'EPI disponibles ?', max: 3, arretNA: true },
@@ -785,192 +785,129 @@ function getChecklistPlanifObsForMachine(machine, d, mr) {
 
 function buildOfficialZoneChecklistHtml(rec) {
     const z = findZoneForTournee(rec);
-    const logoSrc = logoSrc();
+    const logo = logoSrc();
     if (!z) return '<div style="padding:16px;">Zone non trouvée.</div>';
-
     const d = rec.date || TODAY;
     const byMachine = {};
     z.machines.forEach(m => {
-      if (m === rec.machine) {
-        byMachine[m] = rec;
-      } else {
-        const match = (db.tournees || []).find(t =>t.date === d && t.machine === m);
-        if (match) byMachine[m] = match;
-      }
+      if (m === rec.machine) byMachine[m] = rec;
+      else { const mt = (db.tournees || []).find(t => t.date === d && t.machine === m); if (mt) byMachine[m] = mt; }
     });
+    const eff = {};
+    z.machines.forEach(m => { if (byMachine[m]) eff[m] = getEffectiveTourneeScores(byMachine[m]); });
 
-    const effByMachine = {};
-    z.machines.forEach(m => {
-      if (byMachine[m]) effByMachine[m] = getEffectiveTourneeScores(byMachine[m]);
-    });
-
-    const codeParts = (z.code || 'PS-01/FC-XX v01').split(/\s+/);
-    const codeBase = codeParts[0] || z.code;
-    const verStr = (codeParts[1] || 'v01').replace(/^v/i, '');
-    const majMap = { ARMURE: '23/06/2025', ASSEMBLAGE: '13/06/2022', ISOLATION: '21/12/2021', GAINAGE: '20/12/2019', DEVIDAGE: '13/06/2022' };
+    const cp = (z.code || 'PS-01/FC-XX v01').split(/\s+/);
+    const codeBase = cp[0] || z.code;
+    const verStr = (cp[1] || 'v01').replace(/^v/i, '');
+    const majMap = { ARMURE: '23/06/2025', ASSEMBLAGE: '13/06/2022', ISOLATION: '21/12/2021', GAINAGE: '20/12/2019', DEVIDAGE: '13/06/2022', DECHETS: '01/01/2027', SILANE: '30/05/2023' };
+    const majLabel = z.id === 'SILANE' ? 'Date de création' : 'Date de màj';
     const majStr = majMap[z.id] || '—';
-    const chef = rec.chef || Object.values(byMachine).map(x =>x.chef).find(x =>x && x !== '—') || '—';
-    const anim = rec.animateur || Object.values(byMachine).map(x =>x.animateur).find(Boolean) || S.animateur;
-    const poste = rec.poste || Object.values(byMachine).map(x =>x.poste).find(Boolean) || '—';
+    const titleMap = { ARMURE: 'ARMURE', ASSEMBLAGE: 'Assemblage', ISOLATION: 'ISOLATION', GAINAGE: 'Gainage', DEVIDAGE: 'Dévidage', DECHETS: 'Atelier de traitement des déchets', SILANE: 'zones silane' };
+    const zTitle = titleMap[z.id] || z.name;
+    const chef = rec.chef || Object.values(byMachine).map(x => x.chef).find(x => x && x !== '—') || '';
+    const anim = rec.animateur || Object.values(byMachine).map(x => x.animateur).find(Boolean) || S.animateur || '';
+    const poste = rec.poste || Object.values(byMachine).map(x => x.poste).find(Boolean) || '';
     const agTech = getAgentTechniqueForMachine(rec.machine || z.machines[0]);
-    const agTechDisplay = (agTech && agTech !== 'Agent Technique') ? agTech : '—';
+    const agTechDisplay = (agTech && agTech !== 'Agent Technique') ? agTech : '';
+    const nM = z.machines.length;
 
-    const catSpans = [];
-    for (let i = 0; i < z.criteria.length; i++) {
+    const machCells = (c) => z.machines.map(m => {
+      const na = c.naOn && c.naOn.includes(m);
+      if (na) return '<td class="na"></td>';
+      const mr = byMachine[m];
+      if (!mr) return '<td></td>';
+      const val = eff[m].scores[c.id];
+      if (val === 'NA') return '<td class="na"></td>';
+      return `<td class="v">${escXml(String(val == null ? '' : val))}</td>`;
+    }).join('');
+
+    let body = '';
+    for (let i = 0; i < z.criteria.length;) {
       const cat = z.criteria[i].cat;
-      if (i === 0 || z.criteria[i - 1].cat !== cat) {
-        let span = 1;
-        while (i + span < z.criteria.length && z.criteria[i + span].cat === cat) span++;
-        catSpans[i] = span;
+      let span = 1;
+      while (i + span < z.criteria.length && z.criteria[i + span].cat === cat) span++;
+      const band = /Incendie|Formation/i.test(cat);
+      if (band) {
+        const bt = /Formation/i.test(cat) ? 'Formation Qualification' : 'Incendie';
+        body += `<tr><td class="band" colspan="${3 + nM}">${bt}</td></tr>`;
+        for (let k = 0; k < span; k++) { const c = z.criteria[i + k]; body += `<tr><td class="ex" colspan="2">${escXml(c.label)}</td><td class="nt">/${c.max}</td>${machCells(c)}</tr>`; }
       } else {
-        catSpans[i] = 0;
+        for (let k = 0; k < span; k++) {
+          const c = z.criteria[i + k];
+          const vcat = k === 0 ? `<td class="vcat" rowspan="${span}"><span>${escXml(cat)}</span></td>` : '';
+          body += `<tr>${vcat}<td class="ex">${escXml(c.label)}</td><td class="nt">/${c.max}</td>${machCells(c)}</tr>`;
+        }
       }
+      i += span;
     }
 
-    const machHeaders = z.machines.map(m => {
-      const isFocus = m === rec.machine;
-      return `<th style="text-align:center;min-width:68px;${isFocus ? 'background:#E0E7FF;color:#1E1B4B;' : ''}">${escXml(m)}</th>`;
-    }).join('');
-
-    const opCells = z.machines.map(m => {
-      const mr = byMachine[m];
-      const op = mr ? (mr.operateur || '—') : '';
-      return `<td style="text-align:center;font-weight:800;color:#1E3A8A;background:#F8FAFC;">${escXml(op)}</td>`;
-    }).join('');
-
-    const bodyRows = z.criteria.map((c, idx) => {
-      const catTd = catSpans[idx] >0
-        ? `<td rowspan="${catSpans[idx]}" style="font-weight:800;text-align:center;vertical-align:middle;background:#F8FAFC;color:#1E1B4B;font-size:10px;">${escXml(c.cat)}</td>`
-        : '';
-      const machCells = z.machines.map(m => {
-        const mr = byMachine[m];
-        if (!mr) {
-          const isStaticNA = c.naOn && c.naOn.includes(m);
-          return isStaticNA
-            ? `<td style="text-align:center;background:#E2E8F0;color:#64748B;font-size:9.5px;">N.A.</td>`
-            : `<td style="text-align:center;color:#CBD5E1;">&nbsp;</td>`;
-        }
-        const val = effByMachine[m].scores[c.id];
-        if (val === 'NA') return `<td style="text-align:center;color:#64748B;font-size:10px;font-weight:700;">N.A.</td>`;
-        const num = Number(val ?? c.max);
-        if (num < c.max) {
-          return `<td style="text-align:center;background:#FEF2F2;"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;border:2px solid #DC2626;background:#FEE2E2;color:#DC2626;font-weight:900;font-size:11.5px;">${num}</span></td>`;
-        }
-        return `<td style="text-align:center;font-weight:700;color:#1E293B;">${num}</td>`;
-      }).join('');
-
-      return `<tr>
-        ${catTd}
-        <td style="font-size:10.5px;">${escXml(c.label)}</td>
-        <td style="text-align:center;font-weight:700;background:#F8FAFC;">/${c.max}</td>
-        ${machCells}
-      </tr>`;
-    }).join('');
-
-    const baseMaxSum = z.criteria.reduce((s, c) =>s + c.max, 0);
+    const baseMax = z.criteria.reduce((s, c) => s + c.max, 0);
     const totalCells = z.machines.map(m => {
+      const mMax = z.criteria.reduce((s, c) => s + ((c.naOn && c.naOn.includes(m)) ? 0 : c.max), 0);
       const mr = byMachine[m];
-      if (!mr) {
-        const mMax = z.criteria.reduce((s, c) =>s + ((c.naOn && c.naOn.includes(m)) ? 0 : c.max), 0);
-        return `<td style="text-align:center;font-weight:700;color:#64748B;">___ / ${mMax}</td>`;
-      }
-      return `<td style="text-align:center;font-weight:900;color:#1E1B4B;">${mr.score} / ${mr.max}</td>`;
+      return `<td class="tot">${mr ? escXml(String(mr.score)) : ''}<span class="sl">/${mMax}</span></td>`;
     }).join('');
+    const moyPct = (() => { const f = z.machines.map(m => byMachine[m]).filter(Boolean); return f.length ? (f.reduce((s, x) => s + Number(x.pct || 0), 0) / f.length).toFixed(0) : ''; })();
+    const pctCells = z.machines.map(m => { const mr = byMachine[m]; return `<td class="pct">${mr ? escXml(String(Math.round(mr.pct))) : ''}<span class="sl">%</span></td>`; }).join('');
+    const machHead = z.machines.map(m => { const mr = byMachine[m]; const op = mr && mr.operateur && mr.operateur !== '—' ? escXml(mr.operateur) : ''; return `<th>${escXml(m)}<span class="op">${op || '&nbsp;'}</span></th>`; }).join('');
+    const obs = z.machines.map(m => { const mr = byMachine[m]; const parts = getChecklistPlanifObsForMachine(m, d, mr); return parts.length ? `<div>${escXml(m)} : ${escXml(parts.join(' • '))}</div>` : ''; }).filter(Boolean).join('');
 
-    const filledRecs = z.machines.map(m =>byMachine[m]).filter(Boolean);
-    const moyPct = filledRecs.length ? (filledRecs.reduce((s, x) =>s + Number(x.pct || 0), 0) / filledRecs.length).toFixed(2) : '—';
-    const pctCells = z.machines.map(m => {
-      const mr = byMachine[m];
-      if (!mr) return `<td style="text-align:center;color:#64748B;">___ %</td>`;
-      const ok = Number(mr.pct) >= (z.obj || 90);
-      return `<td style="text-align:center;font-weight:900;color:${ok ? '#059669' : '#DC2626'};background:${ok ? '#ECFDF5' : '#FEF2F2'};">${mr.pct}%</td>`;
-    }).join('');
-
-    const obsLines = z.machines.map(m => {
-      const mr = byMachine[m];
-      const parts = getChecklistPlanifObsForMachine(m, d, mr);
-      return parts.length ? `<div><strong>${escXml(m)} :</strong> ${escXml(parts.join(' • '))}</div>` : '';
-    }).filter(Boolean).join('');
-
-    return `
-      <div class="fo02-sheet">
-        <table class="fo02-tbl" style="margin-bottom:6px;">
-          <tr>
-            <td style="width:115px;text-align:center;vertical-align:middle;">
-              ${logoSrc ? `<img src="${logoSrc}" alt="IMACAB" style="max-height:36px;">` : '<strong>IMACAB</strong>'}
-            </td>
-            <td style="text-align:center;vertical-align:middle;background:#F1F5F9;">
-              <div style="font-size:15px;font-weight:800;color:#0F172A;">Check-list de la tournée SST</div>
-              <div style="font-size:13px;font-weight:700;color:#1E1B4B;">« ${escXml(z.name)} »</div>
-              <div style="font-size:11.5px;font-weight:700;color:#334155;">Filière Énergie</div>
-            </td>
-            <td style="width:145px;font-size:10px;line-height:1.45;">
-              <strong>${escXml(codeBase)}</strong><br>
-              <strong>Version :</strong> ${escXml(verStr)}<br>
-              <strong>Date de màj :</strong> ${majStr}<br>
-              <strong>Page :</strong>1/1
-            </td>
-          </tr>
-        </table>
-
-        <table class="fo02-tbl" style="margin-bottom:6px;">
-          <tr>
-            <td><strong>Date :</strong> ${fmtFrDate(d)}</td>
-            <td><strong>Chef d'équipe :</strong> ${escXml(chef)}</td>
-            <td><strong>Animateur SST :</strong> ${escXml(anim)}</td>
-          </tr>
-          <tr>
-            <td><strong>Poste :</strong> ${escXml(poste)}</td>
-            <td><strong>Objectif :</strong> ${z.obj || 90}%</td>
-            <td><strong>Agent technique :</strong> ${escXml(agTechDisplay)}</td>
-          </tr>
-        </table>
-
-        <div style="overflow-x:auto;">
-          <table class="fo02-tbl" style="margin-bottom:6px;">
-            <thead>
-              <tr style="background:#F1F5F9;">
-                <th rowspan="2" style="width:70px;text-align:center;">Catégorie</th>
-                <th rowspan="2">Exigences</th>
-                <th rowspan="2" style="width:38px;text-align:center;">Note</th>
-                <th colspan="${z.machines.length}" style="text-align:center;">machines &amp; opérateurs</th>
-              </tr>
-              <tr style="background:#F8FAFC;">${machHeaders}</tr>
-              <tr>
-                <td colspan="3" style="font-weight:700;text-align:right;background:#F8FAFC;font-size:10px;">Opérateur :</td>
-                ${opCells}
-              </tr>
-            </thead>
-            <tbody>
-              ${bodyRows}
-              <tr style="background:#EEF2FF;">
-                <td colspan="2" style="text-align:center;font-weight:900;font-size:12px;">TOTAL</td>
-                <td style="text-align:center;font-weight:900;">${baseMaxSum}</td>
-                ${totalCells}
-              </tr>
-              <tr style="background:#F8FAFC;">
-                <td style="font-weight:800;text-align:center;">Objectif = ${z.obj || 90}%</td>
-                <td style="font-weight:900;text-align:center;color:#1E1B4B;">Moy = ${moyPct}%</td>
-                <td style="text-align:center;">%</td>
-                ${pctCells}
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <table class="fo02-tbl">
-          <tr>
-            <td colspan="2" style="min-height:44px;vertical-align:top;">
-              <strong>Observations :</strong>
-              <div style="margin-top:4px;font-size:10.5px;">${obsLines || 'RAS'}</div>
-            </td>
-          </tr>
-          <tr>
-            <td style="width:50%;height:38px;vertical-align:top;"><strong>Visa animateur SST :</strong> ${escXml(anim)}</td>
-            <td style="width:50%;height:38px;vertical-align:top;"><strong>Visa responsable SST :</strong></td>
-          </tr>
-        </table>
-      </div>`;
+    return `<div class="clz">
+<style>
+.clz{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:11px;max-width:940px;margin:0 auto}
+.clz table{border-collapse:collapse;width:100%}
+.clz td,.clz th{border:1px solid #000;padding:3px 5px;vertical-align:middle}
+.clz .hd td{vertical-align:middle}
+.clz .logo{width:150px;text-align:center}
+.clz .logo img{max-height:42px}
+.clz .ttl{text-align:center}
+.clz .ttl .t1{font-size:17px;font-weight:800}
+.clz .ttl .t2{font-size:14px;font-weight:800;font-style:italic}
+.clz .ttl .t3{font-size:12px;font-weight:700;font-style:italic}
+.clz .meta{width:160px;font-size:10px;line-height:1.5}
+.clz .fields td{border:0;padding:4px 2px;font-size:11px}
+.clz .fields .u{display:inline-block;min-width:120px;border-bottom:1px dotted #000}
+.clz thead th{text-align:center;font-weight:800;background:#fff}
+.clz th .op{display:block;font-weight:400;font-size:9px;border-top:1px dotted #777;margin-top:3px;min-height:14px}
+.clz .vcat{width:26px;text-align:center;font-weight:800;background:#ededed}
+.clz .vcat span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block}
+.clz .ex{text-align:left}
+.clz .nt{width:34px;text-align:center;font-weight:700}
+.clz .band{font-weight:800;background:#c9c9c9}
+.clz td.v,.clz td.na,.clz .tot,.clz .pct{text-align:center}
+.clz td.na{background:#b9b9b9}
+.clz td.v{font-weight:700}
+.clz .trow td{font-weight:800;background:#ededed}
+.clz .tot .sl,.clz .pct .sl{color:#000;font-weight:700;margin-left:2px}
+.clz .obs{min-height:46px;vertical-align:top}
+.clz .visa td{height:46px;vertical-align:top;font-weight:700}
+</style>
+<table style="margin-bottom:5px"><tr class="hd">
+<td class="logo">${logo ? `<img src="${logo}" alt="IMACAB">` : '<b>imacab</b>'}</td>
+<td class="ttl"><div class="t1">Check-list de la tournée SST</div><div class="t2">« ${escXml(zTitle)} »</div><div class="t3">Filière Énergie</div></td>
+<td class="meta">${escXml(codeBase)}<br>Version : ${escXml(verStr)}<br>${majLabel} : ${majStr}<br>Page : 1/1</td>
+</tr></table>
+<table class="fields" style="margin-bottom:5px"><tr>
+<td>Date : <span class="u">${escXml(fmtFrDate(d))}</span></td>
+<td>Chef d'équipe : <span class="u">${escXml(chef)}</span></td>
+<td>Animateur SST : <span class="u">${escXml(anim)}</span></td></tr>
+<tr><td>Poste : <span class="u">${escXml(poste)}</span></td>
+<td>Objectif : ${z.obj || 90}%</td>
+<td>Agent technique : <span class="u">${escXml(agTechDisplay)}</span></td></tr></table>
+<table>
+<thead>
+<tr><th colspan="3" style="border:0"></th><th colspan="${nM}">Machines &amp; opérateurs</th></tr>
+<tr><th style="width:26px">&nbsp;</th><th>Exigences</th><th class="nt">Note</th>${machHead}</tr>
+</thead>
+<tbody>
+${body}
+<tr class="trow"><td colspan="2" style="text-align:center">TOTAL</td><td class="nt">${baseMax}</td>${totalCells}</tr>
+<tr class="trow"><td colspan="2" style="text-align:center">Objectif = ${z.obj || 90}% &nbsp;&nbsp; Moy = ${moyPct}${moyPct !== '' ? '%' : ''}</td><td class="nt">%</td>${pctCells}</tr>
+</tbody>
+</table>
+<table style="margin-top:5px"><tr><td class="obs"><b>Observations :</b><div style="margin-top:4px">${obs || ''}</div></td></tr>
+<tr class="visa"><td style="width:50%;border-right:1px solid #000">Visa animateur SST</td><td style="width:50%">Visa responsable SST</td></tr></table>
+</div>`;
   }
 
 function buildTourneeZoneDocxBlob(rec) {
