@@ -78,17 +78,18 @@ document.addEventListener('click', e => {
   if (Object.hasOwn(Act, a)) { const l = ['verrou', 'annee']; if (!admin() && !l.includes(a)) return; Act[a](d, b); }
 });
 /* Fiche signée en plein écran : toucher pour agrandir, glisser pour lire. */
-async function voirSignee(ref, m) {
-  const z = document.createElement('div'); z.className = 'vs'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', 'Fiche d’enquête signée');
-  z.innerHTML = H`<header><div><b>Fiche d’enquête signée</b><small>${m}</small></div><button class="b fin" data-s="x">${ic('x')} Fermer</button></header><div class="vs-c"><p class="muet">Ouverture de la fiche…</p></div>`; document.body.append(z);
+async function voirSignee(ref, m, o = {}) {
+  const nom = o.titre || 'Fiche d’enquête signée';
+  const z = document.createElement('div'); z.className = 'vs'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', nom);
+  z.innerHTML = H`<header><div><b>${nom}</b><small>${m}</small></div><button class="b fin" data-s="x">${ic('x')} Fermer</button></header><div class="vs-c"><p class="muet">Ouverture de la fiche…</p></div>`; document.body.append(z);
   const fin = () => { removeEventListener('hashchange', fin); z.remove(); }; addEventListener('hashchange', fin); $('[data-s=x]', z).onclick = fin;
-  const q = D().enquetes.find(x => x.photoFo02Signee === ref), P = [ref, (q || {}).photoFo02Signee2].filter(Boolean), c = $('.vs-c', z);
+  const q = D().enquetes.find(x => x.photoFo02Signee === ref), P = o.pages || [ref, (q || {}).photoFo02Signee2].filter(Boolean), c = $('.vs-c', z);
   if (P.length > 1) $('header', z).insertAdjacentHTML('beforeend', H`<div class="vs-p">${P.map((_, k) => H`<button data-pg="${k}" class="${k ? '' : 'on'}">Page ${k + 1}</button>`)}</div>`);
   const page = async k => {
     c.classList.remove('g'); $$('.vs-p button', z).forEach((b, x) => b.classList.toggle('on', x === k)); const src = await Photos.lire(P[k]); if (!src) { c.innerHTML = H`<p class="muet">Fiche indisponible. Vérifiez le réseau, puis réessayez.</p>`; return false; }
-    const i = new Image(); i.src = src; i.alt = `Fiche d’enquête signée, ${m}, page ${k + 1}`; c.replaceChildren(i); i.onclick = e => { const r = i.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, g = c.classList.toggle('g'); if (g) { c.scrollLeft = x * i.offsetWidth - c.clientWidth / 2; c.scrollTop = y * i.offsetHeight - c.clientHeight / 2; } }; return true;
+    const i = new Image(); i.src = src; i.alt = `${nom}, ${m}, page ${k + 1}`; c.replaceChildren(i); i.onclick = e => { const r = i.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, g = c.classList.toggle('g'); if (g) { c.scrollLeft = x * i.offsetWidth - c.clientWidth / 2; c.scrollTop = y * i.offsetHeight - c.clientHeight / 2; } }; return true;
   };
-  z.addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b) page(+b.dataset.pg); }); if (!await page(0)) return;
+  z.addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b) page(+b.dataset.pg); }); if (!await page(o.page || 0)) return;
   if (CHEF) Api.appel({ a: 'vue', s: Base.jeton, m: `Fiche d’enquête signée, ${m}` });
 }
 function compter(b) { const n = +b.dataset.n, d = n % 1 ? 1 : 0, t0 = performance.now(), pas = t => { const x = Math.min(1, (t - t0) / 700), y = n * (1 - (1 - x) ** 3); b.textContent = (x < 1 ? y.toFixed(d) : n) + b.dataset.u; if (x < 1 && b.isConnected) requestAnimationFrame(pas); }; requestAnimationFrame(pas); }
@@ -105,6 +106,7 @@ document.addEventListener('change', async e => {
   if (t.dataset.kf) { Etat.k[t.dataset.kf] = t.value; Etat.fo = true; rendre(); }
   if ('phi' in t.dataset && t.files[0]) { const p = t.closest('.ph'); try { const r = await Photos.ajouter(t.files[0]); p.dataset.v = r; p.innerHTML = H`${F.photo(r)}`; Photos.brancher(p); p.dispatchEvent(new Event('input', { bubbles: true })); } catch { dire('Photo illisible.', 'ko'); } }
   if (t.dataset.signee && t.files[0]) { const p2 = t.dataset.pg === '2'; let r; try { r = await Photos.ajouter(t.files[0], 2000); } catch { return dire('Photo illisible.', 'ko'); } Base.modifier('enquetes', t.dataset.signee, p2 ? { photoFo02Signee2: r } : { photoFo02Signee: r, photoFo02SigneeDate: jour() }); dire(p2 ? 'Page 2 ajoutée.' : 'Fiche signée ajoutée. Le chef peut la consulter.'); const h = Feuille.haut(); if (h && h.refaire) h.refaire(); else if (!Feuille.n()) rendre(); }
+  if (t.dataset.papier && t.files[0]) { const [c, id, k] = t.dataset.papier.split('|'); dire('Photo en cours…', 'info'); let r; try { r = await Photos.ajouter(t.files[0], 2000); } catch { return dire('Photo illisible.', 'ko'); } Base.modifier(c, id, { [k]: r }); majPapier(c, id); dire('Photo gardée avec la fiche.'); return; }
   if (t.dataset.phec && t.files[0]) { const [id, k] = t.dataset.phec.split('|'); let r; try { r = await Photos.ajouter(t.files[0]); } catch { return dire('Photo illisible.', 'ko'); } Base.modifier('ecarts', id, { [k]: r, [k.replace('2', '') + 'Date']: datePhoto(t.files[0]) }); dire(k === 'photoAvant' ? 'Photo Avant ajoutée.' : 'Photo Après ajoutée.'); const h = Feuille.haut(); if (h && h.refaire) h.refaire(); return; }
   if (t.dataset.apres && t.files[0]) { const [c, id] = t.dataset.apres.split('|'), r = await Photos.ajouter(t.files[0]); Base.modifier(c, id, { photoApres: r, photoApresDate: datePhoto(t.files[0]) }); dire('Photo Après ajoutée.'); }
 });
