@@ -318,3 +318,4 @@ body[data-vue=vuechef]{overflow:hidden}body[data-vue=vuechef] :is(#haut,#nav){di
 .pat-l{display:grid;gap:6px;margin-top:10px;padding:12px;border-radius:14px;background:var(--carte)}.pat-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.pl{display:grid;gap:10px;margin-top:12px}.pl .carte{width:100%;margin:0;background:var(--champ)}#pat .fol .ib{align-self:center;flex:none}
 .fe-c>.rech{display:block;position:relative}.fe-c>.rech .ic{top:50%;bottom:auto;margin:0;translate:0 -50%}
 .dp b{display:block}.dp small{color:var(--gris)}.dp p{margin:6px 0 10px}.rl textarea{margin:10px 0;font-size:.95rem}.rcd{border-left:5px solid #e02947}
+.blr{flex-wrap:wrap;margin:8px 0 14px}
