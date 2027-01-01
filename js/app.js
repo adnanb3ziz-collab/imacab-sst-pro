@@ -158,11 +158,30 @@ function entrer() {
   if (CHEF) Api.appel({ a: 'vue', s: Base.jeton, m: `${Etat.mq || 'KPI Général'} (${/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'téléphone' : 'PC'})` }); else setTimeout(visites, 2500);
   suivre(); etatSync(); rendre();
 }
+/* Bannière persistante : consultations du Chef du jour, fermée à la main, réapparaît à une nouvelle consultation. */
+const visVu = () => localStorage.getItem('pro_vis_vu') || '';
+function bannerChef() {
+  const today = jour();
+  const vis = (Etat.vis || []).filter(v => String(v.d || '').startsWith(today) && String(v.d) > visVu());
+  let b = document.getElementById('chefban');
+  if (!vis.length) { if (b) b.remove(); return; }
+  const v = vis[0], h = new Date(v.d).toTimeString().slice(0, 5);
+  const msg = v.ko ? 'Alerte : codes Chef erronés' : `Le chef a consulté ${v.t} à ${h}`;
+  const plus = vis.length > 1 ? ` (+${vis.length - 1})` : '';
+  if (!b) { b = document.createElement('div'); b.id = 'chefban'; document.body.appendChild(b); }
+  b.className = v.ko ? 'ko' : '';
+  b.innerHTML = H`<svg class="ic" aria-hidden="true"><use href="#i-${v.ko ? 'warn' : 'user'}"/></svg><p>${msg}${plus}</p><button data-a="chefbanX" aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>`;
+}
+Act.chefbanX = () => {
+  const today = jour(), ds = (Etat.vis || []).filter(v => String(v.d || '').startsWith(today)).map(v => String(v.d)).sort();
+  if (ds.length) localStorage.setItem('pro_vis_vu', ds[ds.length - 1]);
+  const b = document.getElementById('chefban'); if (b) b.remove();
+};
 /* Visites du chef : date, heure, machine scannée. Prévenu à l’ouverture puis toutes les 5 minutes. */
 async function visites() {
   if (CHEF || Base.demo || !Base.jeton || document.hidden || !navigator.onLine) return; const r = await Api.appel({ a: 'journal', s: Base.jeton }); if (!r.ok) return;
   const av = Etat.vis[0] && Etat.vis[0].d; Etat.vis = r.j.filter(x => x[1] === 'chef' && x[2] !== 'Connexion').map(x => ({ d: x[0], ko: /ERRON/.test(x[2]), t: /ERRON/.test(x[2]) ? 'Codes erronés, accès bloqué 15 min' : x[3] }));
-  const n = nouvelles(); if (n.length && n[0].d !== av) dire(n[0].ko ? 'Alerte : codes Chef erronés' : `Le chef a consulté ${n[0].t} à ${new Date(n[0].d).toTimeString().slice(0, 5)}`, 'info');
+  bannerChef();
   if (route().v === 'accueil' && !Feuille.n()) rendre();
 }
 setInterval(visites, 300000); document.addEventListener('visibilitychange', () => { if (!document.hidden && document.body.dataset.etat === 'app') setTimeout(visites, 1500); });
