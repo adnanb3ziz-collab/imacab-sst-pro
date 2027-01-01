@@ -259,3 +259,11 @@ summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;
 #chefban p{flex:1;margin:0;line-height:1.3}
 #chefban button{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;color:inherit}
 #chefban button .ic{width:18px;height:18px}
+
+/* ── Cycle des tournées (accueil) ── */
+.cycle{display:grid;gap:10px}
+.cyg{border-radius:18px;padding:10px 10px 4px;background:var(--champ)}
+.cyg.on{background:var(--bo);box-shadow:inset 0 0 0 1.6px var(--or)}
+.cyg-t{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 8px;font-size:.92rem}
+.cyg-t b{font-weight:700}
+.cyg-t small{color:var(--gris)}
