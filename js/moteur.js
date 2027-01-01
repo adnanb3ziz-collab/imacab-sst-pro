@@ -3227,7 +3227,7 @@ function buildPpDocxBlob(pp) {
 
 function buildPermisDocxBlob(pm) {
     // Modèles officiels reconstruits (conformes à l'original + cases cochables) : passent par le bundle.
-    const _rebuilt = ['CONSIGNATION'];
+    const _rebuilt = ['CONSIGNATION', 'HAUTEUR', 'FEU', 'CHIMIQUE'];
     const _ub = _rebuilt.indexOf(pm.type) >= 0 && typeof OFFICIAL_DOCX_BUNDLES !== 'undefined' && OFFICIAL_DOCX_BUNDLES[pm.type];
     if (!_ub && pm.type === 'FEU') {
       const ex = pm.extra || {};
@@ -3486,6 +3486,39 @@ function buildPermisDocxBlob(pm) {
         CONSIGNATION_OPTS.mecaChecks.forEach((l, i) => repl[`{{CM${i + 1}}}`] = cb(cMeca, l));
         CONSIGNATION_OPTS.materiels.forEach((l, i) => repl[`{{MAT${i + 1}}}`] = cb(ex.materiels, l));
         CONSIGNATION_OPTS.epi.forEach((l, i) => repl[`{{EPI${i + 1}}}`] = cb(cEpi, l));
+      }
+      if (pm.type === 'HAUTEUR' && typeof HAUTEUR_OPTS !== 'undefined') {
+        const hEpi = Array.isArray(ex.epiList) ? ex.epiList : (ex.epi ? String(ex.epi).split(',').map(s => s.trim()) : []);
+        HAUTEUR_OPTS.materiels.forEach((l, i) => repl[`{{MAT${i + 1}}}`] = cb(ex.materiels, l));
+        HAUTEUR_OPTS.risques.forEach((l, i) => repl[`{{RISQ${i + 1}}}`] = cb(ex.risques, l));
+        HAUTEUR_OPTS.prevention.forEach((l, i) => repl[`{{PREV${i + 1}}}`] = cb(ex.prevention, l));
+        HAUTEUR_OPTS.epi.forEach((l, i) => repl[`{{EPI${i + 1}}}`] = cb(hEpi, l));
+      }
+      if (pm.type === 'FEU' && typeof FEU_OPTS !== 'undefined') {
+        const fEpi = Array.isArray(ex.epiList) ? ex.epiList : (ex.epi ? String(ex.epi).split(',').map(s => s.trim()) : []);
+        repl['{{PM_DFIN}}'] = fmtFrDate(pm.dateFin);
+        FEU_OPTS.travaux.forEach((l, i) => repl[`{{TRAV${i + 1}}}`] = cb(ex.travaux, l));
+        FEU_OPTS.risques.forEach((l, i) => repl[`{{RISQ${i + 1}}}`] = cb(ex.risques, l));
+        FEU_OPTS.dommages.forEach((l, i) => repl[`{{DOM${i + 1}}}`] = cb(ex.dommages, l));
+        FEU_OPTS.prevention.forEach((l, i) => repl[`{{PREV${i + 1}}}`] = cb(ex.prevention, l));
+        FEU_OPTS.epi.forEach((l, i) => repl[`{{EPI${i + 1}}}`] = cb(fEpi, l));
+      }
+      if (pm.type === 'CHIMIQUE' && typeof CHIMIQUE_OPTS !== 'undefined') {
+        const chEpi = Array.isArray(ex.epiList) ? ex.epiList : (ex.epi ? String(ex.epi).split(',').map(s => s.trim()) : []);
+        const hasGhsV = k => Array.isArray(ex.ghs) && ex.ghs.some(x => String(x).toLowerCase().includes(k));
+        repl['{{GHS_TOX}}'] = hasGhsV('toxique') ? COCHE : VIDE;
+        repl['{{GHS_IRR}}'] = hasGhsV('irritant') ? COCHE : VIDE;
+        repl['{{GHS_INF}}'] = hasGhsV('inflammable') ? COCHE : VIDE;
+        repl['{{GHS_COM}}'] = hasGhsV('comburant') ? COCHE : VIDE;
+        repl['{{GHS_EXP}}'] = hasGhsV('explosif') ? COCHE : VIDE;
+        repl['{{GHS_ENV}}'] = hasGhsV('environnement') ? COCHE : VIDE;
+        repl['{{GHS_COR}}'] = hasGhsV('corrosif') ? COCHE : VIDE;
+        repl['{{GHS_PRE}}'] = hasGhsV('pression') ? COCHE : VIDE;
+        repl['{{REST_MP}}'] = permisHasVal(ex.restantType, 'Matière première') ? COCHE : VIDE;
+        repl['{{REST_DE}}'] = permisHasVal(ex.restantType, 'Déchet') ? COCHE : VIDE;
+        CHIMIQUE_OPTS.risques.forEach((l, i) => repl[`{{RISQ${i + 1}}}`] = cb(ex.risques, l));
+        CHIMIQUE_OPTS.prevention.forEach((l, i) => repl[`{{PREV${i + 1}}}`] = cb(ex.prevention, l));
+        CHIMIQUE_OPTS.epi.forEach((l, i) => repl[`{{EPI${i + 1}}}`] = cb(chEpi, l));
       }
       return renderBundleDocx(OFFICIAL_DOCX_BUNDLES[pm.type], repl);
     }
