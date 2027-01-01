@@ -47,7 +47,12 @@ Act.checklist = ds => {
   });
 };
 Act.tourneeVoir = ds => { const t = Base.trouver('tournees', ds.id), z = t && (M.findZoneForTournee(t) || M.ZONES_TOURNEE.find(z => z.machines.some(m => memeM(m, t.machine)))); if (!z) return dire('Machine absente de la liste actuelle.', 'ko'); Act.checklist({ z: z.id, m: z.machines.find(m => memeM(m, t.machine)) || t.machine, d: t.date, p: t.poste }); };
-Act.zoneVue = ds => { Etat.zone = ds.z; location.hash = '#/terrain'; };
+Act.zoneVue = ds => {
+  Etat.zone = ds.z;
+  const aller = () => { const el = document.querySelector(`#vue details.zone[data-z="${ds.z}"]`); if (!el) return; el.open = true; const y = el.getBoundingClientRect().top + window.scrollY - 66; window.scrollTo({ top: y < 0 ? 0 : y, behavior: 'smooth' }); };
+  if ((location.hash.replace(/^#\/?/, '').split('?')[0]) === 'terrain') { rendre(); setTimeout(aller, 60); }
+  else { location.hash = '#/terrain'; setTimeout(aller, 140); }
+};
 
 /* ───── Organes et palans ───── */
 Act.controle = ds => {
