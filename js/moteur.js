@@ -3226,7 +3226,10 @@ function buildPpDocxBlob(pp) {
   }
 
 function buildPermisDocxBlob(pm) {
-    if (pm.type === 'FEU') {
+    // Modèles officiels reconstruits (conformes à l'original + cases cochables) : passent par le bundle.
+    const _rebuilt = ['CONSIGNATION'];
+    const _ub = _rebuilt.indexOf(pm.type) >= 0 && typeof OFFICIAL_DOCX_BUNDLES !== 'undefined' && OFFICIAL_DOCX_BUNDLES[pm.type];
+    if (!_ub && pm.type === 'FEU') {
       const ex = pm.extra || {};
       const eqList = String(pm.equipe || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
       const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -3304,7 +3307,7 @@ function buildPermisDocxBlob(pm) {
 </w:body></w:document>`;
       return buildOfficialDocxFromBody(docXml, []);
     }
-    if (pm.type === 'HAUTEUR' || pm.type === 'CHIMIQUE' || pm.type === 'CONSIGNATION') {
+    if (!_ub && (pm.type === 'HAUTEUR' || pm.type === 'CHIMIQUE' || pm.type === 'CONSIGNATION')) {
       const ex = pm.extra || {};
       const eqList = String(pm.equipe || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
       const bdr = '<w:tblBorders><w:top w:val="single" w:sz="6" w:color="0F172A"/><w:left w:val="single" w:sz="6" w:color="0F172A"/><w:bottom w:val="single" w:sz="6" w:color="0F172A"/><w:right w:val="single" w:sz="6" w:color="0F172A"/><w:insideH w:val="single" w:sz="4" w:color="64748B"/><w:insideV w:val="single" w:sz="4" w:color="64748B"/></w:tblBorders>';
@@ -3467,6 +3470,22 @@ function buildPermisDocxBlob(pm) {
         const ko = Array.isArray(ex.absKo) && ex.absKo.includes('A' + i);
         repl[`{{A${i}_O}}`] = ko ? '' : 'X';
         repl[`{{A${i}_N}}`] = ko ? 'X' : '';
+      }
+      // Cases cochables des modèles officiels reconstruits (case noire à X).
+      const COCHE = '\u2612', VIDE = '\u2610';
+      const cb = (arr, label) => permisHasVal(arr, label) ? COCHE : VIDE;
+      repl['{{EQ5}}'] = eqList[4] || '';
+      repl['{{EQ6}}'] = eqList[5] || '';
+      if (pm.type === 'CONSIGNATION' && typeof CONSIGNATION_OPTS !== 'undefined') {
+        const cElec = Array.isArray(ex.elecChecks) ? ex.elecChecks : (Array.isArray(ex.checks) ? ex.checks : []);
+        const cMeca = Array.isArray(ex.mecaChecks) ? ex.mecaChecks : (Array.isArray(ex.checks) ? ex.checks : []);
+        const cEpi = Array.isArray(ex.epiList) ? ex.epiList : (ex.epi ? String(ex.epi).split(',').map(s => s.trim()) : []);
+        repl['{{T_ELEC}}'] = permisHasVal(ex.types, 'électrique') ? COCHE : VIDE;
+        repl['{{T_MECA}}'] = permisHasVal(ex.types, 'mécanique') ? COCHE : VIDE;
+        CONSIGNATION_OPTS.elecChecks.forEach((l, i) => repl[`{{CE${i + 1}}}`] = cb(cElec, l));
+        CONSIGNATION_OPTS.mecaChecks.forEach((l, i) => repl[`{{CM${i + 1}}}`] = cb(cMeca, l));
+        CONSIGNATION_OPTS.materiels.forEach((l, i) => repl[`{{MAT${i + 1}}}`] = cb(ex.materiels, l));
+        CONSIGNATION_OPTS.epi.forEach((l, i) => repl[`{{EPI${i + 1}}}`] = cb(cEpi, l));
       }
       return renderBundleDocx(OFFICIAL_DOCX_BUNDLES[pm.type], repl);
     }
