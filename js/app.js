@@ -102,7 +102,7 @@ async function voirSignee(ref, m, o = {}) {
   z.innerHTML = H`<header><div><b>${nom}</b><small>${m}</small></div><button class="b fin" data-s="x">${ic('x')} Fermer</button></header><div class="vs-c"><p class="muet">Ouverture de la fiche…</p></div>`; document.body.append(z);
   const fin = () => { removeEventListener('hashchange', fin); z.remove(); }; addEventListener('hashchange', fin); $('[data-s=x]', z).onclick = fin;
   const q = D().enquetes.find(x => x.photoFo02Signee === ref), P = o.pages || [ref, (q || {}).photoFo02Signee2].filter(Boolean), c = $('.vs-c', z);
-  if (P.length > 1) $('header', z).insertAdjacentHTML('beforeend', H`<div class="vs-p">${P.map((_, k) => H`<button data-pg="${k}" class="${k ? '' : 'on'}">Page ${k + 1}</button>`)}</div>`);
+  if (P.length > 1) $('header', z).insertAdjacentHTML('beforeend', H`<div class="vs-p ${P.length > 4 ? 'num-p' : ''}">${P.map((_, k) => H`<button data-pg="${k}" class="${k ? '' : 'on'}" aria-label="Page ${k + 1}">${P.length > 4 ? k + 1 : 'Page ' + (k + 1)}</button>`)}</div>`);
   const page = async k => {
     c.classList.remove('g'); $$('.vs-p button', z).forEach((b, x) => b.classList.toggle('on', x === k)); const src = await Photos.lire(P[k]); if (!src) { c.innerHTML = H`<p class="muet">Fiche indisponible. Vérifiez le réseau, puis réessayez.</p>`; return false; }
     const i = new Image(); i.src = src; i.alt = `${nom}, ${m}, page ${k + 1}`; c.replaceChildren(i); i.onclick = e => { const r = i.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, g = c.classList.toggle('g'); if (g) { c.scrollLeft = x * i.offsetWidth - c.clientWidth / 2; c.scrollTop = y * i.offsetHeight - c.clientHeight / 2; } }; return true;

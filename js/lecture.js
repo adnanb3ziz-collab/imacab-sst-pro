@@ -85,20 +85,40 @@ FAÇON D'ÉCRIRE : risque = « Exposition des opérateurs à un risque de ... »
   const contexte = () => `Date du jour : ${jour()}. Machines (écris le nom exactement) : ${machines().map(x => x.m).join(', ')}.`;
   const FIN = '\nRéponds par un seul objet JSON : {"valeurs": { ... }, "illisibles": [{"champ": "nom du champ", "lu": "ce que tu crois lire"}], "remarque": "une phrase courte si quelque chose manque ou se contredit, sinon vide"}';
 
+  const LOT = 4, PAGES = 12;
   /* ── Lecture en deux temps : reconnaître, puis lire avec le formulaire exact ── */
   async function lire(imgs, choix, etape) {
     let d = choix.doc, t = choix.t || '', m = '', dt = '';
     if (!d || (d === 'permis' && !t) || ['tournee', 'organes', 'palans'].includes(d)) {
       etape('Je reconnais la feuille…');
-      const r = await demander(`${REGLES}\n${contexte()}\nPREMIÈRE ÉTAPE : dis seulement quel document est photographié.\n${Object.entries(DOCS).map(([k, x]) => `- "${k}" : ${x[2]}`).join('\n')}\n- "autre" : aucun de ces cas.\nPour un permis, "type" vaut HAUTEUR, FEU, HARNAIS, CONSIGNATION, CHIMIQUE ou NETTOYAGE. Palans connus : ${M.PALANS_EQUIP.join(', ')}.\nRéponds en JSON : {"doc": "", "type": "", "machine": "machine ou palan concerné", "date": "AAAA-MM-JJ", "sur": true ou false}`, imgs);
+      const r = await demander(`${REGLES}\n${contexte()}\nPREMIÈRE ÉTAPE : dis seulement quel document est photographié.\n${Object.entries(DOCS).map(([k, x]) => `- "${k}" : ${x[2]}`).join('\n')}\n- "autre" : aucun de ces cas.\nPour un permis, "type" vaut HAUTEUR, FEU, HARNAIS, CONSIGNATION, CHIMIQUE ou NETTOYAGE. Palans connus : ${M.PALANS_EQUIP.join(', ')}.\nRéponds en JSON : {"doc": "", "type": "", "machine": "machine ou palan concerné", "date": "AAAA-MM-JJ", "sur": true ou false}`, imgs.slice(0, LOT));
       if (!d) { d = r.doc; if (!DOCS[d]) throw Error('Je ne reconnais pas cette feuille. Choisissez son type ci-dessus et relancez.'); }
       t = t || String(r.type || '').toUpperCase(); m = r.machine || ''; dt = date(r.date);
+      if (d !== 'plan' && imgs.length > LOT) throw Error(`${DOCS[d][0]} : ${LOT} pages au plus. Seul le plan de prévention peut en avoir ${PAGES}.`);
       if (d === 'permis' && !M.PERMIS_META[t]) { t = await choisir('Quel permis ?', Object.entries(M.PERMIS_META).map(([k, x]) => ({ l: x.title, v: k }))); if (!t) return null; }
     }
     etape(`Je lis : ${DOCS[d][0]}…`);
     if (d === 'tournee' || d === 'organes' || d === 'palans') return notes(d, m, dt, imgs);
-    const ch = champsDe(d, t), r = await demander(`${REGLES}\n${contexte()}\nDOCUMENT : ${DOCS[d][0]}${t ? ' (' + M.PERMIS_META[t].title + ')' : ''}. Lis toutes les pages et remplis ces champs :\n${decrire(ch)}${exemples(d)}${FIN}`, imgs), ill = (Array.isArray(r.illisibles) ? r.illisibles : []).filter(x => x && x.champ);
+    const ch = champsDe(d, t), poser = (l, suite) => demander(`${REGLES}\n${contexte()}\nDOCUMENT : ${DOCS[d][0]}${t ? ' (' + M.PERMIS_META[t].title + ')' : ''}. Lis toutes les pages et remplis ces champs :${suite}\n${decrire(ch)}${exemples(d)}${FIN}`, l), r = imgs.length > LOT ? await parLots(poser, imgs, etape) : await poser(imgs, ''), ill = (Array.isArray(r.illisibles) ? r.illisibles : []).filter(x => x && x.champ);
     return { d, t, ch, v: nettoyer(ch, r.valeurs || r, ill), ill, rem: propre(r.remarque) };
+  }
+  /* Plan de prévention de plusieurs pages : le serveur lit 4 pages à la fois, puis tout est réuni dans une seule fiche. */
+  async function parLots(poser, imgs, etape) {
+    const n = imgs.length, v = {}, illisibles = [], rem = [];
+    for (let i = 0; i < n; i += LOT) {
+      const a = i + 1, b = Math.min(n, i + LOT), dit = `Je lis les pages ${a} à ${b} sur ${n}…`; etape(dit); let r; const q = () => poser(imgs.slice(i, b), ` Ce sont les pages ${a} à ${b} d’un document de ${n} pages : laisse vide ce qui n’est pas sur ces pages. Si un tableau continue une page précédente, continue ses lignes et laisse vide l’étape quand elle n’est pas réécrite.`);
+      try { r = await q(); } catch (x) { if (/reconnectez|clé/i.test(x.message)) throw x; etape('Google est occupé, je réessaie dans 20 secondes…'); await new Promise(ok => setTimeout(ok, parLots.pause || 20000)); etape(dit); r = await q(); }
+      reunir2(v, r.valeurs || r); if (Array.isArray(r.illisibles)) illisibles.push(...r.illisibles); if (r.remarque) rem.push(r.remarque);
+    }
+    if (Array.isArray(v.risks)) { let e = ''; v.risks.forEach(x => { if (!x) return; if (String(x.etape || '').trim()) e = x.etape; else x.etape = e; }); }
+    return { valeurs: v, illisibles: illisibles.filter(x => x && x.champ && (v[x.champ] == null || v[x.champ] === '' || x.lu)), remarque: rem.join(' ') };
+  }
+  /* La première page qui donne une information fait foi ; les tableaux s'ajoutent, sans ligne en double. */
+  function reunir2(v, o) {
+    for (const k in o) { const x = o[k]; if (x == null || x === '') continue;
+      if (Array.isArray(x)) { const d = v[k] = Array.isArray(v[k]) ? v[k] : [], vu = new Set(d.map(y => JSON.stringify(y))); x.forEach(y => { const s = JSON.stringify(y); if (!vu.has(s)) { vu.add(s); d.push(y); } }); }
+      else if (typeof x === 'object') reunir2(v[k] = v[k] && typeof v[k] === 'object' ? v[k] : {}, x);
+      else if (v[k] == null || v[k] === '' || v[k] === false) v[k] = x; }
   }
   async function notes(d, m, dt, imgs) {
     let z, eq = m;
@@ -139,7 +159,7 @@ FAÇON D'ÉCRIRE : risque = « Exposition des opérateurs à un risque de ... »
       if (deja.length) { const c = await choisir(deja.length > 1 ? 'Ces permis existent déjà à cette date.' : 'Ce permis existe déjà dans l’application.', [...deja.slice(0, 4).map((x, i) => ({ l: `Ajouter la photo à : ${x.service || x.lieu}, ${frDate(x.dateDebut)}`, v: i + 1, i: 'camera' })), { l: 'Créer un nouveau permis', v: -1 }]); if (!c) return; if (c > 0) { const x = deja[c - 1]; Base.modifier('permis', x.id, { photoSigne: await photo(0), photoSigne2: await photo(1) }); dire('Photo gardée avec le permis.'); return revoir(Act.permisVoir, { id: x.id }); } }
       if (!await libres('pm' + R.t)) return; Base.brouillon('pm' + R.t, { dateDebut: jour(), statut: 'En cours', ...v, photoSigne: await photo(0), photoSigne2: await photo(1) }); return apres(() => Act.permis({ t: R.t }));
     }
-    if (R.d === 'plan') { const g = reg(); if (!await libres('plan')) return; const w = v.validation || {}; Base.brouillon('plan', { planType: 'PV_COMPLET', organisme: 'Sous-traitant', date: jour(), statut: 'En cours', ...v, validation: { ...w, anim_sst: { nom: g.animateur, ...(w.anim_sst || {}) }, resp_sst: { nom: g.respSst, ...(w.resp_sst || {}) } }, photoSigne: await photo(0), photoSigne2: await photo(1) }); return apres(() => Act.plan({})); }
+    if (R.d === 'plan') { const g = reg(); if (!await libres('plan')) return; const w = v.validation || {}; Base.brouillon('plan', { planType: 'PV_COMPLET', organisme: 'Sous-traitant', date: jour(), statut: 'En cours', ...v, validation: { ...w, anim_sst: { nom: g.animateur, ...(w.anim_sst || {}) }, resp_sst: { nom: g.respSst, ...(w.resp_sst || {}) } }, ...Object.fromEntries(await Promise.all(imgs.slice(0, PAGES).map(async (_, i) => [clesSigne('plansPrev')[i], await photo(i)]))) }); return apres(() => Act.plan({})); }
     if (R.d === 'fo04') { if (!await libres('fo04')) return; Base.brouillon('fo04', { dateEnquete: jour(), num: `FO04-${jour().slice(0, 4)}-${String(D().rapportsFo04.length + 1).padStart(3, '0')}`, empNom: 'IMACAB', empAct: 'Fabrication des câbles électriques', accType: 'Travail', ...v }); return apres(() => Act.fo04({})); }
     if (R.d === 'soin') { if (!await libres('soin')) return; Base.brouillon('soin', { date: jour(), heure: '', ...v }); return apres(() => Act.soin({})); }
     if (R.d === 'fo21') { Etat.date = v.date || jour(); Etat.poste = v.horaire || posteActuel(); const ex = D().rapports.some(x => x.date === Etat.date && x.horaire === Etat.poste); return apres(() => Act.rapport({ pre: { ...v, date: Etat.date, horaire: Etat.poste } }), ex ? 'Un rapport existe déjà pour cette date et ce poste : il sera modifié, pas doublé.' : ''); }
@@ -159,22 +179,23 @@ FAÇON D'ÉCRIRE : risque = « Exposition des opérateurs à un risque de ... »
     });
     if (vus.size) { v.ecartIds = [...vus]; v.ecartId = v.ecartId || v.ecartIds[0]; } return n;
   }
-  return { DOCS, lire, ouvrir, image, ecartsDe, nettoyer, champsDe, machine, date, poste, parmi, erreur, memo };
+  return { LOT, PAGES, parLots, DOCS, lire, ouvrir, image, ecartsDe, nettoyer, champsDe, machine, date, poste, parmi, erreur, memo };
 })();
 
 /* ───── Écran ───── */
 Act.lecture = (ds = {}) => {
   if (!admin()) return; const S = { doc: ds.doc || '', t: ds.t || '', l: [], go: false };
+  const maxi = () => S.doc && S.doc !== 'plan' ? Lecture.LOT : Lecture.PAGES;
   const corps = () => H`<div class="lu-t"><p class="muet">Type de feuille</p><div class="chips def">${[['', 'Reconnaître seul'], ...Object.entries(Lecture.DOCS).map(([k, x]) => [k, x[0]])].map(([k, l]) => H`<button type="button" class="chip ${k === S.doc ? 'on' : ''}" data-lu="t" data-v="${k}">${l}</button>`)}</div></div>
     <div class="lu-p">${S.l.map((d, i) => H`<figure>${d.startsWith('data:image') ? H`<img src="${d}" alt="Page ${i + 1}">` : H`<div class="ph-abs">PDF</div>`}<button type="button" class="ib ph-x" data-lu="ote" data-i="${i}" aria-label="Retirer la page">${ic('x')}</button></figure>`)}</div>
-    ${S.l.length < 4 ? H`<div class="ph"><label class="ph-b">${ic('camera')}<span>${S.l.length ? 'Page suivante' : 'Photographier'}</span><input type="file" accept="image/*" capture="environment" data-luf></label><label class="ph-b">${ic('image')}<span>Galerie ou PDF</span><input type="file" accept="image/*,application/pdf" multiple data-luf></label></div>` : ''}
+    ${S.doc === 'plan' ? H`<p class="muet">Plan de prévention : jusqu’à ${Lecture.PAGES} pages, dans l’ordre. ${S.l.length ? `${S.l.length} page${S.l.length > 1 ? 's' : ''} pour l’instant.` : 'Un PDF convient aussi.'}</p>` : ''}${S.l.length < maxi() ? H`<div class="ph"><label class="ph-b">${ic('camera')}<span>${S.l.length ? 'Page suivante' : 'Photographier'}</span><input type="file" accept="image/*" capture="environment" data-luf></label><label class="ph-b">${ic('image')}<span>Galerie ou PDF</span><input type="file" accept="image/*,application/pdf" multiple data-luf></label></div>` : ''}
     <p class="muet">Posez la feuille à plat, prenez-la entière et bien éclairée. La photo passe par Google pour être lue.</p><p class="lu-e" role="status" hidden></p>`;
   const pied = () => H`<button class="b or plein" data-lu="go" ${brut(S.l.length ? '' : 'disabled')}>${ic('spark')} Lire et remplir</button>`;
   Feuille.ouvrir({
     titre: 'Lire une feuille', sous: 'Une photo, et la fiche se remplit', icone: 'preuves', corps: corps(), pied: pied(),
     pret(f) {
       const re = () => { $('.fe-c', f.el).innerHTML = String(corps()); $('.fe-p', f.el).innerHTML = String(pied()); }, etat = (t, ko) => { const e = $('.lu-e', f.el); if (e) { e.hidden = !t; e.textContent = t; e.classList.toggle('ko', !!ko); if (t) e.scrollIntoView({ block: 'nearest' }); } };
-      f.el.addEventListener('change', async e => { if (!e.target.matches('[data-luf]')) return; const fs = [...e.target.files]; try { for (const x of fs) if (S.l.length < 4) S.l.push(await Lecture.image(x)); re(); } catch (x) { re(); etat(x.message, 1); } });
+      f.el.addEventListener('change', async e => { if (!e.target.matches('[data-luf]')) return; const fs = [...e.target.files]; try { const n = maxi() - S.l.length; for (const x of fs.slice(0, n)) S.l.push(await Lecture.image(x)); re(); if (fs.length > n) etat(`${maxi()} pages au plus : ${fs.length - n} non prise${fs.length - n > 1 ? 's' : ''}.`, 1); } catch (x) { re(); etat(x.message, 1); } });
       f.el.addEventListener('click', async e => {
         const b = e.target.closest('[data-lu]'); if (!b || S.go) return; const a = b.dataset.lu;
         if (a === 't') { S.doc = b.dataset.v; S.t = ''; return re(); } if (a === 'ote') { S.l.splice(+b.dataset.i, 1); return re(); }
