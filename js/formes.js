@@ -3,7 +3,7 @@
 const F = (() => {
   const sel = (o, v, vide) => H`${vide != null ? H`<option value="">${vide}</option>` : ''}${o.map(x => { const [k, l] = Array.isArray(x) ? x : [x, x]; return H`<option value="${k}" ${brut(String(k) === String(v ?? '') ? 'selected' : '')}>${l}</option>`; })}${v && !o.some(x => String(Array.isArray(x) ? x[0] : x) === String(v)) ? H`<option selected value="${v}">${v}</option>` : ''}`;
   const lig = (f, r = {}) => H`<div class="lig">${f.cols.map(c => c.t === 'area' ? H`<textarea rows="2" data-c="${c.k}" placeholder="${c.l}" aria-label="${c.l}">${r[c.k]}</textarea>` : H`<label class="mini">${c.t === 'date' ? c.l : ''}<input type="${c.t || 'text'}" data-c="${c.k}" value="${r[c.k]}" placeholder="${c.l}" aria-label="${c.l}" ${c.dl ? brut(`list="${c.dl}"`) : ''}></label>`)}<input type="hidden" data-c="_x" value="${JSON.stringify(Object.fromEntries(Object.entries(r).filter(([k]) => !f.cols.some(c => c.k === k))))}"><button type="button" class="ib" data-a="ligMoins" aria-label="Retirer la ligne">${ic('x')}</button></div>`;
-  const photo = v => v ? H`<img data-ph="${v}" alt="Photo" data-a="zoom"><button type="button" class="ib ph-x" data-a="phRetirer" aria-label="Retirer la photo">${ic('x')}</button>` : H`<label class="ph-b">${ic('camera')}<span>Photo</span><input type="file" accept="image/*" capture="environment" data-phi></label><label class="ph-b alt">${ic('image')}<span>Galerie</span><input type="file" accept="image/*" data-phi></label>`;
+  const photo = v => v ? H`<img data-ph="${v}" alt="Photo" data-a="zoom"><button type="button" class="ib ph-x" data-a="phRetirer" aria-label="Retirer la photo">${ic('x')}</button>` : H`<label class="ph-b">${ic('camera')}<span>Ajouter une photo</span><input type="file" accept="image/*" data-phi></label>`;
   function champ(f, v) {
     if (f.t === 'titre') return H`<h3 class="f-t">${f.i ? i3(f.i) : ''}${f.l}</h3>`;
     if (f.t === 'html') return H`<div class="f plein" data-zone="${f.k}">${f.h}</div>`;
@@ -72,6 +72,14 @@ const Feuille = (() => {
 })();
 
 const choisir = (titre, opts) => new Promise(ok => { const d = document.createElement('div'); d.className = 'choix'; d.innerHTML = H`<div class="choix-c" role="dialog" aria-label="${titre}"><b>${titre}</b>${opts.map((o, i) => H`<button class="b ${o.c || ''}" data-i="${i}">${o.i ? ic(o.i) : ''}${o.l}</button>`)}<button class="b fin" data-i="-1">Annuler</button></div>`; d.onclick = e => { const b = e.target.closest('[data-i]'); if (b || e.target === d) { d.remove(); ok(b ? (opts[b.dataset.i] || {}).v ?? null : null); } }; document.body.append(d); });
+/* Toute demande de photo, partout : appareil photo ou galerie, au choix. Sur ordinateur, le sélecteur de fichiers s'ouvre directement. */
+document.addEventListener('click', async e => {
+  let i = e.target; if (!(i instanceof HTMLInputElement) || i.type !== 'file' || !/^(image|video)\//.test(i.accept) || i._choisi || !matchMedia('(pointer:coarse)').matches) return;
+  e.preventDefault(); e.stopPropagation(); if ($('.choix')) return; const film = /^video/.test(i.accept), marque = i.outerHTML;
+  const v = await choisir(film ? 'Ajouter une vidéo' : 'Ajouter une photo', [{ l: film ? 'Filmer maintenant' : 'Prendre une photo', v: 'cam', i: 'camera', c: 'or' }, { l: 'Choisir dans la galerie', v: 'gal', i: 'image', c: 'fin' }]); if (!v) return;
+  if (!i.isConnected) i = $$('input[type=file]').find(x => x.outerHTML === marque) || i;
+  v === 'cam' ? i.setAttribute('capture', 'environment') : i.removeAttribute('capture'); i._choisi = true; try { i.click(); } finally { i._choisi = false; i.removeAttribute('capture'); }
+}, true);
 const demander = (titre, ph, im = 'text') => new Promise(ok => { const d = document.createElement('div'); d.className = 'choix'; d.innerHTML = H`<form class="choix-c" role="dialog" aria-label="${titre}"><b>${titre}</b><input type="${im === 'date' ? 'date' : 'text'}" placeholder="${ph}" inputmode="${im === 'date' ? 'none' : im}" aria-label="${titre}" autocomplete="off" required><button class="b or">Valider</button><button type="button" class="b fin">Annuler</button></form>`; const fin = v => { d.remove(); ok(v); }; $('form', d).onsubmit = e => { e.preventDefault(); fin($('input', d).value.trim()); }; $('[type=button]', d).onclick = () => fin(''); document.body.append(d); $('input', d).focus(); });
 
 /* Bouton Retour du téléphone : il ferme d'abord la fenêtre ouverte par-dessus (menu +, question, photo, scanner, filtre), jamais la page derrière. */
