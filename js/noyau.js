@@ -16,6 +16,8 @@ const esc = s => String(s).replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';
 const fmtH = v => v == null || v === false || v === true ? '' : v instanceof Brut ? v.s : Array.isArray(v) ? v.map(fmtH).join('') : esc(v);
 const H = (s, ...v) => new Brut(s.reduce((a, x, i) => a + x + (i < v.length ? fmtH(v[i]) : ''), ''));
 const ic = (n, c = '') => brut(`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`);
+/* Traçage au sol : la peinture ne se fait pas le jour même. Mineur et 5S, mais planifié, même sans bon. */
+const estTracage = e => e.critCat === 'Traçage / 5S' && /tra[çc]age|marquage (au|du|de) sol|peinture (au|du|de) sol/i.test([e.organe, e.emplacement, e.desc, e.risque, e.cause, e.action].join(' ').replaceAll('Traçage / 5S', ''));
 const i3 = (n, c = '') => { const [p, d] = ICONES[n] || ICONES.tournee; return brut(`<svg class="i3 p-${p} ${c}" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="ob">${d}</g></svg>`); };
 const frDate = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : '—'; };
 
@@ -90,7 +92,7 @@ const Base = (() => {
       if (E.role !== 'admin') return null;
       const neuf = !E.cols[c][r.id], av = E.cols[c][r.id] || {}, p = {}; r = clone(r);
       // Règle de l'usine : sans numéro, on attend le bon. « Sans bon » = réparé directement, donc toujours réalisé.
-      if (c === 'ecarts') { const b = String(r.bon || '').trim(), num = b && !/^(sans|trait|cl[oô]tur)/i.test(b); if (r.statut === 'Réalisé') { if (!num) { r.sansBon = true; r.bon = 'Clôturé sans bon'; } else if (r.sansBon) r.sansBon = false; } else { r.statut = num ? 'Planifié' : 'Attente Bon'; if (!num && b) r.bon = ''; if (r.sansBon) r.sansBon = false; } }
+      if (c === 'ecarts') { const b = String(r.bon || '').trim(), num = b && !/^(sans|trait|cl[oô]tur)/i.test(b); if (r.statut === 'Réalisé') { if (!num) { r.sansBon = true; r.bon = 'Clôturé sans bon'; } else if (r.sansBon) r.sansBon = false; } else { r.statut = num || estTracage(r) ? 'Planifié' : 'Attente Bon'; if (!num && b) r.bon = ''; if (r.sansBon) r.sansBon = false; } }
       for (const k in r) if (r[k] === undefined) delete r[k]; else if (k !== 'id' && JSON.stringify(r[k]) !== JSON.stringify(av[k])) p[k] = r[k];
       for (const k in av) if (k !== 'id' && !(k in r)) p[k] = null;
       if (!Object.keys(p).length && E.cols[c][r.id]) return r;

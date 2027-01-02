@@ -114,7 +114,7 @@ function fixerLiens() {
 /* Règle confirmée le 31/12/2026 : un écart ouvert sans numéro attend son bon. */
 function corrigerBons() {
   if (!admin() || Base.demo || Base.trouver('config', 'corr_bons2') || !D().ecarts.length) return;
-  D().ecarts.filter(e => ouvert(e) && !attente(e) && !numBon(e)).forEach(e => lierFo02(Base.modifier('ecarts', e.id, { statut: 'Attente Bon' }))); D().ecarts.filter(e => clos(e) && !numBon(e)).forEach(e => { const n = Base.modifier('ecarts', e.id, {}); fichesDe(n).forEach(q => { const m = clone(q); (m.actions || []).forEach(a => { if (a.ecartId === n.id || (m.actions.length === 1 && estDirect(a.bon))) a.bon = n.bon; }); if (estDirect(m.bon)) m.bon = n.bon; Base.enregistrer('enquetes', m, true); }); }); Base.enregistrer('config', { id: 'corr_bons2', le: jour() });
+  D().ecarts.filter(e => ouvert(e) && !attente(e) && !numBon(e) && !estTracage(e)).forEach(e => lierFo02(Base.modifier('ecarts', e.id, { statut: 'Attente Bon' }))); D().ecarts.filter(e => clos(e) && !numBon(e)).forEach(e => { const n = Base.modifier('ecarts', e.id, {}); fichesDe(n).forEach(q => { const m = clone(q); (m.actions || []).forEach(a => { if (a.ecartId === n.id || (m.actions.length === 1 && estDirect(a.bon))) a.bon = n.bon; }); if (estDirect(m.bon)) m.bon = n.bon; Base.enregistrer('enquetes', m, true); }); }); Base.enregistrer('config', { id: 'corr_bons2', le: jour() });
 }
 
 // Quatre écarts portaient deux défauts chacun : un écart par défaut, dans la même fiche d’enquête (accord du 31/12/2026).
@@ -166,7 +166,7 @@ const enRetard = e => ouvert(e) && (e.datePrevue ? e.datePrevue < jour() : atten
 const agentDe = e => e.canal === 'Agent 5S' ? agent5s(e.machine) || 'Agent 5S' : (n => n === 'Agent Technique' ? (/^Agent Technique \((.+)\)$/.exec(e.canal || '') || [])[1] || n : n)(M.getAgentTechniqueForMachine(e.machine));
 function texteRelance(nom, l) {
   const jr = d => Math.floor((new Date(jour()) - new Date(d)) / 864e5), g = new Map(); l.forEach(e => { const k = M.normMach(e.machine); g.set(k, [...(g.get(k) || []), e]); });
-  const etat = e => [e.bon ? motBon(e.bon) : 'bon à établir', e.datePrevue ? (e.datePrevue < jour() ? `prévu le ${frDate(e.datePrevue)}, ${jr(e.datePrevue)} jour${jr(e.datePrevue) > 1 ? 's' : ''} de retard` : `prévu le ${frDate(e.datePrevue)}`) : `ouvert depuis ${age(e)} jours${e.dateNC && !attente(e) ? ', date non communiquée' : ''}`, recidives(e).length ? 'récidive' : ''].filter(Boolean).join(', ');
+  const etat = e => [e.bon ? motBon(e.bon) : estTracage(e) ? 'traçage planifié' : 'bon à établir', e.datePrevue ? (e.datePrevue < jour() ? `prévu le ${frDate(e.datePrevue)}, ${jr(e.datePrevue)} jour${jr(e.datePrevue) > 1 ? 's' : ''} de retard` : `prévu le ${frDate(e.datePrevue)}`) : `ouvert depuis ${age(e)} jours${e.dateNC && !attente(e) ? ', date non communiquée' : ''}`, recidives(e).length ? 'récidive' : ''].filter(Boolean).join(', ');
   return `*Relance SST du ${frDate(jour())}*\nBonjour${/^Agent/.test(nom) ? '' : ' ' + nom},\n${l.length > 1 ? `${l.length} écarts attendent` : 'Un écart attend'} votre intervention :\n\n` + [...g.values()].map(x => `*${x[0].machine}*\n` + x.sort((a, b) => a.date.localeCompare(b.date)).map(e => `- ${nomComposant(e)}${amelio(e) ? ', amélioration' : ''} : ${etat(e)}`).join('\n')).join('\n\n') + '\n\nMerci de me donner la date d’intervention pour chacun.';
 }
 Act.relances = () => {

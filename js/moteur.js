@@ -1173,7 +1173,7 @@ function buildWhatsAppEcartMessage(ec) {
       line4 = `*Statut :* ${ec.sansBon ? 'Clôturé sans bon' : 'Soldé'} le ${fmtFrDate(ec.dateReal || TODAY)}`;
     } else if (ec.bon && String(ec.bon).trim()) {
       line4 = `*Statut :* Planifié (Bon N° ${String(ec.bon).trim()}) `;
-    }
+    } else if (ec.statut === 'Planifié') line4 = '*Statut :* Planifié';
     return [line1, line2, line3, line4].join('\n');
   }
 

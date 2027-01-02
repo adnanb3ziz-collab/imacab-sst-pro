@@ -146,8 +146,8 @@ const Classeur = (() => {
     if (col.t === 'oui') { if (!/^(oui|non)$/i.test(v)) return 'Répondez Oui ou Non.'; v = /^oui$/i.test(v); }
     const n = clone(x); if (col.k.includes('.')) { const [a, b] = col.k.split('.'); n[a] = { ...(n[a] || {}), [b]: v }; } else n[col.k] = v;
     if (f.c === 'ecarts') {
-      if (col.k === 'statut') { if (v === 'Réalisé') n.dateReal = n.dateReal || jour(); else { n.dateReal = ''; if (v === 'Planifié' && !/\d{3,}/.test(n.bon || '')) return 'Saisissez d’abord le N° de bon : l’écart passera en « Planifié » tout seul.'; if (v === 'Attente Bon' && /\d{3,}/.test(n.bon || '')) return 'Cet écart a déjà un bon. Videz d’abord la case « N° Bon ».'; if (estDirect(n.bon)) n.bon = ''; } }
-      if (col.k === 'dateReal') { n.statut = v ? 'Réalisé' : /\d{3,}/.test(n.bon || '') ? 'Planifié' : 'Attente Bon'; if (!v && estDirect(n.bon)) n.bon = ''; }
+      if (col.k === 'statut') { if (v === 'Réalisé') n.dateReal = n.dateReal || jour(); else { n.dateReal = ''; if (v === 'Planifié' && !/\d{3,}/.test(n.bon || '') && !estTracage(n)) return 'Saisissez d’abord le N° de bon : l’écart passera en « Planifié » tout seul.'; if (v === 'Attente Bon' && /\d{3,}/.test(n.bon || '')) return 'Cet écart a déjà un bon. Videz d’abord la case « N° Bon ».'; if (estDirect(n.bon)) n.bon = ''; } }
+      if (col.k === 'dateReal') { n.statut = v ? 'Réalisé' : /\d{3,}/.test(n.bon || '') || estTracage(n) ? 'Planifié' : 'Attente Bon'; if (!v && estDirect(n.bon)) n.bon = ''; }
       if (n.statut === 'Réalisé' && n.dateReal && n.dateReal < n.date) return `Réalisé le ${frDate(n.dateReal)}, avant la détection du ${frDate(n.date)}.`;
       if (col.k === 'machine') { n.zone = zoneDe(v) || n.zone; n.canal = canalDe(n.canal, v); } if (col.k === 'risque') n.desc = v;
       if (/^ider|^exigence/.test(col.k)) { if (/^ider/.test(col.k) && !v) return 'La cotation commence à 1.'; Object.assign(n, ider(n)); }

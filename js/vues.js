@@ -12,7 +12,7 @@ const attente = e => ouvert(e) && (e.statut || 'Attente Bon') === 'Attente Bon';
 const sansBon = e => ouvert(e) && !String(e.bon || '').trim() && !e.sansBon;
 const grav = e => e.gravite || M.inferGravite(e.critCat, e.organe);
 /* Écart planifié (bon posé) dont la date prévue manque : rien ne préviendrait de son retard. */
-const sansDate = e => ouvert(e) && !attente(e) && !e.datePrevue && !e.dateNC; // dateNC : la maintenance n'a pas donné de date
+const sansDate = e => ouvert(e) && !attente(e) && !(estTracage(e) && !e.bon) && !e.datePrevue && !e.dateNC; // dateNC : la maintenance n'a pas donné de date
 /* « NC » = date non communiquée. */
 const champsDate = d => d === 'NC' ? { datePrevue: '', dateNC: true } : { datePrevue: d, dateNC: false };
 /* Récidive : même machine, même organe, même emplacement, déjà réparé avant la détection de cet écart. */
@@ -33,7 +33,7 @@ const vide = (i, t, s, act) => H`<div class="vide">${i3(i)}<b>${t}</b><p>${s}</p
 /* Presque accident : le rapport garde le lien vers les écarts qui en sont sortis. Une fiche de ce type, même jour, compte aussi. */
 const patDe = r => { const l = new Set(r.patEcarts || []); D().enquetes.filter(q => q.type === 'Presque accident' && q.date === r.date).forEach(q => M.findLinkedEcartsForEnquete(q).forEach(e => l.add(e.id))); return D().ecarts.filter(e => l.has(e.id)); };
 const origineDe = e => D().rapports.find(r => (r.patEcarts || []).includes(e.id));
-const suiteEc = e => { const q = M.findLinkedEnqueteForEcart(e); return [q ? `Fiche d’${numFo02()[q.id].replace('Enquête', 'enquête')}${q.photoFo02Signee ? ', signée' : ''}` : 'Pas de fiche d’enquête', e.bon ? (estDirect(e.bon) ? DIRECT : 'Bon ' + e.bon) : 'Bon en attente'].join('. '); };
+const suiteEc = e => { const q = M.findLinkedEnqueteForEcart(e); return [q ? `Fiche d’${numFo02()[q.id].replace('Enquête', 'enquête')}${q.photoFo02Signee ? ', signée' : ''}` : 'Pas de fiche d’enquête', e.bon ? (estDirect(e.bon) ? DIRECT : 'Bon ' + e.bon) : estTracage(e) ? 'Traçage planifié' : 'Bon en attente'].join('. '); };
 const pill = (t, c) => H`<span class="pill ${c}">${t}</span>`;
 const reliquat = e => ouvert(e) && (e.date || '').slice(0, 4) < jour().slice(0, 4);
 const pStat = e => pill(e.statut || 'Attente Bon', clos(e) ? 'vert' : attente(e) ? 'rouge' : 'or');
@@ -257,7 +257,7 @@ const Vues = {
     <section class="carte"><h2>Apparence</h2><div class="seg">${[['auto', 'Auto'], ['clair', 'Clair'], ['sombre', 'Sombre']].map(([k, l]) => H`<button data-a="theme" data-v="${k}" class="${(localStorage.getItem('pro_theme') || 'auto') === k ? 'on' : ''}">${l}</button>`)}</div></section>
     ${admin() ? H`<button class="ligne carte" data-a="equipe">${i3('formation')}<span><b>Équipe et numéros</b><small>${r.animateur || 'À compléter'}, agents techniques, agents 5S, urgences</small></span>${ic('next')}</button><button class="ligne carte" data-a="criteres">${i3('tournee')}<span><b>Critères</b><small>Ajouter, modifier ou retirer un critère</small></span>${ic('next')}</button><button class="ligne carte" data-a="parc">${i3('machines')}<span><b>Machines</b><small>Ajouter ou retirer une machine ou un palan</small></span>${ic('next')}</button><button class="ligne carte" data-a="naOrganes">${i3('organes')}<span><b>Organes par machine (N.A.)</b><small>Cocher les organes présents, griser les absents</small></span>${ic('next')}</button><button class="ligne carte" data-a="codes">${i3('cadenas')}<span><b>Codes d’accès</b><small>Changer le code Admin ou Chef</small></span>${ic('next')}</button><button class="ligne carte" data-a="cleIA">${i3('ameliorations')}<span><b>Assistant qui lit les feuilles</b><small>Mettre la clé Gemini, directement depuis le téléphone</small></span>${ic('next')}</button><button class="ligne carte" data-a="acces">${i3('historique')}<span><b>Journal des accès</b><small>Connexions et consultations du Chef</small></span>${ic('next')}</button>` : ''}
     ${admin() ? H`<button class="ligne carte" data-a="go" data-h="#/vuechef">${i3('chef')}<span><b>Vue du chef</b><small>Voir sa page exactement comme lui, sans code ni scan</small></span>${ic('next')}</button>` : ''}
-    <section class="carte"><h2>Ce téléphone</h2><p class="muet">${Base.enAttente()} modification${Base.enAttente() > 1 ? 's' : ''} en attente d’envoi. Les données locales sont chiffrées.</p><div class="acts"><button class="b fin" data-a="verrou">${ic('lock')} Verrouiller</button><button class="b fin rouge" data-a="effacer">Effacer ce téléphone</button></div></section><p class="muet c">IMACAB SST PRO, version 2.17.2</p>`;
+    <section class="carte"><h2>Ce téléphone</h2><p class="muet">${Base.enAttente()} modification${Base.enAttente() > 1 ? 's' : ''} en attente d’envoi. Les données locales sont chiffrées.</p><div class="acts"><button class="b fin" data-a="verrou">${ic('lock')} Verrouiller</button><button class="b fin rouge" data-a="effacer">Effacer ce téléphone</button></div></section><p class="muet c">IMACAB SST PRO, version 2.18.0</p>`;
   },
   guide(p) { return typeof Academie === 'undefined' ? (charger('js/academie.js').then(rendre), H`<div class="vide">${i3('academie')}<b>Ouverture du guide…</b></div>`) : Guide.vue(p); }
 };
