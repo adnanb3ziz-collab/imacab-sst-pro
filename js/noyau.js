@@ -18,7 +18,11 @@ const H = (s, ...v) => new Brut(s.reduce((a, x, i) => a + x + (i < v.length ? fm
 const ic = (n, c = '') => brut(`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`);
 /* Traçage au sol : la peinture ne se fait pas le jour même. Mineur et 5S, mais planifié, même sans bon. */
 const estTracage = e => e.critCat === 'Traçage / 5S' && /tra[çc]age|marquage (au|du|de) sol|peinture (au|du|de) sol/i.test([e.organe, e.emplacement, e.desc, e.risque, e.cause, e.action].join(' ').replaceAll('Traçage / 5S', ''));
-const i3 = (n, c = '') => { const [p, d] = ICONES[n] || ICONES.tournee; return brut(`<svg class="i3 p-${p} ${c}" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="ob">${d}</g></svg>`); };
+/* Objets réels en 3D : une image au repos, et une planche de 24 images chargée au toucher. Les autres icônes gardent leur dessin. */
+const OBJETS = { classeur: 'excel', tournee: 'bon', ecart: 'ecart', fo02: 'enquete', fo21: 'rapport', permis: 'permis', plans: 'prevention', soins: 'soins', kpi: 'pilotage', organes: 'organes', palans: 'palans', preuves: 'avant', machines: 'machine', fo04: 'accident', academie: 'guide', qr: 'qr', excel: 'bilan', bilan: 'bilan', historique: 'dossier', chef: 'vuechef', reglages: 'regl', cadenas: 'cle', ameliorations: 'ampoule', scanner: 'scanner', lire: 'lire', criteres: 'criteres', journal: 'journal', equipe: 'equipeN', salut: 'casque' };
+const MARGES = {excel: 11, bon: 11, ecart: 11, enquete: 11, rapport: 11, permis: 11, prevention: 11, soins: 11, pilotage: 11, organes: 11, palans: 11, avant: 11, machine: 11, accident: 11, guide: 30.2, qr: 11.2, bilan: 11, dossier: 11, vuechef: 11, regl: 11, cle: 15, ampoule: 11, scanner: 11, lire: 11, criteres: 11, journal: 11, equipeN: 11, casque: 23.1};
+const ICO = new URL('assets/ico/', document.baseURI).href;
+const i3 = (n, c = '') => { const o = OBJETS[n]; if (o) return brut(`<ico-3d class="i3 r3 ${c}" data-o="${o}" style="--o:url(${ICO}${o}.webp);--g:-${MARGES[o]}%" aria-hidden="true"></ico-3d>`); const [p, d] = ICONES[n] || ICONES.tournee; return brut(`<svg class="i3 p-${p} ${c}" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="ob">${d}</g></svg>`); };
 const frDate = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : '—'; };
 
 /* ── Coffre local : AES-256-GCM, clé dérivée du code (PBKDF2) ── */

@@ -192,7 +192,7 @@ Act.lecture = (ds = {}) => {
     <p class="muet">Posez la feuille à plat, prenez-la entière et bien éclairée. La photo passe par Google pour être lue.</p><p class="lu-e" role="status" hidden></p>`;
   const pied = () => H`<button class="b or plein" data-lu="go" ${brut(S.l.length ? '' : 'disabled')}>${ic('spark')} Lire et remplir</button>`;
   Feuille.ouvrir({
-    titre: 'Lire une feuille', sous: 'Une photo, et la fiche se remplit', icone: 'preuves', corps: corps(), pied: pied(),
+    titre: 'Lire une feuille', sous: 'Une photo, et la fiche se remplit', icone: 'lire', corps: corps(), pied: pied(),
     pret(f) {
       const re = () => { $('.fe-c', f.el).innerHTML = String(corps()); $('.fe-p', f.el).innerHTML = String(pied()); }, etat = (t, ko) => { const e = $('.lu-e', f.el); if (e) { e.hidden = !t; e.textContent = t; e.classList.toggle('ko', !!ko); if (t) e.scrollIntoView({ block: 'nearest' }); } };
       f.el.addEventListener('change', async e => { if (!e.target.matches('[data-luf]')) return; const fs = [...e.target.files]; try { const n = maxi() - S.l.length; for (const x of fs.slice(0, n)) S.l.push(await Lecture.image(x)); re(); if (fs.length > n) etat(`${maxi()} pages au plus : ${fs.length - n} non prise${fs.length - n > 1 ? 's' : ''}.`, 1); } catch (x) { re(); etat(x.message, 1); } });

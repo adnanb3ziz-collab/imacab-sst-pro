@@ -45,11 +45,24 @@ const ICONES = {
   bouclier: ['bleu', '<path d="M32 7l21 7v16c0 13-8 22-21 28C19 52 11 43 11 30V14z" fill="url(#gB)"/><path class="tr" pathLength="1" d="M21 31l8 8 15-17" stroke="#0f9d5c" stroke-width="5.6"/>'],
   appel: ['rouge', '<path d="M16 10l9-2 6 14-6 5c3 6 7 10 13 13l5-6 14 6-2 9c-1 5-5 7-10 6C28 52 13 36 10 20c-1-5 1-9 6-10z" fill="url(#gB)"/><path class="tr" pathLength="1" d="M39 11c8 1 13 6 14 14M38 20c4 1 6 3 7 7" stroke="#fff" stroke-width="3.6"/>']
 };
+ICONES.feu = ICONES.permis;
 (() => {
   const g = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
   document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" class="defs" aria-hidden="true"><defs>${g('gB', '#ffffff', '#d3dff2')}${g('gO', '#ffa257', '#f0600a')}${g('gR', '#ff5a70', '#c4142f')}${g('gJ', '#ffe071', '#f9b208')}${g('gV', '#4fdc98', '#0c9457')}${g('gN', '#2c53a3', '#0e2348')}</defs></svg>`);
   // Toucher une carte fait jouer son icône ; ouvrir une page ou une fiche aussi.
-  const joue = s => { if (!s) return; s.classList.remove('joue'); void s.getBoundingClientRect(); s.classList.add('joue'); };
+  const pl = {}, planche = o => pl[o] = pl[o] || (() => { const i = new Image(); i.src = `${ICO}${o}-a.webp`; return i.decode().then(() => i.src, e => { delete pl[o]; throw e; }); })();
+  const image = (s, k) => { s._k = k; s.style.setProperty('--x', k % 6); s.style.setProperty('--y', Math.floor(k / 6)); };
+  const calme = matchMedia('(prefers-reduced-motion:reduce)');
+  const anime = s => { if (calme.matches) return; planche(s.dataset.o).then(u => { if (!s.isConnected) s = document.querySelector(`#vue .ent .r3[data-o=${s.dataset.o}]`); if (!s || s._t) return; s.style.setProperty('--a', `url(${u})`); s.classList.remove('r3-joue', 'r3-main'); void s.getBoundingClientRect(); s.classList.add('r3-joue'); }).catch(() => { }); };
+  document.addEventListener('animationend', e => { if (e.animationName === 'objy') e.target.classList.remove('r3-joue'); });
+  /* Glisser le doigt sur l'objet le fait tourner image par image, sans ouvrir la page. */
+  let tenu = null, glisse = 0;
+  document.addEventListener('pointerdown', e => { const s = e.target.closest('.r3'); tenu = s && { s, x: e.clientX }; }, { passive: true, capture: true });
+  document.addEventListener('pointermove', e => { if (!tenu || !e.buttons || calme.matches) return; const d = e.clientX - tenu.x, s = tenu.s; if (!s._t) { if (Math.abs(d) < 9) return; s._t = true; planche(s.dataset.o).then(u => { s.style.setProperty('--a', `url(${u})`); s.classList.remove('r3-joue'); s.classList.add('r3-main'); }).catch(() => { }); } image(s, ((Math.round(d / 7) % 24) + 24) % 24); }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { const s = tenu && tenu.s; tenu = null; if (!s || !s._t) return; if (t === 'pointerup') glisse = Date.now(); const h = setInterval(() => { const k = s._k; if (!k || !s.isConnected) { clearInterval(h); s._t = false; s.classList.remove('r3-main'); image(s, 0); } else image(s, k > 11 ? (k + 1) % 24 : k - 1); }, 32); }, { passive: true }));
+  document.addEventListener('click', e => { if (glisse && Date.now() - glisse < 350) { glisse = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  document.addEventListener('dragstart', e => { if (tenu) e.preventDefault(); });
+  const joue = s => { if (!s) return; if (s.dataset.o) return anime(s); s.classList.remove('joue'); void s.getBoundingClientRect(); s.classList.add('joue'); };
   document.addEventListener('animationend', e => { const s = e.target.closest && e.target.closest('.i3.joue'); if (!s) return; clearTimeout(s._j); s._j = setTimeout(() => s.classList.remove('joue'), 700); });
   document.addEventListener('pointerdown', e => { const b = e.target.closest('.i3,.mod,.ligne,.rang,.act,.hero'), s = b && (b.matches('.i3') ? b : b.querySelector('.i3')); if (!s) return;
     const r = s.getBoundingClientRect(), k = v => Math.max(-1, Math.min(1, v)); s.style.setProperty('--ry', k((e.clientX - r.left) / r.width * 2 - 1) * 16 + 'deg'); s.style.setProperty('--rx', -k((e.clientY - r.top) / r.height * 2 - 1) * 16 + 'deg'); joue(s); }, { passive: true });
