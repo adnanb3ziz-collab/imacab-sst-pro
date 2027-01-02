@@ -1,5 +1,5 @@
 /* IMACAB SST PRO — hors ligne. Changez VERSION à chaque mise à jour. */
-const VERSION = 'sst-pro-2.23.0';
+const VERSION = 'sst-pro-2.24.0';
 // Les objets 3D changent rarement : gardés d'une version à l'autre, l'image au repos d'abord.
 const OBJ = 'sst-objets-1', REPOS = ['excel', 'bon', 'ecart', 'enquete', 'rapport', 'permis', 'prevention', 'soins', 'pilotage', 'organes', 'palans', 'avant', 'machine', 'accident', 'guide', 'qr', 'bilan', 'dossier', 'vuechef', 'regl', 'cle', 'ampoule', 'scanner', 'lire', 'criteres', 'journal', 'equipeN', 'casque', 'hauteur', 'feu', 'harnais', 'consignation', 'chimique', 'nettoyage', 'abc', 'co2', 'classed', 'chariot', 'ria', 'pia', 'coeur', 'electrique', 'loi', 'iso', 'quiz', 'formation', 'protege', 'alerte2', 'secouriste', 'pansement', 'radio', 'glaciere', 'poche', 'azote', 'corbeille', 'sgh01', 'sgh02', 'sgh03', 'sgh04', 'sgh05', 'sgh06', 'sgh07', 'sgh08', 'sgh09'].map(x => `assets/ico/${x}.webp`);
 const VIDEOS = 'sst-videos-2';
