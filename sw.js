@@ -1,9 +1,9 @@
 /* IMACAB SST PRO — hors ligne. Changez VERSION à chaque mise à jour. */
-const VERSION = 'sst-pro-2.22.0';
+const VERSION = 'sst-pro-2.23.0';
 // Les objets 3D changent rarement : gardés d'une version à l'autre, l'image au repos d'abord.
 const OBJ = 'sst-objets-1', REPOS = ['excel', 'bon', 'ecart', 'enquete', 'rapport', 'permis', 'prevention', 'soins', 'pilotage', 'organes', 'palans', 'avant', 'machine', 'accident', 'guide', 'qr', 'bilan', 'dossier', 'vuechef', 'regl', 'cle', 'ampoule', 'scanner', 'lire', 'criteres', 'journal', 'equipeN', 'casque', 'hauteur', 'feu', 'harnais', 'consignation', 'chimique', 'nettoyage', 'abc', 'co2', 'classed', 'chariot', 'ria', 'pia', 'coeur', 'electrique', 'loi', 'iso', 'quiz', 'formation', 'protege', 'alerte2', 'secouriste', 'pansement', 'radio', 'glaciere', 'poche', 'azote', 'corbeille', 'sgh01', 'sgh02', 'sgh03', 'sgh04', 'sgh05', 'sgh06', 'sgh07', 'sgh08', 'sgh09'].map(x => `assets/ico/${x}.webp`);
 const VIDEOS = 'sst-videos-2';
-const F = ['./', 'index.html', 'js/jsqr.min.js', 'config.js', 'css/app.css', 'manifest.json', 'formation.html', 'js/qrcode.js', 'js/moteur.js', 'js/icones.js', 'js/noyau.js', 'js/formes.js', 'js/apercu.js', 'js/vues.js', 'js/actions.js', 'js/assistant.js', 'js/lecture.js', 'js/plus.js', 'js/bilan.js', 'js/pptxgen.min.js', 'js/secours.js', 'js/guide.js', 'js/classeur.js', 'js/vuechef.js', 'js/app.js', 'js/academie.js', 'js/modeles.js', 'js/jszip.min.js', 'js/docx-preview.min.js', 'assets/doc-serif-regular.woff2', 'assets/doc-serif-bold.woff2', 'assets/doc-serif-italic.woff2', 'assets/doc-serif-bolditalic.woff2', 'assets/doc-sans-regular.woff2', 'assets/doc-sans-bold.woff2', 'assets/doc-sans-italic.woff2', 'assets/doc-sans-bolditalic.woff2', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/onest-latin.woff2', 'assets/onest-latin-ext.woff2'];
+const F = ['./', 'index.html', 'js/depart.js', 'js/jsqr.min.js', 'config.js', 'css/app.css', 'manifest.json', 'formation.html', 'js/qrcode.js', 'js/moteur.js', 'js/icones.js', 'js/noyau.js', 'js/formes.js', 'js/apercu.js', 'js/vues.js', 'js/actions.js', 'js/assistant.js', 'js/lecture.js', 'js/plus.js', 'js/bilan.js', 'js/pptxgen.min.js', 'js/secours.js', 'js/guide.js', 'js/classeur.js', 'js/vuechef.js', 'js/app.js', 'js/academie.js', 'js/modeles.js', 'js/jszip.min.js', 'js/docx-preview.min.js', 'assets/doc-serif-regular.woff2', 'assets/doc-serif-bold.woff2', 'assets/doc-serif-italic.woff2', 'assets/doc-serif-bolditalic.woff2', 'assets/doc-sans-regular.woff2', 'assets/doc-sans-bold.woff2', 'assets/doc-sans-italic.woff2', 'assets/doc-sans-bolditalic.woff2', 'assets/logo-192.png', 'assets/logo-512.png', 'assets/onest-latin.woff2', 'assets/onest-latin-ext.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(F.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.open(OBJ).then(async c => { const n = []; for (const u of REPOS) if (!await c.match(u)) n.push(u); await c.addAll(n); }).catch(() => { })));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => (x.startsWith('sst-pro-') && x !== VERSION) || (x.startsWith('sst-videos-') && x !== VIDEOS)).map(x => caches.delete(x)))).then(() => self.clients.claim())));
@@ -20,8 +20,8 @@ self.addEventListener('fetch', e => {
   if (/\/(videos|voix)\//.test(u.pathname)) return e.respondWith(video(e.request));
   if (/\/assets\/ico\//.test(u.pathname)) return e.respondWith(caches.open(OBJ).then(async c => { const h = await c.match(e.request); if (h) return h; const r = await fetch(e.request); if (r.ok) c.put(e.request, r.clone()); return r; }));
   e.respondWith(caches.open(VERSION).then(async c => {
-    const net = fetch(e.request).then(r => { if (r.ok && !u.search) c.put(e.request, r.clone()); return r; });
-    if (/\.(html|js|css)$|\/$/.test(u.pathname) && !/modeles|academie|min\.js/.test(u.pathname)) return Promise.race([net, new Promise((_, k) => setTimeout(k, 3500))]).catch(async () => (await c.match(e.request, { ignoreSearch: true })) || net);
-    const h = await c.match(e.request, { ignoreSearch: true }); if (h) { net.catch(() => { }); return h; } return net;
+    // L'application s'ouvre depuis le téléphone : aucune attente du réseau. Le contenu d'une version vient toujours d'un seul bloc.
+    const h = await c.match(e.request, { ignoreSearch: true }); if (h) return h;
+    const r = await fetch(e.request); if (r.ok && !u.search) c.put(e.request, r.clone()); return r;
   }));
 });

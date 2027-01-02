@@ -226,9 +226,10 @@ function exemples() {
     /* Aperçu demandé par l'application ouverte en admin, même site : elle prête ses données. Sans elle, la page demande le code comme toujours. */
     if (qs.has('apercu') && parent !== window) { let A = null; try { A = parent.apercuChef && parent.apercuChef(); } catch { } if (A) { Photos.lire = A.photo; window.apercuMaj = () => { try { const B = parent.apercuChef(); if (B) Base.modeApercu(B.cols); } catch { } }; Base.modeApercu(A.cols); return entrer(); } }
     return porte(); }
-  if ('serviceWorker' in navigator && location.protocol === 'https:') { // nouvelle version : on recharge une seule fois, jamais pendant une saisie
-    const avant = !!navigator.serviceWorker.controller; let fait = 0; const neuf = () => { if (!avant || fait) return; if (Feuille.n() || $('.choix') || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return setTimeout(neuf, 4000); fait = 1; location.reload(); };
-    navigator.serviceWorker.addEventListener('controllerchange', neuf); navigator.serviceWorker.register('sw.js').catch(() => { });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') { // nouvelle version : prise à l'ouverture suivante, ou quand l'application passe en arrière-plan sur l'accueil ; jamais sous les yeux
+    const avant = !!navigator.serviceWorker.controller; let attend = 0; const neuf = () => { if (attend && document.hidden && !Feuille.n() && !$('.choix') && !$('#splash') && (document.body.dataset.etat === 'porte' ? !$$('#porte input').some(x => x.type !== 'checkbox' && x.value) : route().v === 'accueil')) { attend = 0; location.reload(); } };
+    document.addEventListener('visibilitychange', () => setTimeout(neuf, 1500));
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (avant) { attend = 1; neuf(); } }); navigator.serviceWorker.register('sw.js').catch(() => { });
   }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
   try { if (Coffre.meta()) { const x = await Coffre.reprendre(); if (x) { Base.charger(x); entrer(); return void Base.sync(); } } } catch (e) { console.error(e); } if ((window.PRO_CONFIG || {}).decouverte) { Base.modeDemo(exemples()); return entrer(); } porte();
