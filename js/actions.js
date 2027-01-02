@@ -581,15 +581,8 @@ const bonType = (b, n) => { const t = TYPE_F[String(n).split('.').pop().toLowerC
 function telecharger(b, n) { b = bonType(b, n); const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(u), 30000); }
 /* Feuilles officielles (check-lists, palans) : même modèle pour l'aperçu, le PDF et le Word. */
 async function feuilleOfficielle(v, base, html, docx) {
-  await charger('js/modeles.js'); M.bind(D()); const nom = base.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.\-]+/g, '_');
-  if (!v) {
-    const blob = docx(), n = nom + '.docx', f = new File([blob], n, { type: blob.type });
-    if (/Mobi|Android/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] })) { const c = await choisir(n, [{ l: 'Télécharger', v: 1, i: 'dl' }, { l: 'Partager', v: 2, i: 'share' }]); if (c === 2) return void navigator.share({ files: [f] }).catch(() => { }); if (c !== 1) return; }
-    telecharger(blob, n); return dire('Document Word prêt.');
-  }
-  const fe = Feuille.ouvrir({ titre: 'Aperçu', sous: base.replace(/_/g, ' '), classe: 'apercu', corps: H`<div class="papier"></div>`, pied: H`<button class="b or plein" data-x="p">${ic('pdf')} Imprimer ou enregistrer en PDF</button>` }), z = $('.papier', fe.el);
-  z.innerHTML = html(); const pg = $('.fo .p', z); if (pg) z.style.zoom = Math.min(1, (z.clientWidth - 8) / pg.offsetWidth);
-  $('[data-x=p]', fe.el).onclick = () => { $('#impr').innerHTML = html(); document.title = nom; window.print(); document.title = 'IMACAB SST PRO'; };
+  await charger('js/modeles.js'); M.bind(D()); const nom = netNom(base) + '.docx', o = { html, fichier: docx, titre: base.replace(/_/g, ' ') };
+  return v ? apercu(null, nom, o) : sortir(docx(), nom, o);
 }
 Act.doc = async (ds, el) => {
   if (el) el.disabled = true;
@@ -597,19 +590,13 @@ Act.doc = async (ds, el) => {
     if (ds.t === 'tournee') { const r = Base.trouver('tournees', ds.id); if (!r) return dire('Check-list introuvable.', 'ko'); return await feuilleOfficielle(ds.v, `Check-list_${r.zone}_${r.date}`, () => M.buildOfficialZoneChecklistHtml(r), () => M.buildTourneeZoneDocxBlob(r)); }
     if (ds.t === 'palans') return await feuilleOfficielle(ds.v, 'Check-list_palans_' + ds.mo, () => M.buildPalansChecklistHtml(ds.mo), () => M.buildPalansDocxBlob(ds.mo));
     dire('Préparation du document…', 'info'); const { blob, nom } = await Docs.creer(ds.t, ds.id, ds.c);
-    if (!ds.v) { const f = new File([blob], nom, { type: blob.type }); if (/Mobi|Android/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] })) { const c = await choisir(nom, [{ l: 'Télécharger', v: 1, i: 'dl' }, { l: 'Partager', v: 2, i: 'share' }]); if (c === 2) return void navigator.share({ files: [f] }).catch(() => { }); if (c !== 1) return; } telecharger(blob, nom); return dire('Document Word prêt.'); }
-    await charger('js/jszip.min.js'); await charger('js/docx-preview.min.js'); if (document.fonts) await Promise.all(['Times New Roman', 'Arial'].flatMap(p => ['', 'bold ', 'italic ', 'italic bold '].map(t => document.fonts.load(`${t}12px "${p}"`)))).catch(() => { });
-    const f = Feuille.ouvrir({ titre: 'Aperçu', sous: nom.replace('.docx', ''), classe: 'apercu', corps: H`<div class="papier"></div>`, pied: H`<button class="b or plein" data-x="p">${ic('pdf')} Imprimer ou enregistrer en PDF</button>` }), z = $('.papier', f.el);
-    await docx.renderAsync(blob, z, null, { inWrapper: false, useBase64URL: true }); const lg = 'data:image/png;base64,' + (OFFICIAL_MEDIA_B64.logo || ''); $$('img', z).forEach(i => { const ko = () => { if (!i.dataset.r) { i.dataset.r = 1; i.src = lg; i.style.objectFit = 'contain'; } }; i.onerror = ko; if (i.complete && !i.naturalWidth) ko(); });
-    $$('table', z).forEach(t => { if (t.style.float) t.style.float = 'none'; }); $$('td p', z).forEach(p => { if (/^(Version|Date de m[àa]j|Page) :/.test(p.textContent.trim())) p.style.textAlign = 'left'; });
-    const pg = $('section', z); if (pg) { const k = Math.min(1, (z.clientWidth - 8) / pg.offsetWidth); z.style.zoom = k; }
-    $('[data-x=p]', f.el).onclick = () => { $('#impr').replaceChildren(...[...z.childNodes].map(n => n.cloneNode(true))); document.title = nom.replace('.docx', ''); window.print(); document.title = 'IMACAB SST PRO'; };
+    return ds.v ? await apercu(blob, nom) : void sortir(blob, nom);
   } catch (e) { console.error(e); dire(navigator.onLine ? 'Document impossible à créer. Vérifiez la fiche.' : 'Ouvrez une fois ce document en ligne pour l’utiliser hors réseau.', 'ko'); } finally { if (el) el.disabled = false; }
 };
-Act.zipFo02 = async () => { dire('Création du ZIP…', 'info'); await charger('js/jszip.min.js'); const z = new JSZip(); for (const q of D().enquetes) { const { blob, nom } = await Docs.creer('fo02', q.id); z.file(nom, await blob.arrayBuffer()); } telecharger(await z.generateAsync({ type: 'blob' }), `Fiches_enquete_${jour()}.zip`); dire('ZIP prêt.'); };
-Act.imprimerVue = () => { $('#impr').innerHTML = $('#vue').innerHTML; window.print(); };
-Act.qrImprimer = () => { $('#impr').innerHTML = H`<div class="qrs a4">${brut($('.qrs').innerHTML)}</div>`; window.print(); };
-Act.json = () => telecharger(new Blob([JSON.stringify(D(), null, 1)], { type: 'application/json' }), `IMACAB_SST_PRO_${jour()}.json`);
+Act.zipFo02 = async () => { dire('Création du ZIP…', 'info'); await charger('js/jszip.min.js'); const z = new JSZip(); for (const q of D().enquetes) { const { blob, nom } = await Docs.creer('fo02', q.id); z.file(nom, await blob.arrayBuffer()); } sortir(await z.generateAsync({ type: 'blob' }), `Fiches_enquete_${jour()}.zip`); };
+Act.imprimerVue = () => { const h = $('#vue').innerHTML, t = ($('#vue h1') || {}).textContent || 'Document'; apercu(null, netNom(t) + '_' + jour() + '.pdf', { titre: t, html: () => h, a4: 'ap-v' }); };
+Act.qrImprimer = () => { const h = $('.qrs').innerHTML; apercu(null, `QR_machines_${jour()}.pdf`, { titre: 'QR des machines, format A4', html: () => H`<div class="qrs a4">${brut(h)}</div>`, a4: 'ap-q' }); };
+Act.json = () => sortir(new Blob([JSON.stringify(D(), null, 1)], { type: 'application/json' }), `IMACAB_SST_PRO_${jour()}.json`);
 Act.tableaux = async () => {
   if (Base.demo) return dire('Disponible avec le serveur.', 'info'); dire('Mise à jour du Google Sheet…', 'info'); await Base.sync(); const r = await Api.appel({ a: 'tableaux', s: Base.jeton }, 90000); if (!r.ok) return dire('Échec, réessayez.', 'ko');
   if (r.u) localStorage.setItem('pro_sheet', r.u); localStorage.setItem('pro_sheet_d', new Date().toISOString()); if (location.hash.startsWith('#/exports')) rendre(); dire('« IMACAB SST PRO » est à jour.', 'ok', r.u ? ['Ouvrir', () => open(r.u, '_blank', 'noopener')] : undefined);
@@ -621,7 +608,7 @@ Act.xlsx = () => {
 };
 function ecrireXlsx(S, nom) {
   const R = 'http://schemas.openxmlformats.org/', X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', f = [{ name: '[Content_Types].xml', content: `${X}<Types xmlns="${R}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${S.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>` }, { name: '_rels/.rels', content: `${X}<Relationships xmlns="${R}package/2006/relationships"><Relationship Id="rId1" Type="${R}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` }, { name: 'xl/workbook.xml', content: `${X}<workbook xmlns="${R}spreadsheetml/2006/main" xmlns:r="${R}officeDocument/2006/relationships"><sheets>${S.map((s, i) => `<sheet name="${s[0]}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>` }, { name: 'xl/_rels/workbook.xml.rels', content: `${X}<Relationships xmlns="${R}package/2006/relationships">${S.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${R}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId99" Type="${R}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` }, { name: 'xl/styles.xml', content: `${X}<styleSheet xmlns="${R}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B2A4A"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf fontId="0" fillId="0" borderId="0" xfId="0"/><xf fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>` }, ...S.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, content: M.buildSheetXml([s[1], ...s[2].map(r => r.map(v => v ?? ''))]).replace('<sheetData>', `<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${s[1].map((h, k) => `<col min="${k + 1}" max="${k + 1}" width="${/Risque|Cause|Action|Description|Nature|Scores|Observ|Circ/.test(h) ? 48 : 16}" customWidth="1"/>`).join('')}</cols><sheetData>`) }))];
-  telecharger(M.buildZip(f), nom); dire('Excel prêt.');
+  sortir(M.buildZip(f), nom);
 }
 
 /* ───── Réglages ───── */
