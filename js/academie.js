@@ -3,64 +3,49 @@ const Academie=(()=>{
 function ltr(txt) {
     return `<span dir="ltr" style="unicode-bidi:embed;display:inline-block;">${txt}</span>`;
   }
-function sghSvg(symbolSvg, sz = 56) {
-    return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" style="display:block;margin:0 auto;">
-      <polygon points="50,5 95,50 50,95 5,50" fill="#ffffff" stroke="#dc2626" stroke-width="7"/>
-      <g fill="#111827" stroke="#111827" stroke-width="1.5">${symbolSvg}</g>
-    </svg>`;
-  }
 const SGH_PICTOGRAMS = [
     {
       code: 'SGH01',
-      svg: sghSvg('<circle cx="42" cy="54" r="6"/><path d="M42 48 L36 30 M46 49 L62 32 M48 54 L70 50 M46 59 L64 72 M38 60 L26 70 M36 53 L22 46" stroke-width="3.5" stroke-linecap="round"/>'),
       fr: { name: 'Explosif', desc: 'Matières explosibles, autoréactives ou peroxydes organiques instables.', details: ['H200 à H205 : Danger d\'explosion en masse ou par projection.', 'Éviter tout choc, friction, étincelle ou chaleur.', 'Stockage isolé, ventilé, loin des sources d\'ignition.'] },
       ar: { name: 'مادة قابلة للانفجار', desc: 'مواد متفجرة أو سريعة التفاعل قد تنفجر بفعل الحرارة أو الصدمة.', details: ['الأكواد H200 إلى H205 : خطر الانفجار الجماعي أو تطاير الشظايا.', 'تجنب الصدمات، الاحتكاك، الشرارة أو الحرارة.', 'تخزين معزول ومهوّى بعيداً عن أي مصدر اشتعال.'] }
     },
     {
       code: 'SGH02',
-      svg: sghSvg('<path d="M50 24 C56 36 66 42 64 56 C63 66 56 72 50 72 C42 72 36 65 36 56 C36 46 44 39 46 31 C49 36 50 42 49 46 C53 41 54 33 50 24 Z"/><line x1="30" y1="74" x2="70" y2="74" stroke-width="4"/>'),
       fr: { name: 'Inflammable', desc: 'Liquides, gaz ou vapeurs inflammables (Acétone, Silane VTMS, Diluants).', details: ['H220 à H228 : Gaz, aérosols, liquides et solides inflammables.', 'Surveiller le Point d\'éclair et le Domaine LIE–LSE.', 'Mise à la terre obligatoire lors du transvasement + ventilation + zéro étincelle.'] },
       ar: { name: 'مادة قابلة للاشتعال', desc: 'سوائل أو غازات أو أبخرة سريعة الاشتعال (الأسيتون، السيلان، المذيبات).', details: ['الأكواد H220 إلى H228 : سوائل وغازات وأبخرة سريعة الاشتعال.', 'مراقبة نقطة الوميض (Point d\'éclair) ومجال الاشتعال LIE–LSE.', 'ربط بالأرض (Mise à la terre) عند التفريغ + تهوية + منع الشرارة.'] }
     },
     {
       code: 'SGH03',
-      svg: sghSvg('<circle cx="50" cy="60" r="11" fill="none" stroke-width="4.5"/><path d="M50 23 C55 33 62 38 60 47 C58 51 54 53 50 53 C44 53 40 49 40 43 C40 36 47 30 50 23 Z"/><line x1="32" y1="74" x2="68" y2="74" stroke-width="4"/>'),
       fr: { name: 'Comburant', desc: 'Provoque ou aggrave un incendie en libérant de l\'oxygène.', details: ['H270 à H272 : Peut aggraver un incendie (Oxygène, Peroxydes, Nitrates).', 'NE JAMAIS stocker à côté des produits inflammables (SGH02) !', 'Peut provoquer un feu même sans air ambiant.'] },
       ar: { name: 'مادة مؤكسدة', desc: 'تزيد من شدة الحريق وتساعد على الاشتعال بتوفير الأكسجين.', details: ['الأكواد H270 إلى H272 : تسبب أو تقوي الحريق.', 'يُمنع تخزينها بجانب المواد القابلة للاشتعال (SGH02)!', 'قد تشعل النار حتى في غياب هواء كافٍ.'] }
     },
     {
       code: 'SGH04',
-      svg: sghSvg('<rect x="30" y="42" width="38" height="16" rx="7"/><rect x="65" y="46" width="8" height="8" rx="1"/>'),
       fr: { name: 'Gaz sous pression', desc: 'Gaz comprimés, liquéfiés ou dissous (Azote N₂, CO₂, Argon).', details: ['H280 / H281 : Risque d\'explosion sous l\'effet de la chaleur ou brûlure cryogénique.', 'Risque d\'anoxie (asphyxie silencieuse) si fuite en local fermé (ex. Azote).', 'Attacher les bouteilles verticalement par chaîne, loin de la chaleur.'] },
       ar: { name: 'غاز تحت الضغط', desc: 'غازات مضغوطة أو مسالة (الآزوت N₂، CO₂، الأرغون).', details: ['الأكواد H280 / H281 : خطر انفجار القنينة بالحرارة أو حروق التبريد الشديد.', 'خطر الاختناق الصامت عند التسرب في مكان مغلق (مثل الآزوت).', 'تثبيت القنينات عمودياً بسلسلة بعيداً عن الحرارة.'] }
     },
     {
       code: 'SGH05',
-      svg: sghSvg('<rect x="26" y="34" width="14" height="6" transform="rotate(-25 33 37)"/><rect x="58" y="34" width="14" height="6" transform="rotate(25 65 37)"/><line x1="25" y1="68" x2="46" y2="68" stroke-width="5"/><path d="M55 66 Q65 60 75 66 L75 72 L55 72 Z"/><circle cx="38" cy="52" r="2.2"/><circle cx="62" cy="52" r="2.2"/>'),
       fr: { name: 'Corrosif', desc: 'Brûlures graves de la peau, lésions oculaires et attaque des métaux.', details: ['H290, H314, H318 : Brûlures profondes peau/yeux et corrosion métaux.', 'Rince-œil et douche de sécurité obligatoires à < 10 secondes.', 'EPI : Visière intégrale + gants résistants aux acides/bases + tablier.'] },
       ar: { name: 'مادة أكّالة (حارقة)', desc: 'تسبب حروقاً خطيرة للجلد والعينين وتآكل المعادن.', details: ['الأكواد H290, H314, H318 : حروق عميقة للجلد والعينين.', 'وجود مغسل العينين ودوش الطوارئ إجباري في محيط أقل من 10 ثوانٍ.', 'الوقاية : واقي الوجه + قفازات مقاومة للأحماض/القواعد + مئزر.'] }
     },
     {
       code: 'SGH06',
-      svg: sghSvg('<circle cx="50" cy="43" r="11" fill="none" stroke-width="3.5"/><circle cx="46" cy="42" r="2"/><circle cx="54" cy="42" r="2"/><line x1="34" y1="58" x2="66" y2="70" stroke-width="4" stroke-linecap="round"/><line x1="66" y1="58" x2="34" y2="70" stroke-width="4" stroke-linecap="round"/>'),
       fr: { name: 'Toxique aigu', desc: 'Mortel ou toxique par inhalation, ingestion ou contact cutané.', details: ['H300/H301, H310/H311, H330/H331 : Poison rapide même à faible dose.', 'Exemple : Méthanol libéré par hydrolyse du Silane.', 'Manipulation sous aspiration + masque adapté + zéro nourriture/boisson.'] },
       ar: { name: 'مادة سامة جداً', desc: 'قاتلة أو سامة عن طريق الاستنشاق أو البلع أو الجلد.', details: ['الأكواد H300/H301, H310/H311, H330/H331 : تسمم خطير حتى بكمية صغيرة.', 'مثال : الميثانول الناتج عن تفاعل السيلان مع الماء.', 'العمل تحت الشفط + قناع مناسب + منع الأكل والشرب كلياً.'] }
     },
     {
       code: 'SGH07',
-      svg: sghSvg('<rect x="46.5" y="28" width="7" height="28" rx="3"/><circle cx="50" cy="67" r="4.5"/>'),
       fr: { name: 'Nocif / Irritant', desc: 'Irritation peau/yeux, allergie cutanée, somnolence (Acétone, Silane, Peinture).', details: ['H302, H312, H315, H317, H319, H332, H335, H336.', 'Provoque vertiges/somnolence (danger sur machines tournantes !).', 'Port des gants nitrile + lunettes étanches + ventilation.'] },
       ar: { name: 'مادة ضارة أو مهيّجة', desc: 'تهيج العينين والجلد، حساسية، أو دوخة ونعاس (الأسيتون، السيلان، الصباغة).', details: ['الأكواد H302, H315, H317, H319, H335, H336.', 'تسبب الدوخة والنعاس (خطر مضاعف قرب الآلات الدوارة!).', 'قفازات نيتريل + نظارات محكمة + تهوية جيدة.'] }
     },
     {
       code: 'SGH08',
-      svg: sghSvg('<circle cx="50" cy="33" r="6"/><path d="M36 68 L40 46 L60 46 L64 68 Z" fill="none" stroke-width="3.5"/><path d="M50 48 L47 54 L53 54 L50 61" fill="none" stroke-width="2.5"/>'),
       fr: { name: 'Danger Santé (CMR)', desc: 'Effets graves à long terme : cancer, fertilité (H360), mutation, organes.', details: ['H340/H341 (mutagène), H350/H351 (cancérogène), H360/H361 (fertilité/fœtus), H370–H373.', 'Exige substitution prioritaire ou confinement total + suivi médical renforcé.', 'Masque P3/A2P3 + gants certifiés + interdiction femmes enceintes si H360.'] },
       ar: { name: 'خطر صحي مزمن (CMR)', desc: 'أضرار خطيرة على المدى البعيد: السرطان، الخصوبة (H360)، الأعضاء.', details: ['الأكواد H340/H350 (سرطان/طفرات)، H360/H361 (ضعف الخصوبة والجنين)، H372 (تلف الأعضاء).', 'يتطلب تعويض المادة أو عزلها كلياً + مراقبة طبية خاصة.', 'قناع A2P3 + قفازات معتمدة + منع الحوامل عند وجود H360.'] }
     },
     {
       code: 'SGH09',
-      svg: sghSvg('<line x1="36" y1="66" x2="36" y2="38" stroke-width="3.5"/><line x1="36" y1="48" x2="27" y2="41" stroke-width="2.5"/><line x1="36" y1="46" x2="45" y2="38" stroke-width="2.5"/><ellipse cx="58" cy="64" rx="10" ry="4.5" fill="none" stroke-width="3"/>'),
       fr: { name: 'Environnement', desc: 'Toxique pour les organismes aquatiques — ne jamais jeter à l\'égout.', details: ['H400, H410, H411, H412 : Pollution durable des eaux et sols.', 'Stockage obligatoire sur bac de rétention étanche (ISO 14001).', 'Élimination via prestataire agréé déchets dangereux (BSD).'] },
       ar: { name: 'مضرة بالبيئة', desc: 'سامة للكائنات المائية — يُمنع رميها في الصرف الصحي.', details: ['الأكواد H400, H410, H411, H412 : تلوث طويل الأمد للمياه والتربة.', 'تخزين إجباري فوق Bac de rétention (معيار ISO 14001).', 'التخلص عبر شركة مرخصة للنفايات الخطيرة.'] }
     }
@@ -1248,7 +1233,6 @@ const FIRE_EQUIPMENT = [
       id: 'ext_abc',
       fr: { name: 'Extincteur Poudre ABC (6 / 9 kg)', tag: 'Classes A • B • C', dist: '3 à 4 mètres' },
       ar: { name: 'مطفأة البودرة ABC (6 / 9 كغ)', tag: 'حرائق A • B • C', dist: '3 إلى 4 أمتار' },
-      svg: `<svg viewBox="0 0 120 110" width="90" height="84"><rect x="42" y="28" width="36" height="68" rx="10" fill="#dc2626"/><rect x="52" y="16" width="16" height="12" fill="#1e293b"/><path d="M68 20 Q92 24 88 55" fill="none" stroke="#111827" stroke-width="5"/><circle cx="60" cy="20" r="5" fill="#facc15"/><text x="60" y="65" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">ABC</text></svg>`,
       specsFr: [
         'Principe : Poudre chimique polyvalente propulsée par Sparklet (cartouche CO₂ interne) ou pression permanente.',
         'Classes de feu : A (solides : bois, carton, plastique), B (liquides : acétone, huile), C (gaz).',
@@ -1266,7 +1250,6 @@ const FIRE_EQUIPMENT = [
       id: 'ext_co2',
       fr: { name: 'Extincteur CO₂ (2 / 5 kg)', tag: 'Électricité • Classe B', dist: '1 à 1,5 mètre' },
       ar: { name: 'مطفأة CO₂ (2 / 5 كغ)', tag: 'الكهرباء • السوائل B', dist: '1 إلى 1.5 متر' },
-      svg: `<svg viewBox="0 0 120 110" width="90" height="84"><rect x="44" y="28" width="30" height="68" rx="8" fill="#dc2626"/><rect x="52" y="16" width="14" height="12" fill="#1e293b"/><polygon points="66,22 102,12 104,34" fill="#111827"/><text x="59" y="65" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">CO₂</text></svg>`,
       specsFr: [
         'Principe : Gaz dioxyde de carbone sous haute pression (~55 bar) qui étouffe le feu (chasse l\'O₂) et refroidit.',
         'Idéal pour : Armoires électriques, pupitres machines, moteurs et petits feux de liquides (Classe B). Ne laisse AUCUN résidu.',
@@ -1284,7 +1267,6 @@ const FIRE_EQUIPMENT = [
       id: 'ext_d',
       fr: { name: 'Extincteur Classe D (Métaux)', tag: 'Métaux (Alu / Mg)', dist: '1 à 2 mètres (doucement)' },
       ar: { name: 'مطفأة الصنف D (المعادن)', tag: 'حرائق المعادن', dist: '1 إلى 2 متر (ببطء)' },
-      svg: `<svg viewBox="0 0 120 110" width="90" height="84"><rect x="42" y="28" width="36" height="68" rx="10" fill="#dc2626"/><rect x="52" y="16" width="16" height="12" fill="#1e293b"/><path d="M68 20 L95 35 L95 62" fill="none" stroke="#334155" stroke-width="5"/><text x="60" y="65" text-anchor="middle" fill="#facc15" font-size="16" font-weight="bold">D</text></svg>`,
       specsFr: [
         'Principe : Poudre spéciale formant une croûte isolante qui prive le métal en fusion d\'oxygène.',
         'Classes de feu : Classe D (copeaux/poudres d\'Aluminium, Magnésium, Sodium, Titane).',
@@ -1300,7 +1282,6 @@ const FIRE_EQUIPMENT = [
       id: 'chariot_mousse',
       fr: { name: 'Chariot Extincteur à Mousse (50/100 L)', tag: 'Grands feux B & A', dist: '5 à 7 mètres' },
       ar: { name: 'عربة الإطفاء بالرغوة (50/100 لتر)', tag: 'حرائق السوائل الكبيرة B', dist: '5 إلى 7 أمتار' },
-      svg: `<svg viewBox="0 0 120 110" width="90" height="84"><rect x="38" y="22" width="44" height="66" rx="12" fill="#dc2626"/><circle cx="40" cy="94" r="10" fill="#1e293b"/><circle cx="80" cy="94" r="10" fill="#1e293b"/><path d="M82 32 Q104 35 104 68" fill="none" stroke="#111827" stroke-width="5"/><text x="60" y="58" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">MOUSSE</text></svg>`,
       specsFr: [
         'Principe : Grande capacité (50 L ou 100 L) avec bouteille d\'azote/CO₂. Crée un tapis de mousse qui isole le liquide inflammable de l\'oxygène.',
         'Utilisation : 1) Amener le chariot à 6 m du feu, 2) Dérouler le tuyau, 3) Ouvrir la vanne de chasse, 4) Projeter la mousse sur un mur/bord du bac pour qu\'elle glisse sans éclabousser le liquide.',
@@ -1316,7 +1297,6 @@ const FIRE_EQUIPMENT = [
       id: 'ria_std',
       fr: { name: 'RIA — Robinet d\'Incendie Armé', tag: 'Classe A (Eau)', dist: 'Jet 10 à 15 mètres' },
       ar: { name: 'RIA — خرطوم المياه المسلح', tag: 'المواد الصلبة A', dist: 'مدى 10 إلى 15 متر' },
-      svg: `<svg viewBox="0 0 120 110" width="90" height="84"><circle cx="55" cy="52" r="32" fill="#dc2626" stroke="#991b1b" stroke-width="4"/><circle cx="55" cy="52" r="16" fill="#fef2f2"/><path d="M84 62 L106 82" stroke="#111827" stroke-width="6" stroke-linecap="round"/><text x="55" y="56" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="bold">RIA</text></svg>`,
       specsFr: [
         'Principe : Tuyau semi-rigide alimenté en eau en permanence (2,5 à 4 bar minimum).',
         'Utilisation (à 2 personnes si possible) : 1) Ouvrir la vanne d\'alimentation, 2) Dérouler le tuyau complètement vers le feu, 3) Ouvrir la lance (jet diffusé pour protection ou jet bâton).',
@@ -1332,7 +1312,6 @@ const FIRE_EQUIPMENT = [
       id: 'pia_emuls',
       fr: { name: 'PIA — Poste d\'Incendie Additivé (avec Émulseur)', tag: 'Classes A & B (Mousse)', dist: '10 à 15 mètres' },
       ar: { name: 'PIA — خرطوم الإطفاء بالرغوة (مع برميل Émulseur)', tag: 'حرائق A و B', dist: '10 إلى 15 متر' },
-      svg: `<svg viewBox="0 0 120 110" width="90" height="84"><circle cx="50" cy="42" r="24" fill="#dc2626"/><circle cx="50" cy="42" r="11" fill="#fff"/><rect x="32" y="72" width="38" height="28" rx="4" fill="#2563eb"/><text x="50" y="46" text-anchor="middle" fill="#991b1b" font-size="10" font-weight="bold">PIA</text><text x="51" y="90" text-anchor="middle" fill="#fff" font-size="7" font-weight="bold">ÉMULSEUR</text></svg>`,
       specsFr: [
         'Système IMACAB : Identique au RIA, mais équipé en bas d\'un bidon/réservoir d\'émulseur (additif AFFF) + proportionneur qui mélange l\'eau et l\'émulseur pour produire de la mousse.',
         'Avantage majeur : Efficace à la fois sur feux solides (A) ET grands feux de liquides/hydrocarbures/solvants (B) où l\'eau pure seule étalerait le feu !',
