@@ -11,14 +11,14 @@ const F = (() => {
     let c;
     const id = 'f-' + f.k.replace(/\W/g, '-');
     switch (f.t) {
-      case 'area': c = H`<textarea id="${id}" data-k="${f.k}" rows="${f.r || 3}" placeholder="${f.ph}">${v}</textarea>`; break;
+      case 'area': c = H`<textarea id="${id}" data-k="${f.k}" rows="${f.r || 3}" placeholder="${f.ph}">${v}</textarea>${typeof Redac === 'undefined' ? '' : Redac.sousChamp(f.k)}`; break;
       case 'sel': c = H`<select id="${id}" data-k="${f.k}">${sel(f.o, v, f.vide)}</select>`; break;
       case 'seg': c = H`<div class="seg" data-k="${f.k}" data-t="seg">${f.o.map(x => { const [k, l] = Array.isArray(x) ? x : [x, x]; return H`<button type="button" data-a="segOpt" data-v="${k}" class="${String(k) === String(v) ? 'on ' : ''}${f.c && f.c[k] || ''}">${l}</button>`; })}</div>`; break;
       case 'chips': { const s = Array.isArray(v) ? v : []; c = H`<div class="chips" data-k="${f.k}" data-t="chips">${f.o.concat(s.filter(x => !f.o.some(y => (Array.isArray(y) ? y[0] : y) === x))).map(x => { const [k, l] = Array.isArray(x) ? x : [x, x]; return H`<button type="button" data-a="chipOpt" data-v="${k}" class="chip ${s.includes(k) ? 'on' : ''}">${l}</button>`; })}</div>`; break; }
       case 'bool': return H`<label class="f bool ${f.w ? 'demi' : 'plein'}"><input type="checkbox" data-k="${f.k}" ${brut(v ? 'checked' : '')}><i></i><span>${f.l}</span></label>`;
       case 'step': c = H`<div class="step"><button type="button" data-a="pas" data-n="-1" aria-label="Moins">−</button><input id="${id}" type="number" inputmode="numeric" min="0" data-k="${f.k}" data-t="num" value="${Number(v) || 0}"><button type="button" data-a="pas" data-n="1" aria-label="Plus">+</button></div>`; break;
       case 'photo': c = H`<div class="ph" data-k="${f.k}" data-t="photo" data-v="${v}">${photo(v)}</div>`; break;
-      case 'rows': c = H`<div class="rows" data-k="${f.k}" data-t="rows">${(v.length ? v : [{}]).map(r => lig(f, r))}</div><button type="button" class="b fin" data-a="ligPlus" data-f="${f.k}">${ic('plus')} ${f.add || 'Ajouter une ligne'}</button>`; break;
+      case 'rows': c = H`<div class="rows" data-k="${f.k}" data-t="rows">${(v.length ? v : [{}]).map(r => lig(f, r))}</div><button type="button" class="b fin" data-a="ligPlus" data-f="${f.k}">${ic('plus')} ${f.add || 'Ajouter une ligne'}</button>${typeof Redac === 'undefined' ? '' : Redac.sousChamp(f.k)}`; break;
       default: c = H`<input id="${id}" type="${f.t || 'text'}" data-k="${f.k}" value="${v}" placeholder="${f.ph}" ${brut(f.dl ? `list="${f.dl}"` : '')} ${brut(f.im ? `inputmode="${f.im}"` : '')} autocomplete="off">`;
     }
     return H`<div class="f ${f.w ? 'demi' : 'plein'}" data-f="${f.k}"><label for="${id}">${f.l}${f.req ? H`<b class="req">*</b>` : ''}</label>${c}${f.aide ? H`<small>${f.aide}</small>` : ''}</div>`;

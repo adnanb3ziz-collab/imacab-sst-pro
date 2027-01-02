@@ -315,3 +315,5 @@ body[data-vue=vuechef]{overflow:hidden}body[data-vue=vuechef] :is(#haut,#nav){di
 .apercu:is(.ap-xlsx,.ap-pptx,.ap-zip,.ap-json) .fe-c{background:var(--fond);padding:14px}.apercu:is(.ap-xlsx,.ap-pptx,.ap-zip,.ap-json) .papier{background:none;color:var(--encre);color-scheme:inherit;overflow:visible}.ap-xlsx .ap-on{top:-14px;margin:-14px -14px 10px;padding-inline:14px}
 .papier .ap-l section,.ap-l section{margin:0}.dia-c>*{font-size:1.25cqw}.dia-c img{border-radius:0}
 .ph>.ph-b:only-child{grid-column:1/-1}
+.ia-c{display:inline-flex;align-items:center;gap:7px;justify-self:start;min-height:44px;margin-top:2px;padding:8px 10px}.ia-c .ic{width:18px;height:18px}.ia-c[disabled]{opacity:.7}.ia-go .ic{animation:tour 1s linear infinite}
+.ia-mis textarea,.ia-mis input,.ia-mis select{box-shadow:inset 0 0 0 2px var(--or)}
